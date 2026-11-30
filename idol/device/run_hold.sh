@@ -3,7 +3,8 @@
 # The keeper is this script: queue_cli.py `wait` takes the hold under this script's pid, and every step checks that
 # the hold file still names it before any adb call. Never write the hold file by hand.
 #
-#   DEVICE=s26|p11p STEPS="apk,models,fixtures,plan:e2e_s26,pull:e2e_s26" device/run_hold.sh
+#   DEVICE=s26 S26_SERIAL=<serial> (or DEVICE=p11p P11P_SERIAL=<serial>) STEPS="apk,models,fixtures,plan:e2e_s26,pull:e2e_s26" device/run_hold.sh
+#   (the serial is needed with DRY=1 too)
 #
 # Steps (comma list, run in order):
 #   apk             adb install -r the debug APK
@@ -24,8 +25,8 @@ K=$(cd "$(dirname "$0")/.." && pwd)
 CA=$HOME/code/litertlm-convert/community_accel_work
 PKG=com.idol
 case "${DEVICE:-s26}" in
-    s26) SERIAL=RFGL80R6A6H; HOLD=$CA/s2_npu_sweep/.device_hold ;;
-    p11p) SERIAL=67170DLKX00C9J; HOLD=$CA/s2_npu_sweep/.device_hold.pixel11pro ;;
+    s26) SERIAL=${S26_SERIAL:?set S26_SERIAL to the adb serial of the Galaxy S26}; HOLD=$CA/s2_npu_sweep/.device_hold ;;
+    p11p) SERIAL=${P11P_SERIAL:?set P11P_SERIAL to the adb serial of the Pixel 11 Pro}; HOLD=$CA/s2_npu_sweep/.device_hold.pixel11pro ;;
     *) echo "DEVICE must be s26 or p11p" >&2; exit 2 ;;
 esac
 export ANDROID_SERIAL=$SERIAL

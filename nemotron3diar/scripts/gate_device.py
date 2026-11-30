@@ -17,7 +17,7 @@ Models must already be in files/models (scripts/install_to_device.sh). Only com.
 no logcat -c, no pm clear, no other package.
 
 Usage: .venv/bin/python gate_device.py --run-dir <run> --runs safe_fp16:default plain_fp16:default
-           [--serial RFGL80R6A6H] [--suffix _litert216] [--steps 0,30,...] [--skip-push-steps]
+           [--serial <serial>] [--suffix _litert216] [--steps 0,30,...] [--skip-push-steps]
            [--frontend-precision fp32|default]
 Precisions: default | fp32 | fp16 | fp16acc32 (GpuOptions.Precision.FP16_WITH_FP32_ACCUM).
 Runs before 16:20 (tags without _Afp32 / fp16acc32) ran graph A at the variant's own precision.
@@ -403,7 +403,7 @@ def main():
   ap = argparse.ArgumentParser()
   ap.add_argument("--run-dir", required=True)
   ap.add_argument("--runs", nargs="+", required=True, help="<variant>:<precision>, e.g. safe_fp16:default")
-  ap.add_argument("--serial", default="RFGL80R6A6H")
+  ap.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL"), required=not os.environ.get("ANDROID_SERIAL"))
   ap.add_argument("--suffix", default="", help="appended to the run tag (e.g. _litert216)")
   ap.add_argument("--steps", default=",".join(map(str, STEPS)))
   ap.add_argument("--skip-push-steps", action="store_true")

@@ -2,7 +2,7 @@
 
 runtime: litert
 model: speridlabs/idol with the speridlabs/idol-turbo LoRA (5 steps), published as litert-community/Idol (+ litert-community/DINOv3-ViT-H16plus-Idol-LiteRT)
-device: Galaxy S26 (SM-S942Q, RFGL80R6A6H) LiteRT 2.3.0, the sample app / Pixel 11 Pro (Tensor G6) LiteRT 2.3.0 / Mac M4 Max (Metal) LiteRT 2.3.0, Python runner
+device: Galaxy S26 (SM-S942Q, `<serial>`) LiteRT 2.3.0, the sample app / Pixel 11 Pro (Tensor G6) LiteRT 2.3.0 / Mac M4 Max (Metal) LiteRT 2.3.0, Python runner
 parity bar: CONTRACT.md, fixed before the first run: (a) per-part cosine vs the author's PyTorch pipeline ≥ 0.99 on every line; (b) 4-view render PSNR of the whole pipeline vs the author's ≥ 25 dB
 
 ## 梯子(ladder — 1 行 = 1 form。測った形は全部残す。ship = 出荷する形)

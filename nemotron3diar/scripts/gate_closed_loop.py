@@ -237,7 +237,7 @@ def main():
   ap = argparse.ArgumentParser()
   ap.add_argument("--run-dir", required=True)
   ap.add_argument("--runs", nargs="+", required=True, help="<fp32|default|accum>:<fixture>")
-  ap.add_argument("--serial", default="RFGL80R6A6H")
+  ap.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL"), required=not os.environ.get("ANDROID_SERIAL"))
   ap.add_argument("--cooldown", type=int, default=20, help="seconds between launches")
   ap.add_argument("--skip-push-wav", action="store_true")
   ap.add_argument("--evaluate-only", action="store_true",

@@ -182,7 +182,7 @@ def align_trace(trace, epoch0_ms, marks):
 def main():
   ap = argparse.ArgumentParser()
   ap.add_argument("--run-dir", required=True)
-  ap.add_argument("--serial", default="RFGL80R6A6H")
+  ap.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL"), required=not os.environ.get("ANDROID_SERIAL"))
   ap.add_argument("--runs", nargs="+", default=["file:fp32", "file:default", "stream:fp32"])
   ap.add_argument("--repeats", type=int, default=3)
   ap.add_argument("--period", type=float, default=0.5)
