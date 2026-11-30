@@ -7,8 +7,9 @@ import Foundation
 ///
 ///   LiteRTLMChat --model <file.litertlm> --autoplay <script.json> --run-out <run.json> [--snapshot-dir <dir>]
 ///
-/// Each conversation after the first starts with New conversation, so it gets a new engine.
-/// Scripts are in `checks/`.
+/// Each conversation after the first starts with New conversation (or, with `open_again`, by
+/// opening the same file again), so it gets a new engine. Scripts are in `checks/`; the keys are
+/// the names below in snake_case.
 @MainActor
 enum Autoplay {
   struct Script: Decodable {
@@ -18,10 +19,17 @@ enum Autoplay {
       var expect: String?
       /// Press Stop once the answer has this many pieces of text.
       var stopAfterChunks: Int?
+      /// Press New conversation once the answer has this many pieces of text; the next turn goes to
+      /// the new conversation.
+      var newConversationAfterChunks: Int?
+      /// Close the window once the answer has this many pieces of text (the app quits).
+      var closeWindowAfterChunks: Int?
     }
 
     struct Conversation: Decodable {
       var turns: [Turn]
+      /// Start this conversation by opening the same file again instead of New conversation.
+      var openAgain: Bool?
     }
 
     var name: String
@@ -91,7 +99,13 @@ enum Autoplay {
     model.open(URL(fileURLWithPath: modelPath))
     conversations: for (index, conversation) in script.conversations.enumerated() {
       let c = index + 1
-      if index > 0 { model.newConversation() }
+      if index > 0 {
+        if conversation.openAgain == true {
+          model.open(URL(fileURLWithPath: modelPath))
+        } else {
+          model.newConversation()
+        }
+      }
       var tookBuilding = false
       let ready = await waitUntil(model, { $0.phase == .ready || $0.isStopped }) {
         if !tookBuilding, case .building(let since) = model.phase, Date().timeIntervalSince(since) >= 5 {
@@ -117,6 +131,8 @@ enum Autoplay {
         model.send()
         var tookStreaming = false
         var pressedStop = false
+        var pressedNew = false
+        var closedWindow = false
         let answered = await waitUntil(model, { $0.phase != .answering }) {
           let chunks = model.turns.last?.chunks ?? 0
           if !tookStreaming, chunks >= 40 {
@@ -126,6 +142,14 @@ enum Autoplay {
           if !pressedStop, let limit = turn.stopAfterChunks, chunks >= limit {
             pressedStop = true
             model.stopAnswer()
+          }
+          if !pressedNew, let limit = turn.newConversationAfterChunks, chunks >= limit {
+            pressedNew = true
+            model.newConversation()
+          }
+          if !closedWindow, let limit = turn.closeWindowAfterChunks, chunks >= limit {
+            closedWindow = true
+            NSApp.windows.first(where: { $0.isVisible })?.performClose(nil)
           }
         }
         guard answered else {
@@ -139,7 +163,9 @@ enum Autoplay {
         }
         await pause(0.5)
         await snapshots.takeAndWait("c\(c)-t\(n)-answer")
-        let answer = model.turns.last?.answer ?? ""
+        // New conversation clears the window's turns; a cut answer is in the record of the
+        // conversation it ended.
+        let answer = (pressedNew ? model.records.last?.turns.last?.answer : model.turns.last?.answer) ?? ""
         checks.append(
           Check(
             conversation: c, question: turn.text, expect: turn.expect, answer: answer,
@@ -170,7 +196,7 @@ enum Autoplay {
       finished: ISO8601DateFormatter().string(from: Date()),
       app: [
         "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
-        "runtime": "LiteRT-LM 0.18.1 Swift package",
+        "runtime": "LiteRT-LM 0.20.0 Swift package",
         "backend": "gpu",
         "cache_dir": ":nocache",
         "sampler": "not set by the app (the file's own)",

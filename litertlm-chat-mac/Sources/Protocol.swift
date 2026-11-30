@@ -77,4 +77,6 @@ struct HostEvent: Codable {
 enum HostExit {
   static let badFile: Int32 = 3
   static let engineFailed: Int32 = 4
+  /// A bus error (SIGBUS) the host caught, so that macOS writes no crash report (EngineHost.swift).
+  static let busError: Int32 = 5
 }

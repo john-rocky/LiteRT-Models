@@ -47,7 +47,7 @@ private struct HeaderBar: View {
             .font(.headline)
             .lineLimit(1)
             .truncationMode(.middle)
-          Text("\(Format.gb(file.size)) · GPU · LiteRT-LM 0.18.1")
+          Text("\(Format.gb(file.size)) · GPU · LiteRT-LM 0.20.0")
             .font(.subheadline)
             .foregroundStyle(.secondary)
         }
@@ -136,20 +136,37 @@ private struct WelcomeView: View {
             .controlSize(.large)
         }
       }
-      VStack(alignment: .leading, spacing: 6) {
-        Text("Qwen3.8-27B (15.4 GB, needs a Mac with 32 GB of memory or more):")
-          .font(.callout)
-          .foregroundStyle(.secondary)
-        Text("hf download litert-community/Qwen3.8-27B Qwen3.8-27B_mixed_int4.litertlm --local-dir ~/models")
-          .font(.system(.callout, design: .monospaced))
-          .textSelection(.enabled)
-          .padding(8)
-          .background(RoundedRectangle(cornerRadius: 6).fill(Color.secondary.opacity(0.12)))
+      VStack(alignment: .leading, spacing: 14) {
+        DownloadLine(
+          label: "Qwen3.5-9B (6.0 GB):",
+          command: "hf download litert-community/Qwen3.5-9B Qwen3.5-9B_mixed_int4_gpu_composite_v0200.litertlm --local-dir ~/models")
+        DownloadLine(
+          label: "Qwen3.8-27B (15.4 GB, needs a Mac with 32 GB of memory or more):",
+          command: "hf download litert-community/Qwen3.8-27B Qwen3.8-27B_mixed_int4.litertlm --local-dir ~/models")
       }
       Spacer()
     }
     .padding(24)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+  }
+}
+
+/// A model's name and size, and the command that downloads its file.
+private struct DownloadLine: View {
+  let label: String
+  let command: String
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(label)
+        .font(.callout)
+        .foregroundStyle(.secondary)
+      Text(command)
+        .font(.system(.callout, design: .monospaced))
+        .textSelection(.enabled)
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.secondary.opacity(0.12)))
+    }
   }
 }
 

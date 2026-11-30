@@ -25,6 +25,7 @@ enum EngineHost {
     // printed to stdout lands in the engine log instead of in the middle of an event.
     let protocolFD = dup(STDOUT_FILENO)
     dup2(STDERR_FILENO, STDOUT_FILENO)
+    catchBusErrors()
     let options = HostOptions(arguments: arguments)
     setRuntimeLogLevel(options.runtimeLog)
     // No App Nap for the engine: it is the work the user is waiting for.
@@ -34,6 +35,23 @@ enum EngineHost {
     Thread.detachNewThread { host.readCommands() }
     Task.detached { await host.start() }
     withExtendedLifetime(activity) { dispatchMain() }
+  }
+
+  /// LiteRT-LM maps the model file into memory. On a file cut short (a download that stopped
+  /// early) its read past the end raises SIGBUS in this process: uncaught, that is a crash, with a
+  /// crash report and macOS's dialog about it. Caught, the process notes it in the engine log and
+  /// exits with `HostExit.busError`, and the window says what to check. The handler calls only
+  /// `write` and `_exit`.
+  private static func catchBusErrors() {
+    precondition(HostExit.busError == 5)
+    var action = sigaction()
+    action.__sigaction_u = __sigaction_u(__sa_handler: { _ in
+      let line: StaticString = "[host] bus error (SIGBUS)\n"
+      _ = write(STDERR_FILENO, line.utf8Start, line.utf8CodeUnitCount)
+      _exit(5)  // HostExit.busError
+    })
+    sigemptyset(&action.sa_mask)
+    sigaction(SIGBUS, &action, nil)
   }
 
   /// `--runtime-log verbose|info|warning|error` sets LiteRT-LM's minimum log level.

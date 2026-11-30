@@ -101,7 +101,8 @@ final class ChatModel: ObservableObject {
   }
 
   /// The engine's peak memory as a multiple of the file size, used to refuse a file that cannot
-  /// fit. Qwen3.8-27B's 15.4 GB file peaked at 24.9 GB on the Mac GPU (1.62×).
+  /// fit. Qwen3.8-27B's 15.4 GB file peaked on the Mac GPU at 24.9 GB with LiteRT-LM 0.18.1 (1.62×)
+  /// and at 23.8 GB with 0.20.0 (1.55×).
   static let memoryPerFileByte = 1.65
 
   @Published private(set) var file: ModelFile?
@@ -266,7 +267,7 @@ final class ChatModel: ObservableObject {
     if physical < needed {
       var detail =
         "This model needs about \(Format.gb(needed)) of memory while it runs, and this Mac has \(Format.ram(physical)). "
-        + "The estimate is \(Self.memoryPerFileByte)× the file size: Qwen3.8-27B's 15.4 GB file used 24.9 GB on the GPU."
+        + "The estimate is \(Self.memoryPerFileByte)× the file size: with LiteRT-LM 0.20.0, Qwen3.8-27B's 15.4 GB file used 23.8 GB on the GPU."
       if SystemMemory.physicalIsAssumed {
         detail += "\n\n(This Mac's memory size was set with -assumePhysicalMemoryGB.)"
       }
@@ -360,16 +361,16 @@ final class ChatModel: ObservableObject {
       if event.cancelled == true {
         turns[index].state = .cancelled
         record(turns[index])
-        // LiteRT-LM 0.18.1 does not go on after a cancel: "Reusing the session after calling
-        // CancelProcess() is neither recommended nor supported" (runtime/core/session_advanced.h),
-        // and the next message fails at once with "Task cancelled". So a stopped answer ends the
-        // conversation, and its engine is closed to give the memory back.
+        // LiteRT-LM does not go on after a cancel: "Reusing the session after calling
+        // CancelProcess() is neither recommended nor supported" (runtime/core/session_advanced.h,
+        // 0.18.1 and 0.20.0); on 0.18.1 the next message failed at once with "Task cancelled". So a
+        // stopped answer ends the conversation, and its engine is closed to give the memory back.
         stopEngine(
           then: nil,
           problem: Problem(
             title: "Answer stopped",
             detail:
-              "LiteRT-LM 0.18.1 cannot go on with a conversation after an answer is stopped, so this conversation "
+              "LiteRT-LM does not support going on with a conversation after an answer is stopped, so this conversation "
               + "has ended and its engine is closed. Start a new conversation to ask again; its engine is built anew.",
             canRetry: true))
         return
@@ -440,6 +441,14 @@ final class ChatModel: ObservableObject {
           + " Quit other apps and start a new conversation."
       }
       problem = Problem(title: "The engine stopped", detail: detail + logLine, canRetry: true)
+    } else if ending.status == HostExit.busError {
+      let size = file.map { " This file is \($0.size.formatted()) bytes: compare that with the size on the model card." } ?? ""
+      problem = Problem(
+        title: "The engine stopped",
+        detail: "The engine process hit a bus error (SIGBUS) and ended. A model file that is cut short, such as a "
+          + "download that stopped early, ends the engine this way." + size
+          + " If they differ, download the file again." + logLine,
+        canRetry: true)
     } else {
       problem = Problem(
         title: "The engine stopped",

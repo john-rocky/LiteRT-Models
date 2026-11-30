@@ -8,7 +8,7 @@ packages:
   # (CLiteRTLM_mac.xcframework) with the WebGPU GPU accelerator built in.
   LiteRTLM:
     url: https://github.com/google-ai-edge/LiteRT-LM
-    exactVersion: 0.18.1
+    exactVersion: 0.20.0
 targets:
   LiteRTLMChat:
     type: application
