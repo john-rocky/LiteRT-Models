@@ -1,0 +1,147 @@
+[
+  {
+    "id": "Q01",
+    "question": "Which seat is mine on the bullet train to Nagano?",
+    "document": "北陸新幹線 指定席券｜上野→長野｜あさま609号｜12月4日 08:18発｜7号車 12A席"
+  },
+  {
+    "id": "Q02",
+    "question": "When can I get into my room at the hotel in Gion?",
+    "document": "宿泊予約確認｜京都・祇園町家ホテル｜12月5日から2泊｜チェックイン 15:00～｜朝食なし"
+  },
+  {
+    "id": "Q03",
+    "question": "What time did I book the fried skewers place in Osaka?",
+    "document": "ご予約確定｜大阪・新世界 串かつ八重｜12月7日 19:30｜2名様｜カウンター席"
+  },
+  {
+    "id": "Q04",
+    "question": "When does the craft museum in Kanazawa open on Tuesdays?",
+    "document": "金沢市立工芸美術館｜開館 火～日 10:00～17:30｜月曜休館｜石引2丁目8-6"
+  },
+  {
+    "id": "Q05",
+    "question": "What are the block and building numbers for the film camera shop in Shibuya?",
+    "document": "渋谷フィルムカメラ店｜東京都渋谷区神南1丁目18-4｜営業 11:30～20:00｜水曜定休"
+  },
+  {
+    "id": "Q06",
+    "question": "Which bay do I use for the shuttle from Shinjuku to Haneda?",
+    "document": "羽田空港行 リムジンバス予約｜新宿駅西口 6番のりば｜12月10日 06:45発｜大人1名"
+  },
+  {
+    "id": "Q07",
+    "question": "What's my flight number from New Chitose to Tokyo?",
+    "document": "航空券予約確認｜新千歳→東京（羽田）｜12月12日 09:50発｜便名 JL504｜座席 18C"
+  },
+  {
+    "id": "Q08",
+    "question": "How late can I get my stuff out of the locker at Ueno Station?",
+    "document": "上野駅 コインロッカー利用票｜中央改札外｜ロッカー 308番｜当日取出し 22:30まで"
+  },
+  {
+    "id": "Q09",
+    "question": "When do I need to bring back the e-bike I rented at Lake Biwa?",
+    "document": "びわ湖サイクル 貸出控え｜大津港店｜電動自転車1台｜12月8日 17:00までに返却"
+  },
+  {
+    "id": "Q10",
+    "question": "What time does my ferry leave for Naoshima from Uno?",
+    "document": "乗船予約控え｜宇野港→直島・宮浦港｜12月9日 11:05発｜旅客1名｜窓口で発券"
+  },
+  {
+    "id": "D01a",
+    "question": "What time should I show up for the tea ceremony in Higashiyama?",
+    "document": "茶道体験 予約確定｜京都・東山 茶室こまち｜12月5日 13:20集合｜玄関で受付"
+  },
+  {
+    "id": "D01b",
+    "question": "When do I need to be there for my Kyoto tea ceremony?",
+    "document": "茶道体験 予約確定｜京都・東山 茶室こまち｜12月5日 13:20集合｜玄関で受付"
+  },
+  {
+    "id": "D01c",
+    "question": "What time am I meant to be at the teahouse for my ceremony in eastern Kyoto?",
+    "document": "茶道体験 予約確定｜京都・東山 茶室こまち｜12月5日 13:20集合｜玄関で受付"
+  },
+  {
+    "id": "D02a",
+    "question": "Which bay does my overnight bus to Hiroshima leave from?",
+    "document": "夜行バス予約票｜大阪梅田→広島駅｜12月13日 23:10発｜阪急三番街 3番のりば"
+  },
+  {
+    "id": "D02b",
+    "question": "Where do I board the night coach from Umeda to Hiroshima?",
+    "document": "夜行バス予約票｜大阪梅田→広島駅｜12月13日 23:10発｜阪急三番街 3番のりば"
+  },
+  {
+    "id": "D02c",
+    "question": "What's the boarding bay number for my overnight ride to Hiroshima?",
+    "document": "夜行バス予約票｜大阪梅田→広島駅｜12月13日 23:10発｜阪急三番街 3番のりば"
+  },
+  {
+    "id": "D03a",
+    "question": "What day can I pick up my forwarded luggage at my hotel in Kanazawa?",
+    "document": "手荷物配送 受付控え｜京都駅でお預かり｜受取先 金沢の宿泊先フロント｜受取予定日 12/11"
+  },
+  {
+    "id": "D03b",
+    "question": "When is the bag I sent from Kyoto Station due at my next hotel?",
+    "document": "手荷物配送 受付控え｜京都駅でお預かり｜受取先 金沢の宿泊先フロント｜受取予定日 12/11"
+  },
+  {
+    "id": "D03c",
+    "question": "Which day should the front desk in Kanazawa get my suitcase?",
+    "document": "手荷物配送 受付控え｜京都駅でお預かり｜受取先 金沢の宿泊先フロント｜受取予定日 12/11"
+  },
+  {
+    "id": "F01",
+    "question": "Where am I sitting on the Shinkansen into the mountains?",
+    "document": "Hokuriku bullet service | Ueno → Nagano | Asama 609 | 4 Dec, 08:18 | Car 7, seat 12A"
+  },
+  {
+    "id": "F02",
+    "question": "When can I get into my lodgings near the geisha district?",
+    "document": "Gion Townhouse Hotel, Kyoto | Booking confirmed | 5 Dec, two nights | Check-in from 15:00 | Room only"
+  },
+  {
+    "id": "F03",
+    "question": "What time did I book the fried skewer restaurant?",
+    "document": "Yaé Kushikatsu, Shinsekai, Osaka | Confirmed 7 Dec, 19:30 | Counter, party of two"
+  },
+  {
+    "id": "F04",
+    "question": "When does the applied arts gallery open?",
+    "document": "Kanazawa Municipal Craft Museum | Tue–Sun 10:00–17:30 | Closed Mondays | 2-8-6 Ishibiki"
+  },
+  {
+    "id": "F05",
+    "question": "What's the street number for that place selling analog photography gear?",
+    "document": "Shibuya Film Camera Shop | 1-18-4 Jinnan | 11:30–20:00 | Closed Wednesdays"
+  },
+  {
+    "id": "F06",
+    "question": "Where do I board the shuttle to the international terminal?",
+    "document": "Airport limousine reservation | Shinjuku Station West Exit → Haneda | Bay 6 | 10 Dec, 06:45"
+  },
+  {
+    "id": "F07",
+    "question": "What's my service number for the trip down from Sapporo?",
+    "document": "Japan Airlines confirmation | New Chitose → Tokyo Haneda | 12 Dec, 09:50 | Flight JL504 | Seat 18C"
+  },
+  {
+    "id": "F08",
+    "question": "How late can I pick up the stuff I stashed near the zoo?",
+    "document": "Ueno Station coin locker receipt | Outside central ticket gates | Compartment 308 | Collect by 22:30"
+  },
+  {
+    "id": "F09",
+    "question": "When do I have to bring back the e-bike I got by the lake?",
+    "document": "Biwa Cycle rental receipt | Otsu Port branch | Electric bicycle | Return deadline 8 Dec, 17:00"
+  },
+  {
+    "id": "F10",
+    "question": "What time does the boat to the art island set off?",
+    "document": "Naoshima ferry reservation | Uno Port → Miyanoura | Departure 9 Dec, 11:05 | Collect ticket at counter"
+  }
+]
