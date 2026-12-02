@@ -61,6 +61,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 
+/** Selects the short Transcribe button label for a streaming load failure. */
+internal fun streamingLoadErrorButtonLabel(error: Exception): Int =
+  if (error is IOException) R.string.streaming_download_failed_label
+  else R.string.streaming_model_not_loaded_label
+
 class MainActivity : AppCompatActivity() {
   private lateinit var binding: ActivityMainBinding
   private lateinit var modelMetadataManager: ModelMetadataManager
@@ -394,7 +399,8 @@ class MainActivity : AppCompatActivity() {
                 getString(R.string.error_loading_model, e.message)
               }
             lastLoadError = errorMessage
-            binding.contentMain.transcribeButton.text = errorMessage
+            binding.contentMain.transcribeButton.text =
+              if (streamingLoad) getString(streamingLoadErrorButtonLabel(e)) else errorMessage
             Toast.makeText(this@MainActivity, errorMessage, Toast.LENGTH_LONG).show()
             if (streamingLoad) {
               showLoadErrorInResult(errorMessage)
@@ -691,10 +697,7 @@ class MainActivity : AppCompatActivity() {
     }
   }
 
-  /**
-   * Shows why a streaming model did not load in the result card too: the Transcribe button cuts a
-   * long message.
-   */
+  /** Shows the full streaming load error in the result card. */
   private fun showLoadErrorInResult(message: String) {
     binding.contentMain.transcriptionStats.visibility = View.GONE
     binding.contentMain.transcriptionText.text = message

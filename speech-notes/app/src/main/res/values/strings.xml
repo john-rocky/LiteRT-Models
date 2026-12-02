@@ -92,5 +92,7 @@
         backend.</string>
     <string name="pick_audio_first">Pick an audio file or the example first.</string>
     <string name="microphone_failed">The microphone could not be opened: %s</string>
+    <string name="streaming_download_failed_label">Download failed</string>
+    <string name="streaming_model_not_loaded_label">Model not loaded</string>
     <string name="download_failed">Download failed: %s Pick the model again to resume.</string>
 </resources>

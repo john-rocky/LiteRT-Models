@@ -18,6 +18,7 @@ package com.google.ai.edge.examples.asr
 
 import com.google.ai.edge.litert.Accelerator
 import java.io.File
+import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,5 +62,21 @@ class NemotronStreamingConfigTest {
     assertEquals(5.5, StreamingRunRecorder.percentile(values, 50.0), 1e-12)
     assertEquals(9.1, StreamingRunRecorder.percentile(values, 90.0), 1e-12)
     assertEquals(3.0, StreamingRunRecorder.percentile(listOf(3.0), 90.0), 0.0)
+  }
+
+  @Test
+  fun streamingLoadErrorButtonLabel_usesDownloadFailedForIoErrors() {
+    assertEquals(
+      R.string.streaming_download_failed_label,
+      streamingLoadErrorButtonLabel(UnknownHostException("huggingface.co")),
+    )
+  }
+
+  @Test
+  fun streamingLoadErrorButtonLabel_usesModelNotLoadedForOtherErrors() {
+    assertEquals(
+      R.string.streaming_model_not_loaded_label,
+      streamingLoadErrorButtonLabel(UnsupportedOperationException()),
+    )
   }
 }
