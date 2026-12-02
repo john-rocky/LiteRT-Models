@@ -1,0 +1,7 @@
+Speech Notes is derived from google-ai-edge/litert-samples,
+samples/litert/speech_recognition/AndroidApp at commit 785f60ca
+(pull request 556), under the Apache License 2.0.
+
+Speech Notes adds a Save text button that writes the transcript as a .txt
+file through Android's document picker. It changes the app name and
+application ID.

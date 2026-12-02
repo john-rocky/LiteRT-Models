@@ -1,0 +1,12 @@
+# Downloaded build dependencies
+/app/src/main/cpp/lib/*/libtokenizers_c.a
+/app/src/main/cpp/lib/*/libtokenizers_c.a.*
+/app/libs/jlibrosa-1.1.8-SNAPSHOT-jar-with-dependencies.jar
+
+# Gradle and Android build files
+build/
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+local.properties
