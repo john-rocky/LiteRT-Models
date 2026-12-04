@@ -8,7 +8,7 @@ passes and a fake is rejected. The anti-fraud building block for face login / e-
 
 - **Model:** [minivision-ai/Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) (`2.7_80x80_MiniFASNetV2`) · Apache-2.0
 - **HF:** [litert-community/Silent-Face-Anti-Spoofing-LiteRT](https://huggingface.co/litert-community/Silent-Face-Anti-Spoofing-LiteRT)
-- **Input:** `[1, 3, 80, 80]` NCHW, **BGR**, `x/255` (a face crop)
+- **Input:** `[1, 3, 80, 80]` NCHW, **BGR**, raw 0–255 values (not divided by 255) — a face crop made like Minivision's `CropImage`: 2.7× the face box around its center; if that box is bigger than the image the scale is reduced, and if it crosses an image edge it is shifted inward.
 - **Output:** `[1, 3]` softmax — class 1 = live, 0 & 2 = spoof (print / replay). Live = `output[1]`.
 - **Size:** 1.85 MB · pure CNN
 

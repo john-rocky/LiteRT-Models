@@ -534,9 +534,9 @@ Real-time **face liveness / anti-spoofing** running fully on the LiteRT `Compile
 
 | Model | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ----- | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
-| Silent-Face (MiniFASNetV2) | [silentface.tflite](https://huggingface.co/litert-community/Silent-Face-Anti-Spoofing-LiteRT) | 1.85 MB | Float32 [1, 3, 80, 80] NCHW (BGR, /255, face crop) | Float32 [1, 3] softmax (class 1 = live) | [minivision-ai/Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) | [Apache-2.0](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing/blob/master/LICENSE) | [liveness/](liveness/) |
+| Silent-Face (MiniFASNetV2) | [silentface.tflite](https://huggingface.co/litert-community/Silent-Face-Anti-Spoofing-LiteRT) | 1.85 MB | Float32 [1, 3, 80, 80] NCHW (BGR, 0-255, face crop) | Float32 [1, 3] softmax (class 1 = live) | [minivision-ai/Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) | [Apache-2.0](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing/blob/master/LICENSE) | [liveness/](liveness/) |
 
-**Preprocessing**: face crop (~2.7× the face box), BGR, resize 80×80, `x/255`, NCHW. **Decode**: softmax; class 1 = live, 0 & 2 = spoof (print / replay); live score = `output[1]`.
+**Preprocessing**: face crop made like Minivision's `CropImage` (2.7× the face box around its center, reduced to fit the image, shifted inward at an image edge), BGR, resize 80×80, raw 0-255 (not divided by 255), NCHW. **Decode**: softmax; class 1 = live, 0 & 2 = spoof (print / replay); live score = `output[1]`.
 
 **Conversion** (`liveness/scripts/build_silentface.py`, litert-torch): pure CNN → fully GPU-compatible (**168/168 nodes on the delegate, 1 partition**; device corr 1.0, ~5 ms) with zero patches — PReLU lowers to GPU-clean relu ops. CPU-exact vs PyTorch (corr 1.0).
 
