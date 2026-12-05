@@ -61,6 +61,7 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [Sopro v2 turbo](#sopro-v2-turbo-zero-shot-voice-cloning) | Text-to-speech (zero-shot voice cloning, EN / PT / FR / DE) | Galaxy S26 GPU (acoustic + encoders) + CPU (AR, vocoder); Pixel 8a pending | TTFA 2.07 s, RTF 0.41 (S26, release) | [🤗 HF](https://huggingface.co/litert-community/sopro-v2-turbo) |
 | [Audio8-TTS-Preview-0.6b](audio8_tts/) | Text-to-speech (zero-shot voice cloning, 11 languages) | Galaxy S26 (CPU) | RTF 1.12 on screen, 1.42–1.50 in the device check (2026-10-10) | [🤗 HF](https://huggingface.co/litert-community/Audio8-TTS-Preview-0.6b) |
 | [Ming-3.0-tts-0.5B](ming3tts/) | Text-to-speech (7 languages, 44.1 kHz, built-in voices) | Galaxy S26 (GPU + NPU) | 8.9 s of speech in 9.6 s (0.93× real time), first audio after 1.87 s; 1.35× real time with every graph on the NPU, an option in the app (2026-10-27) | [🤗 HF](https://huggingface.co/litert-community/Ming-3.0-tts-0.5B) |
+| [tiny-voca](#tiny-voca) | Text-to-speech (English, two voices, 24 kHz) | Snapdragon Galaxy S26 (CPU) | 148.4 ms per call, which speaks up to 16.4 s (8 threads) | [🤗 HF](https://huggingface.co/litert-community/tiny-voca) |
 | [SmolVLM-256M](#smolvlm-256m) | Vision-language model |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v2/smolvlm_vision.tflite) |
 | [SmolVLA](#smolvla-lerobotsmolvla_base) | Vision-language-action robot policy | Galaxy S26 | 207 ms per 50-step action chunk (GPU) | [scripts](smolvla/) |
 | [RWKV-7 World 0.1B](#rwkv-7-world-01b) | Text generation (RNN LM, whole forward on GPU) | Pixel 8a | ~18 ms/token | [🤗 HF](https://huggingface.co/litert-community/RWKV-7-World-0.1B-LiteRT) |
@@ -127,12 +128,13 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [Ministral-3-3B-Instruct-2512](#ministral-3-3b-instruct-2512) | LLM chat (LiteRT-LM) | iPhone 17 Pro | ~17.6 tok/s | [🤗 HF](https://huggingface.co/mlboydaisuke/Ministral-3-3B-Instruct-2512-LiteRT) |
 | [SmolLM3-3B](#smollm3-3b) | LLM chat (LiteRT-LM) | iPhone 17 Pro | ~22.5 tok/s | [🤗 HF](https://huggingface.co/mlboydaisuke/SmolLM3-3B-LiteRT) |
 | [Qwen3.8-27B](#qwen38-27b-mac-chat-app) | LLM chat (LiteRT-LM), a 27B model in a Mac app ([litertlm-chat-mac](litertlm-chat-mac/)) | Apple M4 Max (Mac, GPU) | ~18.4 tok/s | [🤗 HF](https://huggingface.co/litert-community/Qwen3.8-27B) |
+| [Hy-MT3-1.8B](#hy-mt3-18b) | Translation (LiteRT-LM) | Snapdragon Galaxy S26 (GPU) | 26.27–26.82 tok/s decode after a 1,024-token prefill | [🤗 HF](https://huggingface.co/litert-community/Hy-MT3-1.8B) |
 | [Qwen3-ASR-1.7B](asr_litertlm/) | Speech recognition, 30 languages (LiteRT-LM) | Galaxy S26 (CPU) | 2.49 s for a 6.4 s clip (RTF 0.39) | [🤗 HF](https://huggingface.co/litert-community/Qwen3-ASR-1.7B) |
 | [Qwen3-ASR-1.7B-15s](asr_litertlm/) | Speech recognition, 30 languages, the same weights with a 15 s encoder window (LiteRT-LM) | Galaxy S26 (CPU) | 1.79 s for a 6.4 s clip (RTF 0.28) | [🤗 HF](https://huggingface.co/litert-community/Qwen3-ASR-1.7B) |
 | [Fun-ASR-Nano-2512](asr_litertlm/) | Speech recognition, zh / en / ja (LiteRT-LM) | Galaxy S26 (CPU) | 1.19 s for a 6.4 s clip (RTF 0.19) | [🤗 HF](https://huggingface.co/litert-community/Fun-ASR-Nano-2512) |
 | [Confucius4-R2T2](asr_litertlm/) | Speech recognition, zh / en, a Qwen3-ASR-1.7B fine-tune (LiteRT-LM) | Galaxy S26 (CPU) | 2.59 s for a 6.4 s clip (RTF 0.40) | [🤗 HF](https://huggingface.co/mlboydaisuke/Confucius4-R2T2-LiteRT) |
 
-Latency is the figure each model's section below records, on the device named; blank means this repository records no measurement. **Galaxy S26** rows (Snapdragon 8 Elite Gen 5) come from [npubench](npubench/): LiteRT 2.2.0 `CompiledModel` GPU, median of 50 runs after warm-up, `run()` plus output readback, thermal status NONE, 2026-08; the value in parentheses is the same phone's Hexagon NPU. 50 models were measured that way — see [Snapdragon NPU](#snapdragon-npu-hexagon). The Galaxy S26 (CPU) rows dated 2026-10 (Qwen3-ASR-1.7B, Fun-ASR-Nano-2512, Confucius4-R2T2, Bonsai Image 4B, Audio8-TTS-Preview-0.6b), the Galaxy S26 GPU rows of iris-3b Turbo and Idol, and the Galaxy S26 GPU + NPU row of Ming-3.0-tts-0.5B are instead the sample apps' own device checks on the same phone, as their sections say. The hs-embed-1 row is one search in its sample app (LiteRT 2.3.0, CPU, 2026-12-02). **Pixel 8a** (Tensor G3, Mali GPU, fp16) figures marked `~` come from each model's conversion notes; per [docs § Latency figures](docs/LITERT_CONVERSION_GUIDE.md#latency-figures-time-run--readback), figures recorded before 2026-08 may time only the asynchronous `run()` call (ormbg's earlier "~10 ms" re-measured at 246 ms with the readback). Camera FPS, RTF, tok/s and per-turn figures are end-to-end app measurements. The Model column links to the full entry: I/O shapes, preprocessing, license, conversion script and sample app.
+Latency is the figure each model's section below records, on the device named; blank means this repository records no measurement. **Galaxy S26** rows (Snapdragon 8 Elite Gen 5) come from [npubench](npubench/): LiteRT 2.2.0 `CompiledModel` GPU, median of 50 runs after warm-up, `run()` plus output readback, thermal status NONE, 2026-08; the value in parentheses is the same phone's Hexagon NPU. 50 models were measured that way — see [Snapdragon NPU](#snapdragon-npu-hexagon). The Galaxy S26 (CPU) rows dated 2026-10 (Qwen3-ASR-1.7B, Fun-ASR-Nano-2512, Confucius4-R2T2, Bonsai Image 4B, Audio8-TTS-Preview-0.6b), the Galaxy S26 GPU rows of iris-3b Turbo and Idol, and the Galaxy S26 GPU + NPU row of Ming-3.0-tts-0.5B are instead the sample apps' own device checks on the same phone, as their sections say. The hs-embed-1 row is one search in its sample app (LiteRT 2.3.0, CPU, 2026-12-02). **Pixel 8a** (Tensor G3, Mali GPU, fp16) figures marked `~` come from each model's conversion notes; per [docs § Latency figures](docs/LITERT_CONVERSION_GUIDE.md#latency-figures-time-run--readback), figures recorded before 2026-08 may time only the asynchronous `run()` call (ormbg's earlier "~10 ms" re-measured at 246 ms with the readback). Camera FPS, RTF, tok/s and per-turn figures are end-to-end app measurements. The tiny-voca row (one call of `tiny-voca_fp32.tflite` through LiteRT 2.3.0's C API on the CPU) and the Hy-MT3-1.8B row (LiteRT-LM 0.20.0's Python API on the GPU) were measured outside their sample apps on 2026-11-30. The Model column links to the full entry: I/O shapes, preprocessing, license, conversion script and sample app.
 
 # How to use
 
@@ -1048,6 +1050,20 @@ Inflect-Nano-v2 (4.0M params, VITS-family end-to-end TTS, English, fixed male vo
 Host: `durations = ceil(exp(logw)/speed)`, `np.repeat` expansion, `z_p = m_p + randn·exp(logs_p)·variation`. See [inflect/README.md](inflect/README.md).
 
 **Original project**: [owensong/Inflect-Nano-v2](https://huggingface.co/owensong/Inflect-Nano-v2) | [Apache-2.0](https://huggingface.co/owensong/Inflect-Nano-v2)
+
+### tiny-voca
+
+tiny-voca (n4ze3m, 4.5M params, English, two voices, 24 kHz, Apache-2.0) as three LiteRT `.tflite` files for the CPU. One call of each file, in the table's order, took 148.4, 64.7 and 40.0 ms on a Snapdragon Galaxy S26 (8 threads) and 464.2, 204.4 and 127.2 ms on a Pixel 11 Pro (1 thread), with LiteRT 2.3.0 through its C API on 2026-11-30. Creating the `CompiledModel` with the GPU accelerator failed for `tiny-voca_fp32.tflite` on both phones. The text-to-phoneme step (dizione, the publisher's English front end) is not in the files.
+
+| Model | Download Link | Size | Input | Output | API |
+| ----- | ------------- | ---- | ----- | ------ | --- |
+| Whole model, up to 16.4 s per call | [tiny-voca_fp32.tflite](https://huggingface.co/litert-community/tiny-voca) | 23.4 MB | tokens + stress [1,256] int32, voice [1] int32 (0 = F2, 1 = M2), speed + pitch_shift + pitch_range [1] float32, noise [1,393216] float32 | audio [1,393216] @ 24 kHz, durations [1,256] int32, total_frames [1] int32 | CompiledModel CPU |
+| Same weights, up to 9.6 s per call | [tiny-voca_fp32_128.tflite](https://huggingface.co/litert-community/tiny-voca) | 22.5 MB | as above, with tokens + stress [1,128] and noise [1,229376] | audio [1,229376] @ 24 kHz, durations [1,128], total_frames [1] | CompiledModel CPU |
+| Same weights, up to 6.8 s per call | [tiny-voca_fp32_64.tflite](https://huggingface.co/litert-community/tiny-voca) | 22.2 MB | as above, with tokens + stress [1,64] and noise [1,163840] | audio [1,163840] @ 24 kHz, durations [1,64], total_frames [1] | CompiledModel CPU |
+
+**Sample app**: [tiny-voca-speaker/](tiny-voca-speaker/) — type English text, choose the F2 or M2 voice, tap Speak, and save the speech as an alarm sound.
+
+**Original project**: [n4ze3m/tiny-voca](https://huggingface.co/n4ze3m/tiny-voca) | Apache-2.0
 
 # Vision-Language Model
 
@@ -2612,6 +2628,18 @@ Built with Llama. [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta
 **HF model**: [litert-community/Qwen3.8-27B](https://huggingface.co/litert-community/Qwen3.8-27B)
 
 **Original project**: [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | Apache-2.0
+
+# Translation
+
+### Hy-MT3-1.8B
+
+[tencent/Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B), Tencent's translation model for 102 languages, as one **LiteRT-LM** file. After a 1,024-token prefill it decodes 26.27–26.82 tokens/s on the GPU of a Snapdragon Galaxy S26 and 13.90–14.01 tokens/s on the GPU of a Pixel 11 Pro. The file's context is 4,096 tokens, prompt and translation together, so split longer texts.
+
+| Type | Model | Size | Quant | Runs on | Source | License |
+|---|---|---|---|---|---|---|
+| Translation model | [Hy-MT3-1.8B_int8.litertlm](https://huggingface.co/litert-community/Hy-MT3-1.8B/resolve/e5979123dc5c341fe7a1247585aa62109ee3b92b/Hy-MT3-1.8B_int8.litertlm) | 1.83 GB | int8 weights in the fully connected layers and the embedding table | Snapdragon Galaxy S26 and Pixel 11 Pro (CPU and GPU), Mac; LiteRT-LM 0.20.0 | [tencent/Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B) | Apache-2.0 |
+
+**Sample app**: [hy-mt3-offline-translator/](hy-mt3-offline-translator/) — translates text between English and one of Chinese, Japanese, German, French, Korean, Hindi, Thai or Arabic, in either direction. It downloads the model once, then translates with no network.
 
 # Projects using these models and recipes
 
