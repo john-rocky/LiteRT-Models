@@ -4,15 +4,19 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Rect
 import android.util.Log
 import android.util.Size
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCaseGroup
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnAttach
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.LifecycleOwner
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.Executors
@@ -72,11 +76,10 @@ class RealtimeCameraPipeline(
     // Camera-thread local state
     private val mat = Matrix()
     private val pnt = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val frameCanvas = Canvas()
+    private val cropDestination = Rect()
     private var srcBitmap: Bitmap? = null
-    private var canvas1Bmp: Bitmap? = null
-    private var canvas1: Canvas? = null
-    private var canvas2Bmp: Bitmap? = null
-    private var canvas2: Canvas? = null
+    private var poolInitialized = false
 
     // FPS tracking (inference thread → main thread reads)
     @Volatile
@@ -91,7 +94,13 @@ class RealtimeCameraPipeline(
      */
     fun start(lifecycleOwner: LifecycleOwner) {
         startInferenceLoop()
-        bindCamera(lifecycleOwner)
+        if (previewView == null) {
+            bindCamera(lifecycleOwner)
+        } else {
+            previewView.doOnAttach {
+                previewView.doOnLayout { if (inferenceRunning) bindCamera(lifecycleOwner) }
+            }
+        }
     }
 
     private fun startInferenceLoop() {
@@ -127,6 +136,7 @@ class RealtimeCameraPipeline(
     private fun bindCamera(lifecycleOwner: LifecycleOwner) {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(activity)
         cameraProviderFuture.addListener({
+            if (!inferenceRunning) return@addListener
             val cameraProvider = cameraProviderFuture.get()
 
             @Suppress("DEPRECATION")
@@ -149,38 +159,51 @@ class RealtimeCameraPipeline(
                 }
             }
 
-            cameraProvider.unbindAll()
             if (previewView != null) {
+                val viewPort = previewView.viewPort ?: return@addListener
                 @Suppress("DEPRECATION")
                 val preview = Preview.Builder()
                     .setTargetResolution(previewResolution)
                     .build().also {
                         it.surfaceProvider = previewView.surfaceProvider
                     }
-                cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, preview, analysis)
+                val group = UseCaseGroup.Builder()
+                    .setViewPort(viewPort)
+                    .addUseCase(preview)
+                    .addUseCase(analysis)
+                    .build()
+                cameraProvider.unbindAll()
+                cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, group)
             } else {
+                cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, analysis)
             }
         }, ContextCompat.getMainExecutor(activity))
     }
 
     private fun handleProxy(proxy: ImageProxy) {
-        // Lazy init pool on first frame (need rotation info)
-        if (canvas1Bmp == null && canvas2Bmp == null) {
-            val rot = proxy.imageInfo.rotationDegrees
-            val w = if (rot == 90 || rot == 270) proxy.height else proxy.width
-            val h = if (rot == 90 || rot == 270) proxy.width else proxy.height
+        val crop = proxy.cropRect
+        val rotation = proxy.imageInfo.rotationDegrees
+        val swapAxes = rotation == 90 || rotation == 270
+        val w = if (swapAxes) crop.height() else crop.width()
+        val h = if (swapAxes) crop.width() else crop.height()
+        if (!poolInitialized) {
             freePool.offer(Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888))
             freePool.offer(Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888))
+            poolInitialized = true
         }
 
         // Get a bitmap to write to (prefer free, fall back to displacing stale)
-        val bmp = freePool.poll() ?: frameChannel.poll() ?: run {
+        val pooled = freePool.poll() ?: frameChannel.poll() ?: run {
             proxy.close()
             return
         }
+        val bmp = if (pooled.width == w && pooled.height == h) pooled else {
+            pooled.recycle()
+            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        }
 
-        proxyToBitmapInto(proxy, bmp)
+        proxyToBitmapInto(proxy, crop, rotation, bmp)
         proxy.close()
 
         // Replace any frame currently in channel with the new (latest) one
@@ -193,9 +216,9 @@ class RealtimeCameraPipeline(
 
     /**
      * Convert ImageProxy into the supplied destination bitmap (camera-thread only).
-     * Uses pre-allocated src bitmap and per-dst Canvas cache to avoid allocations.
+     * Draws only the viewport crop, rotating it into the upright destination.
      */
-    private fun proxyToBitmapInto(proxy: ImageProxy, dst: Bitmap) {
+    private fun proxyToBitmapInto(proxy: ImageProxy, crop: Rect, rotation: Int, dst: Bitmap) {
         val plane = proxy.planes[0]
         val buf = plane.buffer
         val sw = proxy.width + (plane.rowStride - plane.pixelStride * proxy.width) / plane.pixelStride
@@ -209,31 +232,18 @@ class RealtimeCameraPipeline(
         buf.rewind()
         src.copyPixelsFromBuffer(buf)
 
-        val rot = proxy.imageInfo.rotationDegrees.toFloat()
-        val canvas = canvasFor(dst)
-
-        if (rot == 0f && sw == proxy.width) {
-            canvas.drawBitmap(src, 0f, 0f, pnt)
-            return
-        }
-
-        val rw = if (rot == 90f || rot == 270f) proxy.height else proxy.width
-        val rh = if (rot == 90f || rot == 270f) proxy.width else proxy.height
+        cropDestination.set(0, 0, crop.width(), crop.height())
         mat.reset()
-        mat.postRotate(rot, proxy.width / 2f, proxy.height / 2f)
-        mat.postTranslate((rw - proxy.width) / 2f, (rh - proxy.height) / 2f)
-        canvas.drawBitmap(src, mat, pnt)
-    }
-
-    private fun canvasFor(bmp: Bitmap): Canvas {
-        if (canvas1Bmp === bmp) return canvas1!!
-        if (canvas2Bmp === bmp) return canvas2!!
-        return if (canvas1Bmp == null) {
-            canvas1Bmp = bmp
-            Canvas(bmp).also { canvas1 = it }
-        } else {
-            canvas2Bmp = bmp
-            Canvas(bmp).also { canvas2 = it }
+        mat.postRotate(rotation.toFloat(), crop.width() / 2f, crop.height() / 2f)
+        mat.postTranslate((dst.width - crop.width()) / 2f, (dst.height - crop.height()) / 2f)
+        frameCanvas.setBitmap(dst)
+        val state = frameCanvas.save()
+        try {
+            frameCanvas.concat(mat)
+            frameCanvas.drawBitmap(src, crop, cropDestination, pnt)
+        } finally {
+            frameCanvas.restoreToCount(state)
+            frameCanvas.setBitmap(null)
         }
     }
 
@@ -244,7 +254,5 @@ class RealtimeCameraPipeline(
         srcBitmap?.recycle(); srcBitmap = null
         while (true) freePool.poll()?.recycle() ?: break
         while (true) frameChannel.poll()?.recycle() ?: break
-        canvas1 = null; canvas1Bmp = null
-        canvas2 = null; canvas2Bmp = null
     }
 }

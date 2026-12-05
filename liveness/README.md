@@ -26,8 +26,10 @@ cd liveness/
 ```
 
 The 1.85 MB `silentface.tflite` is bundled in `app/src/main/assets/` (build it with
-`scripts/build_silentface.py`; not committed). Center your face in the box — a live face
-shows **LIVE**; a photo/screen shown to the camera shows **SPOOF**.
+`scripts/build_silentface.py`; not committed). Fit your face inside the box — a live face
+shows **LIVE**; a photo/screen shown to the camera shows **SPOOF**. The app feeds the model
+the preview's largest centered square, 2.7× the size of the box, so a face that fills the
+box is cropped the way the model expects.
 
 ## Regenerate the model
 

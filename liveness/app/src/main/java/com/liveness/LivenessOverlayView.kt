@@ -6,6 +6,15 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.view.View
 
+private const val FACE_CROP_SCALE = 2.7f
+
+internal data class GuideSquare(val left: Float, val top: Float, val side: Float)
+
+internal fun faceGuide(width: Int, height: Int): GuideSquare {
+    val side = minOf(width, height) / FACE_CROP_SCALE
+    return GuideSquare((width - side) / 2f, (height - side) / 2f, side)
+}
+
 /** Draws the liveness verdict (LIVE / SPOOF) + score, centered. */
 class LivenessOverlayView(context: Context) : View(context) {
     private var isLive = false
@@ -21,8 +30,8 @@ class LivenessOverlayView(context: Context) : View(context) {
         super.onDraw(canvas)
         if (!has) return
         val col = if (isLive) Color.rgb(50, 220, 100) else Color.rgb(240, 70, 70)
-        // center square guide box (where to place the face)
-        val s = minOf(width, height) * 0.6f; val l = (width - s) / 2; val tp = (height - s) / 2
+        // The preview and the analysis bitmap cover the same CameraX viewport.
+        val (l, tp, s) = faceGuide(width, height)
         box.color = col; canvas.drawRect(l, tp, l + s, tp + s, box)
         text.color = col
         val label = if (isLive) "LIVE" else "SPOOF"

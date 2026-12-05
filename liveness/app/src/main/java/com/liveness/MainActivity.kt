@@ -15,6 +15,14 @@ import androidx.core.content.ContextCompat
 import java.util.concurrent.Executors
 
 private const val TAG = "Liveness"
+private const val FACE_HINT = "Fit your face inside the box."
+
+internal data class CropSquare(val left: Int, val top: Int, val side: Int)
+
+internal fun centerSquareCrop(width: Int, height: Int): CropSquare {
+    val side = minOf(width, height)
+    return CropSquare((width - side) / 2, (height - side) / 2, side)
+}
 
 class MainActivity : ComponentActivity() {
 
@@ -58,7 +66,7 @@ class MainActivity : ComponentActivity() {
         backgroundExecutor.execute {
             try {
                 detector = LivenessDetector(this)
-                statusText.post { statusText.text = "Liveness GPU ready — center your face in the box" }
+                statusText.post { statusText.text = "Liveness GPU ready — $FACE_HINT" }
                 pipeline?.enabled = true
             } catch (e: Exception) {
                 Log.e(TAG, "Load failed: ${e.message}", e)
@@ -75,14 +83,15 @@ class MainActivity : ComponentActivity() {
 
     private fun runInference(bmp: Bitmap) {
         val d = detector ?: return
-        // center square crop (place the face in the box); ~matches the training crop
-        val s = minOf(bmp.width, bmp.height)
-        val crop = Bitmap.createBitmap(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s)
+        val square = centerSquareCrop(bmp.width, bmp.height)
+        val crop = Bitmap.createBitmap(bmp, square.left, square.top, square.side, square.side)
         val (isLive, score, ms) = d.detect(crop)
-        crop.recycle()
+        if (crop !== bmp) crop.recycle()
         overlayView.post { overlayView.setResult(isLive, score) }
         val fps = pipeline?.fps ?: 0
-        statusText.post { statusText.text = "Liveness GPU  |  $fps FPS  |  ${ms}ms  |  ${if (isLive) "LIVE" else "SPOOF"}" }
+        statusText.post {
+            statusText.text = "Liveness GPU  |  $fps FPS  |  ${ms}ms  |  ${if (isLive) "LIVE" else "SPOOF"}\n$FACE_HINT"
+        }
     }
 
     override fun onDestroy() {
