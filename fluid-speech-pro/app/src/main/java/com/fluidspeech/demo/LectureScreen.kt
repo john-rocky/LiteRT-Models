@@ -58,11 +58,15 @@ internal class LectureScreen(
     private fun line() = View(context).apply { setBackgroundColor(Ink.border) }
 
     private val idle = box()
+    private val readyPage = ScrollView(context).apply { isFillViewport = true }
+    private val recording = label(42f, Ink.paper, display)
+    private val recordingLength = label(25f, Ink.lime, mono)
+    private val transcribe = Button(context)
     private val active = box()
     private val message = label(13f, Ink.dim)
     private val notice = label(13f, Ink.amber)
     private val counter = label(59f, Ink.paper, display)
-    private val elapsed = label(13f, Ink.paper, mono)
+    private val elapsed = label(59f, Ink.lime, display)
     private val total = label(16f, Ink.dim, mono)
     private val timeline = WordTimeline(context)
     private val source = label(13f, Ink.dim)
@@ -88,6 +92,7 @@ internal class LectureScreen(
     private var tickStart = 0L
     private var queryTask: Runnable? = null
     private var automatic = false
+    private var keyboardVisible = false
     private var working = false
     var complete = false
         private set
@@ -131,6 +136,57 @@ internal class LectureScreen(
         addView(header, lp(-1, 60))
         addView(line(), lp(-1, 1))
         addView(idle, lp(-1, 0, 1f))
+        addView(readyPage, lp(-1, 0, 1f))
+        readyPage.visibility = GONE
+        val ready = box()
+        readyPage.addView(ready)
+        ready.gap(20)
+        val card =
+            box().apply {
+                background = context.surface(Ink.panel, 20, Ink.border)
+                pad(20, 18)
+            }
+        card.addView(caption("RECORDING"))
+        card.addView(CoverArt(context), lp(-1, 116, 1f))
+        card.gap(8)
+        card.addView(recording)
+        card.gap(7)
+        card.addView(recordingLength)
+        card.minimumHeight = d(204)
+        ready.addView(card, lp(-1, -2, 1f))
+        val actions =
+            box().apply {
+                gravity = Gravity.CENTER
+                pad(0, 20)
+            }
+        transcribe.apply {
+            setText(R.string.transcribe)
+            isAllCaps = false
+            typeface = this@LectureScreen.display
+            textSize = 30f
+            setTextColor(Ink.ground)
+            backgroundTintList = null
+            background =
+                android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x33000000),
+                    context.surface(Ink.lime, 88),
+                    null,
+                )
+            stateListAnimator = null
+            isSoundEffectsEnabled = false
+        }
+        actions.addView(transcribe, lp(176, 176))
+        actions.gap(8)
+        actions.addView(
+            Button(context, null, android.R.attr.borderlessButtonStyle).apply {
+                setText(R.string.open_recording)
+                isAllCaps = false
+                setTextColor(Ink.paper)
+                setOnClickListener { pick() }
+            },
+            lp(-2, 48),
+        )
+        ready.addView(actions, lp(-1, -2))
         addView(active, lp(-1, 0, 1f))
         active.visibility = GONE
         idle.gap(22)
@@ -178,15 +234,11 @@ internal class LectureScreen(
 
         active.gap(16)
         active.addView(stageTop)
-        val clocks = box(true)
-        clocks.addView(counter, lp(0, -2, 1f))
-        val small = box().apply { gravity = Gravity.END }
-        small.addView(caption("ELAPSED"), lp(-2, -2))
-        small.gap(3)
-        small.addView(elapsed, lp(-2, -2))
-        clocks.addView(small, lp(78, -2))
-        active.addView(clocks)
+        active.addView(counter)
         active.addView(total)
+        active.gap(8)
+        active.addView(caption("ELAPSED"))
+        active.addView(elapsed)
         active.gap(9)
         active.addView(timeline, lp(-1, 27))
         active.gap(10)
@@ -276,7 +328,10 @@ internal class LectureScreen(
         hitsRow.visibility = GONE
     }
 
-    fun paddingForBars(left: Int, top: Int, right: Int, bottom: Int) {
+    fun paddingForBars(left: Int, top: Int, right: Int, bottom: Int, imeVisible: Boolean = false) {
+        keyboardVisible = imeVisible
+        if (complete) chip.visibility = if (imeVisible) GONE else VISIBLE
+        timeline.visibility = if (imeVisible) GONE else VISIBLE
         setPadding(left + d(22), top, right + d(22), bottom + d(12))
     }
 
@@ -288,7 +343,38 @@ internal class LectureScreen(
         }
     }
 
+    fun chooseRecording(value: String = "On-device transcription") {
+        cancelQuery()
+        complete = false
+        working = false
+        rolling?.cancel()
+        removeCallbacks(ticker)
+        readyPage.visibility = GONE
+        active.visibility = GONE
+        idle.visibility = VISIBLE
+        transcribe.setOnClickListener(null)
+        requestFocus()
+        status(value)
+    }
+
+    fun ready(name: String, length: Double?, onStart: () -> Unit) {
+        chooseRecording()
+        recording.text =
+            java.io
+                .File(name)
+                .nameWithoutExtension
+                .replace('-', ' ')
+                .replaceFirstChar { it.titlecase(Locale.ROOT) }
+                .ifBlank { "Recording" }
+        recordingLength.text = length?.let { duration(it).removePrefix("0") } ?: "Duration unknown"
+        idle.visibility = GONE
+        readyPage.visibility = VISIBLE
+        readyPage.scrollTo(0, 0)
+        transcribe.setOnClickListener { onStart() }
+    }
+
     fun begin(name: String, length: Double?) {
+        readyPage.visibility = GONE
         cancelQuery()
         rolling?.cancel()
         removeCallbacks(ticker)
@@ -310,7 +396,6 @@ internal class LectureScreen(
         search.setText("")
         requestFocus()
         displayed = 0.0
-        counter.textSize = 59f
         counter.text = duration(0.0)
         elapsed.text = seconds(0.0)
         total.text = length?.let { "of " + duration(it) } ?: "of unknown duration"
@@ -365,12 +450,11 @@ internal class LectureScreen(
         displayed = audio
         reader.content(body, words, false)
         stageTop.text = "TRANSCRIBED"
-        counter.textSize = 38f
         counter.text = duration(audio)
         total.text = "of " + duration(audio)
         elapsed.text = seconds(ms)
         timeline.update(words, audio, audio)
-        chip.visibility = VISIBLE
+        chip.visibility = if (keyboardVisible) GONE else VISIBLE
         ratio.text = String.format(Locale.US, "%.1f×", speed)
         chipCaption.text = "real time\n" + backend
         panel.visibility = VISIBLE
@@ -384,23 +468,12 @@ internal class LectureScreen(
         }
         search.showSoftInputOnFocus = false
         search.requestFocus()
-        search.setOnClickListener {
-            search.showSoftInputOnFocus = true
-            (context.getSystemService(Context.INPUT_METHOD_SERVICE)
-                    as android.view.inputmethod.InputMethodManager)
-                .showSoftInput(search, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
-        }
+        search.showSoftInputOnFocus = true
         showHits(search.text.toString())
     }
 
     fun fail(value: String) {
-        working = false
-        complete = false
-        removeCallbacks(ticker)
-        rolling?.cancel()
-        active.visibility = GONE
-        idle.visibility = VISIBLE
-        status(value)
+        chooseRecording(value)
     }
 
     private fun seconds(ms: Double) = String.format(Locale.US, "%.1f s", ms / 1000)

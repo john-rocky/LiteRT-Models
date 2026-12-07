@@ -1,6 +1,6 @@
 # Fluid Speech Pro
 
-A standalone Android audio-file transcriber. Choose a file to see punctuated text arrive a window at a time. Tap a word for its timestamp, or enter a whole word and select a timestamped search result. The app decodes audio to memory buffers and stays on screen during a take.
+A standalone Android audio-file transcriber. Open or share an audio file, check its name and duration, then tap Transcribe to see punctuated text arrive a window at a time. Tap a word for its timestamp, or enter a whole word and select a timestamped search result. The app decodes audio to memory buffers and stays on screen during a take.
 
 ## Build
 
@@ -33,7 +33,7 @@ The build fetches the public Qualcomm AI Runtime Community SDK 2.50.0.260828, ve
 
 ## Reading and recording
 
-The top counter rolls forward on completed transcription windows. The timeline counts timestamped words in equal intervals of the source recording. The denominator comes from media metadata while running and the decoded sample count at completion. If the input has no duration metadata the counter shows the completed duration until the final count is available.
+Omit `autostart` on an input intent to open the ready screen. Explicit query-only intents can reopen the last saved take. The transcribed counter rolls forward on completed windows, with an equally large elapsed clock underneath. The timeline counts timestamped words in equal intervals of the source recording. The denominator comes from media metadata while running and the decoded sample count at completion. If the input has no duration metadata the counter shows the completed duration until the final count is available.
 
 The result chip uses the measured speed ratio and actual backend. Search opens at completion. The take query types one character every 80 ms and selects its first timestamp chip. You can also tap any timestamp chip or transcript word. The settings icon holds the backend choices and the next recording action.
 

@@ -1,1 +1,5 @@
-<resources><string name="app_name">Fluid Speech Pro</string></resources>
+<resources>
+    <string name="app_name">Fluid Speech Pro</string>
+    <string name="transcribe">Transcribe</string>
+    <string name="open_recording">Open recording</string>
+</resources>

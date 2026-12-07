@@ -2,6 +2,7 @@ package com.fluidspeech.demo
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -20,6 +21,8 @@ import org.json.JSONObject
 
 class MainActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
+    private val recordingIO = Executors.newSingleThreadExecutor()
+    private var selection = 0L
     private lateinit var models: Models
     private lateinit var screen: LectureScreen
     private val clock =
@@ -55,7 +58,13 @@ class MainActivity : Activity() {
                         WindowInsets.Type.displayCutout() or
                         WindowInsets.Type.ime()
                 )
-            screen.paddingForBars(bars.left, bars.top, bars.right, bars.bottom)
+            screen.paddingForBars(
+                bars.left,
+                bars.top,
+                bars.right,
+                bars.bottom,
+                insets.isVisible(WindowInsets.Type.ime()),
+            )
             insets
         }
         setContentView(screen)
@@ -68,19 +77,23 @@ class MainActivity : Activity() {
             )
         }
         if (!handleIntent(intent)) {
-            restoreTranscript()
+            val launch = selection
             executor.execute {
                 try {
                     models.prepare(models.available.first()) { message ->
-                        ui { if (!busy && !screen.complete) screen.status(message) }
+                        ui {
+                            if (selection == launch && !busy && !screen.complete)
+                                screen.status(message)
+                        }
                     }
                     ui {
-                        if (!busy && !screen.complete)
+                        if (selection == launch && !busy && !screen.complete)
                             screen.status("Ready for on-device transcription")
                     }
                 } catch (e: Exception) {
                     ui {
-                        if (!busy && !screen.complete) screen.status(e.message ?: "Download failed")
+                        if (selection == launch && !busy && !screen.complete)
+                            screen.status(e.message ?: "Download failed")
                     }
                 }
             }
@@ -122,7 +135,11 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIntent(intent)
+        if (!handleIntent(intent) && !busy) {
+            clock.stop()
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            screen.chooseRecording()
+        }
     }
 
     private fun muted() =
@@ -130,32 +147,45 @@ class MainActivity : Activity() {
             AudioManager.STREAM_MUSIC
         ) == 0
 
+    @Suppress("DEPRECATION")
     private fun handleIntent(intent: Intent): Boolean {
+        selection++
+        if (intent.action == Intent.ACTION_SEND) {
+            val uri =
+                intent.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
+                    ?: intent.clipData?.let { if (it.itemCount > 0) it.getItemAt(0).uri else null }
+            if (
+                intent.type?.startsWith("audio/") == true &&
+                    uri?.scheme == ContentResolver.SCHEME_CONTENT
+            ) {
+                selectRecording(uri, copyStream = true)
+            } else if (!busy) screen.fail("Choose an audio file to share")
+            return true
+        }
         val path = intent.getStringExtra("input")
         val query = intent.getStringExtra("query")
         val silent = intent.getBooleanExtra("silent_play", false)
         val take = intent.getStringExtra("take") ?: ""
         if (silent && !muted()) {
-            screen.status("Set media volume to zero for a silent take")
+            if (!busy) screen.fail("Set media volume to zero for a silent take")
             Log.e(tag, "failed take=$take · media volume must be zero")
             return true
         }
-        if (path != null && intent.getBooleanExtra("autostart", false)) {
+        if (path != null) {
             val file =
                 (if (File(path).isAbsolute) File(path) else File(filesDir, path)).canonicalFile
             if (!file.toPath().startsWith(filesDir.canonicalFile.toPath()) || !file.isFile) {
-                screen.status("Choose a file in the app’s files directory")
+                if (!busy) screen.fail("Choose a file in the app’s files directory")
                 Log.e(tag, "failed take=$take · invalid input")
                 return true
             }
-            start(
-                Uri.fromFile(file),
-                intent.getStringExtra("backend") ?: "auto",
-                file.name,
-                take,
-                silent,
-                query,
-            )
+            val uri = Uri.fromFile(file)
+            val backend = intent.getStringExtra("backend") ?: "auto"
+            if (intent.getBooleanExtra("autostart", false)) {
+                start(uri, backend, file.name, take, silent, query)
+            } else {
+                selectRecording(uri, backend = backend, take = take, silent = silent, query = query)
+            }
             return true
         }
         if (query != null) {
@@ -178,14 +208,65 @@ class MainActivity : Activity() {
     @Deprecated("Framework document picker")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1 && resultCode == RESULT_OK)
-            data?.data?.let { uri ->
+        if (requestCode == 1 && resultCode == RESULT_OK) data?.data?.let { selectRecording(it) }
+    }
+
+    private fun selectRecording(
+        uri: Uri,
+        copyStream: Boolean = false,
+        backend: String? = null,
+        take: String = "",
+        silent: Boolean = false,
+        query: String? = null,
+    ) {
+        if (busy) {
+            screen.status("Transcription in progress")
+            return
+        }
+        val current = ++selection
+        clock.stop()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        screen.chooseRecording("Opening recording…")
+        recordingIO.execute {
+            var imported: File? = null
+            try {
                 val name =
-                    contentResolver
-                        .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "Recording"
-                start(uri, selectedBackend, name, "", false, null)
+                    if (uri.scheme == ContentResolver.SCHEME_FILE) {
+                        File(requireNotNull(uri.path)).name
+                    } else {
+                        contentResolver
+                            .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "Recording"
+                    }
+                val source =
+                    if (copyStream) {
+                        val folder = File(filesDir, "recordings").apply { mkdirs() }
+                        val file = File.createTempFile("audio-", null, folder)
+                        imported = file
+                        requireNotNull(contentResolver.openInputStream(uri)).use { input ->
+                            file.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        Uri.fromFile(file)
+                    } else uri
+                val length = durationOf(source)
+                runOnUiThread {
+                    if (isDestroyed || isFinishing || selection != current) imported?.delete()
+                    else
+                        screen.ready(name, length) {
+                            if (silent && !muted()) {
+                                screen.fail("Set media volume to zero for a silent take")
+                                Log.e(tag, "failed take=$take · media volume must be zero")
+                            } else
+                                start(source, backend ?: selectedBackend, name, take, silent, query)
+                        }
+                }
+            } catch (e: Exception) {
+                imported?.delete()
+                ui {
+                    if (selection == current) screen.fail(e.message ?: "Could not open recording")
+                }
             }
+        }
     }
 
     private fun restoreTranscript() {
@@ -248,9 +329,8 @@ class MainActivity : Activity() {
         query: String?,
     ) {
         if (busy || (requested != "auto" && requested !in models.available)) {
-            screen.status(
-                if (busy) "Transcription in progress" else "Backend unavailable on this device"
-            )
+            if (busy) screen.status("Transcription in progress")
+            else screen.fail("Backend unavailable on this device")
             Log.e(tag, "failed take=$take · busy or unavailable backend")
             return
         }
@@ -353,6 +433,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         clock.stop()
+        recordingIO.shutdownNow()
         executor.shutdownNow()
         super.onDestroy()
     }

@@ -35,7 +35,7 @@ import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowLog
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w390dp-h844dp-xhdpi")
+@Config(sdk = [35], qualifiers = "w360dp-h780dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
 class LectureScreenTest {
@@ -54,8 +54,8 @@ class LectureScreenTest {
 
     private class Frame(val activity: Activity, val root: FrameLayout, val screen: LectureScreen) {
         fun layout() {
-            val w = activity.dp(390)
-            val h = activity.dp(844)
+            val w = activity.dp(360)
+            val h = activity.dp(780)
             root.measure(
                 View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
@@ -72,7 +72,8 @@ class LectureScreenTest {
             File(out, "$name.png").outputStream().use {
                 assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
-            assertTrue(bitmap.width >= 700)
+            assertEquals(1080, bitmap.width)
+            assertEquals(2340, bitmap.height)
             bitmap.recycle()
         }
     }
@@ -118,11 +119,35 @@ class LectureScreenTest {
     }
 
     @Test
-    fun idle() {
+    fun readyShowsRecordingAndWaitsForTap() {
         val f = frame()
         assertFalse(f.screen.search.isShown)
         f.screen.status("Ready for on-device transcription")
-        f.png("idle")
+        var starts = 0
+        f.screen.ready("holmes-twice.wav", record.getDouble("audio_seconds")) { starts++ }
+        f.layout()
+        assertTrue(f.screen.findViewsWithTextValue("Holmes twice"))
+        assertTrue(f.screen.findViewsWithTextValue("1:02:08"))
+        val button =
+            f.screen.findDescendants().filterIsInstance<TextView>().single {
+                it.text == "Transcribe"
+            }
+        assertTrue(button.height >= f.activity.dp(160))
+        assertEquals(button.height, button.width)
+        val open =
+            f.screen.findDescendants().filterIsInstance<TextView>().single {
+                it.text == "Open recording"
+            }
+        for (control in listOf(button, open)) {
+            val bounds = android.graphics.Rect()
+            assertTrue(control.getLocalVisibleRect(bounds))
+            assertEquals(control.height, bounds.height())
+        }
+        assertEquals(0, starts)
+        logCenter("transcribe", f.root, button)
+        f.png("ready")
+        button.performClick()
+        assertEquals(1, starts)
     }
 
     @Test
@@ -130,7 +155,7 @@ class LectureScreenTest {
         val f = frame()
         val s = f.screen
         val part = record.getJSONObject("partial")
-        s.begin("The Five Orange Pips", record.getDouble("audio_seconds"))
+        s.begin("holmes-twice.wav", record.getDouble("audio_seconds"))
         // Reconstruct the preceding window from its measured boundary before the captured update.
         val previousEnd = record.getLong("previous_end_sample")
         val previousWords = words.takeWhile { it.sample < previousEnd }
@@ -149,7 +174,11 @@ class LectureScreenTest {
         f.layout()
         assertFalse(s.search.isShown)
         assertTrue(s.findViewsWithTextValue(duration(part.getDouble("audio_seconds"))))
-        f.png("working")
+        assertTrue(
+            part.getDouble("audio_seconds") / record.getDouble("audio_seconds") in 0.29..0.31
+        )
+        assertCounters(s, part.getDouble("audio_seconds"), part.getDouble("elapsed_ms"))
+        f.png("running")
     }
 
     @Test
@@ -157,7 +186,7 @@ class LectureScreenTest {
         var selected: Word? = null
         val f = frame { selected = it }
         val s = f.screen
-        s.begin("The Five Orange Pips", record.getDouble("audio_seconds"))
+        s.begin("holmes-twice.wav", record.getDouble("audio_seconds"))
         s.finish(
             record.getString("text"),
             words,
@@ -168,6 +197,8 @@ class LectureScreenTest {
             false,
         )
         assertTrue(s.search.hasFocus())
+        f.layout()
+        logCenter("empty-search", f.root, s.search)
         s.queueQuery("Holmes")
         advance(80)
         assertEquals("H", s.search.text.toString())
@@ -184,7 +215,8 @@ class LectureScreenTest {
         assertEquals(expected, s.hits)
         assertEquals(expected.first(), selected)
         advance(400)
-        f.png("result")
+        assertCounters(s, record.getDouble("audio_seconds"), record.getDouble("elapsed_ms"))
+        f.png("done")
         val later = expected.last()
         val results =
             s.findDescendants()
@@ -213,6 +245,28 @@ class LectureScreenTest {
                     .any { it.backgroundColor == Ink.shadow }
             }
         )
+        // Exercise both input routes used by an IME and by adb shell input text.
+        s.search.selectAll()
+        val connection =
+            requireNotNull(s.search.onCreateInputConnection(android.view.inputmethod.EditorInfo()))
+        assertTrue(connection.commitText("Watson", 1))
+        assertEquals(findHits(record.getString("text"), words, "Watson"), s.hits)
+        s.search.selectAll()
+        val keyboard =
+            android.view.KeyCharacterMap.load(android.view.KeyCharacterMap.VIRTUAL_KEYBOARD)
+        keyboard.getEvents("holmes".toCharArray()).forEach { f.activity.dispatchKeyEvent(it) }
+        assertEquals("holmes", s.search.text.toString())
+        assertEquals(expected, s.hits)
+        f.layout()
+        val firstChip =
+            requireNotNull(
+                results.findViewHolderForAdapterPosition(
+                    (results.layoutManager as androidx.recyclerview.widget.LinearLayoutManager)
+                        .findFirstVisibleItemPosition()
+                )
+            )
+        firstChip.itemView.performClick()
+        assertEquals(expected[firstChip.bindingAdapterPosition], selected)
         s.search.setText("no-such-word")
         assertTrue(s.hits.isEmpty())
         s.queueQuery("Holmes")
@@ -277,7 +331,119 @@ class LectureScreenTest {
                 it.startsWith("PLAY_SEEK ") && it.endsWith(" ${first.sample} ${wav.canonicalPath}")
             }
         )
+        // The same singleTop activity must discard its visible result on the next ready intent.
+        val ready =
+            Intent(app, MainActivity::class.java)
+                .putExtra("input", "fixtures/chapter.wav")
+                .putExtra("backend", "npu")
+        val length = android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
+        val data =
+            org.robolectric.shadows.util.DataSource.toDataSource(
+                controller.get(),
+                android.net.Uri.fromFile(wav),
+            )
+        org.robolectric.shadows.ShadowMediaMetadataRetriever.addMetadata(data, length, "3612000")
+        controller.newIntent(ready)
+        val screen =
+            controller
+                .get()
+                .findViewById<android.view.ViewGroup>(android.R.id.content)
+                .getChildAt(0) as LectureScreen
+        awaitReady(screen, "Chapter")
+        assertTrue(screen.findViewsWithTextValue("1:00:12"))
+        assertFalse(screen.complete)
+        assertFalse(screen.search.isShown)
+        val go =
+            screen.findDescendants().filterIsInstance<TextView>().single { it.text == "Transcribe" }
+        // The JVM phone has no NPU. A tap exercises the real start validation without inference.
+        go.performClick()
+        assertTrue(screen.findViewsWithTextValue("Backend unavailable on this device"))
         controller.pause().stop().destroy()
+    }
+
+    private fun awaitReady(screen: LectureScreen, title: String) {
+        val end = System.nanoTime() + Duration.ofSeconds(5).toNanos()
+        while (System.nanoTime() < end) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (
+                screen.findDescendants().filterIsInstance<TextView>().any {
+                    it.isShown && it.text == title
+                }
+            )
+                return
+            Thread.sleep(10)
+        }
+        fail("Ready screen did not show $title")
+    }
+
+    @Test
+    fun sharedStreamAndPickerBothWaitForATap() {
+        val app = RuntimeEnvironment.getApplication()
+        val uri = android.net.Uri.parse("content://recordings/42")
+        val bytes = byteArrayOf(7, 2, 9)
+        val resolver = shadowOf(app.contentResolver)
+        resolver.registerInputStreamSupplier(uri) { bytes.inputStream() }
+        fun displayName(name: String) {
+            resolver.setCursor(
+                uri,
+                object : org.robolectric.fakes.BaseCursor() {
+                    override fun moveToFirst() = true
+
+                    override fun getString(index: Int) = name
+
+                    override fun close() {}
+                },
+            )
+        }
+        displayName("shared-session.wav")
+        val send =
+            Intent(Intent.ACTION_SEND)
+                .setClass(app, MainActivity::class.java)
+                .setType("audio/wav")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+        val controller = Robolectric.buildActivity(MainActivity::class.java, send).setup()
+        val activity = controller.get()
+        val screen =
+            activity.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
+                as LectureScreen
+        awaitReady(screen, "Shared session")
+        assertArrayEquals(
+            bytes,
+            requireNotNull(File(app.filesDir, "recordings").listFiles()).single().readBytes(),
+        )
+        val picker =
+            screen.findDescendants().filterIsInstance<TextView>().single {
+                it.text == "Open recording"
+            }
+        picker.performClick()
+        val request = shadowOf(activity).nextStartedActivityForResult
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT, request.intent.action)
+        assertEquals("audio/*", request.intent.type)
+        displayName("new-recording.wav")
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, Intent().setData(uri))
+        awaitReady(screen, "New recording")
+        assertFalse(screen.complete)
+        assertFalse(screen.search.isShown)
+        controller.pause().stop().destroy()
+    }
+
+    private fun assertCounters(screen: LectureScreen, audio: Double, elapsedMs: Double) {
+        val labels = screen.findDescendants().filterIsInstance<TextView>().filter { it.isShown }
+        val time = labels.single { it.text == duration(audio) }
+        val elapsed =
+            labels.single { it.text == String.format(Locale.US, "%.1f s", elapsedMs / 1000) }
+        assertEquals(59f * screen.resources.displayMetrics.scaledDensity, time.textSize, .1f)
+        assertEquals(time.textSize, elapsed.textSize, .1f)
+        for (label in listOf(time, elapsed)) {
+            assertEquals(1, label.lineCount)
+            assertTrue(label.layout.getLineWidth(0) <= label.width)
+        }
+    }
+
+    private fun logCenter(label: String, root: FrameLayout, view: View) {
+        val rect = android.graphics.Rect(0, 0, view.width, view.height)
+        root.offsetDescendantRectToMyCoords(view, rect)
+        println("$label center ${rect.centerX()},${rect.centerY()} bounds $rect")
     }
 
     private fun View.findDescendants(): List<View> =
