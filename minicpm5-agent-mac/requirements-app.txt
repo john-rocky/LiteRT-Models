@@ -1,0 +1,16 @@
+# The app's packages, as tested with Python 3.12.13 on macOS 27.0 (arm64): `pip freeze` of the venv the runs used.
+absl-py==2.5.1
+click==8.5.1
+flatbuffers==25.12.19
+Jinja2==3.1.6
+litert-lm-api-nightly==0.21.0.dev20261203
+litert-lm-builder-nightly==0.21.0.dev20261203
+litert-lm-nightly==0.21.0.dev20261203
+MarkupSafe==3.0.4
+numpy==2.5.5
+prompt_toolkit==3.0.53
+protobuf==7.36.2
+questionary==2.1.1
+tomli==2.5.0
+typing_extensions==4.16.0
+wcwidth==0.9.6

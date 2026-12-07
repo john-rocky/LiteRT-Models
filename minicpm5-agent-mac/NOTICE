@@ -1,0 +1,14 @@
+MiniCPM5 coding agent for Mac
+
+The code in this directory (minicpm5_agent.py, web/ and examples/) is licensed under the Apache License 2.0 (LICENSE).
+Third-party files:
+- prompts/mswe_swebench_2.4.6.json: the system and task prompts of mini-swe-agent 2.4.6
+  (github.com/SWE-agent/mini-swe-agent), MIT License, prompts/LICENSE-mini-swe-agent.md.
+- prompts/minicpm5_chat_template.jinja: MiniCPM5's chat template, from openbmb/MiniCPM5-15B-A2.5B-MLX
+  (huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX), Apache License 2.0.
+The Python packages it uses are installed with pip from requirements-app.txt and are not part of this directory.
+
+Model: MiniCPM5-15B-A2.5B by OpenBMB (huggingface.co/openbmb/MiniCPM5-15B-A2.5B), Apache License 2.0. The app runs
+mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT (huggingface.co/mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT), made from
+sparse_mixed/minicpm5-sparse_mixed.litertlm in openbmb/MiniCPM5-15B-A2.5B-LiteRT with the same weights; it is downloaded
+by the user and is not kept in this source tree. The LiteRT file was made by the author of this sample and is not affiliated with OpenBMB.

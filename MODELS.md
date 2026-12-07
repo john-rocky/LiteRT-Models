@@ -128,6 +128,7 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [Ministral-3-3B-Instruct-2512](#ministral-3-3b-instruct-2512) | LLM chat (LiteRT-LM) | iPhone 17 Pro | ~17.6 tok/s | [🤗 HF](https://huggingface.co/mlboydaisuke/Ministral-3-3B-Instruct-2512-LiteRT) |
 | [SmolLM3-3B](#smollm3-3b) | LLM chat (LiteRT-LM) | iPhone 17 Pro | ~22.5 tok/s | [🤗 HF](https://huggingface.co/mlboydaisuke/SmolLM3-3B-LiteRT) |
 | [Qwen3.8-27B](#qwen38-27b-mac-chat-app) | LLM chat (LiteRT-LM), a 27B model in a Mac app ([litertlm-chat-mac](litertlm-chat-mac/)) | Apple M4 Max (Mac, GPU) | ~18.4 tok/s | [🤗 HF](https://huggingface.co/litert-community/Qwen3.8-27B) |
+| [MiniCPM5-15B-A2.5B](#minicpm5-15b-a25b-mac-coding-agent) | Coding agent (LiteRT-LM): fixes a Python project's failing tests on a Mac ([minicpm5-agent-mac](minicpm5-agent-mac/)) | Apple M4 Max (Mac, GPU) |  | [🤗 HF](https://huggingface.co/mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT) |
 | [Hy-MT3-1.8B](#hy-mt3-18b) | Translation (LiteRT-LM) | Snapdragon Galaxy S26 (GPU) | 26.27–26.82 tok/s decode after a 1,024-token prefill | [🤗 HF](https://huggingface.co/litert-community/Hy-MT3-1.8B) |
 | [Qwen3-ASR-1.7B](asr_litertlm/) | Speech recognition, 30 languages (LiteRT-LM) | Galaxy S26 (CPU) | 2.49 s for a 6.4 s clip (RTF 0.39) | [🤗 HF](https://huggingface.co/litert-community/Qwen3-ASR-1.7B) |
 | [Qwen3-ASR-1.7B-15s](asr_litertlm/) | Speech recognition, 30 languages, the same weights with a 15 s encoder window (LiteRT-LM) | Galaxy S26 (CPU) | 1.79 s for a 6.4 s clip (RTF 0.28) | [🤗 HF](https://huggingface.co/litert-community/Qwen3-ASR-1.7B) |
@@ -2628,6 +2629,20 @@ Built with Llama. [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta
 **HF model**: [litert-community/Qwen3.8-27B](https://huggingface.co/litert-community/Qwen3.8-27B)
 
 **Original project**: [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | Apache-2.0
+
+### MiniCPM5-15B-A2.5B (Mac coding agent)
+
+[openbmb/MiniCPM5-15B-A2.5B](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B) as one 8.3 GB **LiteRT-LM** (`.litertlm`) file with a 16,384-token context, driving a coding agent on the Mac's GPU: a local web page where the model works on a copy of a Python project, runs its tests and edits the code. The model's commands run in a macOS sandbox with no network.
+
+| Type | Model | Size | Quant | Runs on | Source | License |
+|---|---|---|---|---|---|---|
+| LLM (MoE) | [MiniCPM5-15B-A2.5B_16k.litertlm](https://huggingface.co/mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT/resolve/main/MiniCPM5-15B-A2.5B_16k.litertlm) | 8.3 GB | routed experts int4; every fully connected layer and the token table int8 | Apple Silicon Mac (tested: M4 Max) | [openbmb/MiniCPM5-15B-A2.5B-LiteRT](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-LiteRT) `sparse_mixed/minicpm5-sparse_mixed.litertlm`, same weights | Apache-2.0 |
+
+**Sample app**: [minicpm5-agent-mac/](minicpm5-agent-mac/): its bundled example has five failing tests (macOS, LiteRT-LM Python package).
+
+**HF model**: [mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT](https://huggingface.co/mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT)
+
+**Original project**: [openbmb/MiniCPM5-15B-A2.5B](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B) | Apache-2.0
 
 # Translation
 
