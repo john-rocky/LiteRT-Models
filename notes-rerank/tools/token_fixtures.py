@@ -1,4 +1,4 @@
-"""Regenerate the JVM oracle with measure.py's unpadded tokenizers (special tokens on)."""
+"""Generate JVM token fixtures from the downloaded tokenizers with special tokens and no padding."""
 import csv
 import json
 import sys

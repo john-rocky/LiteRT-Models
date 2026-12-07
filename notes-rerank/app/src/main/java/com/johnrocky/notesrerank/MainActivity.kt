@@ -5,6 +5,8 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -17,6 +19,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -139,9 +142,19 @@ class MainActivity : Activity() {
     download = button("Download models") { prepare(fetch = true) }
     root.addView(download)
     cards = ResultCards(this)
-    root.addView(ScrollView(this).apply { addView(cards) }, LinearLayout.LayoutParams(-1, 0, 1f))
-    footer = label("", 13, muted)
-    root.addView(footer)
+    footer = label("", 16, Color.argb(217, 255, 255, 255)).apply {
+      setSingleLine()
+      typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+    }
+    val results = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      addView(cards)
+      addView(HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false
+        addView(footer)
+      })
+    }
+    root.addView(ScrollView(this).apply { addView(results) }, LinearLayout.LayoutParams(-1, 0, 1f))
   }
 
   private fun busy(working: Boolean) {
@@ -217,7 +230,7 @@ class MainActivity : Activity() {
           }
         if (auto && index.isNotEmpty()) {
           busy(true)
-          after(run, 1000) {
+          after(run, 500) {
             busy(false)
             submit()
           }
@@ -250,7 +263,7 @@ class MainActivity : Activity() {
       post(run) {
         stage.text = "Search · hs-embed-1"
         cards.show(hits)
-        after(run, 600) { rerank(run, current, question, hits, take) }
+        after(run, 1800) { rerank(run, current, question, hits, take) }
       }
     }
   }
@@ -274,10 +287,11 @@ class MainActivity : Activity() {
         footer.text =
           String.format(
             Locale.US,
-            "Reranked %d %s in %.0f ms · on this phone · offline",
+            "Reranked %d %s in %.0f ms · %s · offline",
             answers.size,
             noun,
             elapsed,
+            Build.MODEL,
           )
         if (take)
           after(run, 550) {
@@ -311,6 +325,7 @@ class MainActivity : Activity() {
             },
           )
           put("step2_ms", ms)
+          put("device_model", Build.MODEL)
           put("backend", "LiteRT 2.3.0 CPU · 4 threads")
         }
         .toString()

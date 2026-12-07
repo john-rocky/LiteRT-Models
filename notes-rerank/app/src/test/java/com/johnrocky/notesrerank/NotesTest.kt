@@ -40,23 +40,38 @@ class NotesTest {
     val notes = (1..10).map { Document("N$it", "Note $it") }
     val hits = notes.mapIndexed { i, note -> Hit(note, 1.0 - 0.05 * i) }
     val cards = ResultCards(context)
-    fun texts(view: View): List<String> =
+    fun labels(view: View): List<TextView> =
       when (view) {
-        is TextView -> listOf(view.text.toString())
-        is ViewGroup -> (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
+        is TextView -> listOf(view)
+        is ViewGroup -> (0 until view.childCount).flatMap { labels(view.getChildAt(it)) }
         else -> emptyList()
       }
+
+    fun row(index: Int) = labels(cards.getChildAt(index)).associateBy { it.text.toString() }
+
     cards.show(hits)
-    assertEquals(5, cards.childCount)
-    assertEquals(5, texts(cards).count { it == "similarity" })
-    val answers =
-      (listOf(notes[1], notes[0]) + notes.drop(2)).mapIndexed { i, note ->
-        Answer(note, 1.0 - i * 0.08)
-      }
-    cards.show(hits, answers)
-    assertEquals(5, texts(cards).count { it == "relevance" })
-    val winner =
-      (0 until cards.childCount).map { texts(cards.getChildAt(it)) }.single { "Best answer" in it }
-    assertTrue("Note 2" in winner && "↑ from #2" in winner)
+    assertEquals(3, cards.childCount)
+    assertEquals(3, labels(cards).count { it.text == "similarity" })
+    assertTrue("Note 1" in row(0))
+    assertEquals(1f, row(0).getValue("Search's pick").alpha, 0f)
+    assertEquals(1, labels(cards).count { it.text == "Search's pick" })
+
+    val reordered = listOf(notes[1], notes[0]) + notes.drop(2)
+    cards.show(hits, reordered.map { Answer(it, 0.5) })
+    assertEquals(3, cards.childCount)
+    assertEquals(3, labels(cards).count { it.text == "relevance" })
+    assertTrue(row(0).keys.containsAll(listOf("Note 2", "Best answer", "↑ from #2")))
+    assertTrue(row(1).keys.containsAll(listOf("Note 1", "↓ from #1")))
+    assertEquals(0.6f, row(1).getValue("Search's pick").alpha, 0f)
+
+    cards.show(hits)
+    val scores = listOf(0.9, 0.01, 0.00999)
+    cards.show(hits, reordered.mapIndexed { i, note -> Answer(note, scores.getOrElse(i) { 0.0 }) })
+    assertEquals(2, cards.childCount)
+    assertTrue("Note 1" in row(1) && "0.010" in row(1))
+
+    cards.show(hits)
+    cards.show(hits, notes.map { Answer(it, 0.001) })
+    assertEquals(0, cards.childCount)
   }
 }
