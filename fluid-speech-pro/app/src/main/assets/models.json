@@ -1,0 +1,69 @@
+{
+  "revision": "fc892fca888fd693e4665655d4c0867a06c02295",
+  "files": {
+    "fluid_speech_pro_decoder_i8.tflite": {
+      "size": 17866768,
+      "sha256": "f33850b82dc81f16978b13158027d1be708129db09115a4300b76cac68f594be"
+    },
+    "fluid_speech_pro_encoder_10s_f16.tflite": {
+      "size": 1194680704,
+      "sha256": "21048424b2b5758d1226a27282881687b87dfc074c8a043b78d1e1ca4246edac"
+    },
+    "fluid_speech_pro_encoder_10s_i8.tflite": {
+      "size": 616306528,
+      "sha256": "1769f48f6f5d8523faf56529aa460a45984b78d1380ecbb681aa9153e4e04a74"
+    },
+    "fluid_speech_pro_encoder_20s_f16.tflite": {
+      "size": 1219256704,
+      "sha256": "b11618955cf618bb2a4f6a04bca1bee88db1af50f881fb76f3816d2f3a3ec3cc"
+    },
+    "fluid_speech_pro_encoder_20s_i8.tflite": {
+      "size": 640882528,
+      "sha256": "4706e10d44c457ad0135e3ac42f73371cea72aeb9fa4122da36ca664f299adcd"
+    },
+    "fluid_speech_pro_encoder_30s_f16.tflite": {
+      "size": 1243832704,
+      "sha256": "ec8367ef3a4ed3786c7126cd46176df5af7134e928054b7c57145d330d0c08b3"
+    },
+    "fluid_speech_pro_encoder_30s_i8.tflite": {
+      "size": 665458528,
+      "sha256": "35dbae8e711bd24fcbfd9c648bebe4b05d01030047c5921a49df5738bc41c1f4"
+    },
+    "fluid_speech_pro_encoder_7buckets_f16_sm8850_npu_aot.tflite": {
+      "size": 1403511984,
+      "sha256": "61882ad37dfd5bcc1d88332204f2f7edf9e1ab765066705050d606f66543a737"
+    },
+    "fluid_speech_pro_mel_10s.tflite": {
+      "size": 1608068,
+      "sha256": "89cdd51d80f1fb829584b6d8d24e188a8f0c880b1aefae070245b71dc8977ccd"
+    },
+    "fluid_speech_pro_mel_15s.tflite": {
+      "size": 1932644,
+      "sha256": "74d7c56cf44caae5b64e447a6334899321c55116af2a884b402d22a5d8a5ecb7"
+    },
+    "fluid_speech_pro_mel_20s.tflite": {
+      "size": 2252068,
+      "sha256": "7684c1444fd4d1dfd6bf51c33d9548312fd2322ead7bcfd269ee3218f45ba28a"
+    },
+    "fluid_speech_pro_mel_25s.tflite": {
+      "size": 2576644,
+      "sha256": "6d1bf63343d94d64bcd94e6af9a586369f02b6b8846d3bc437cfdcdf775f119a"
+    },
+    "fluid_speech_pro_mel_30s.tflite": {
+      "size": 2896076,
+      "sha256": "7deaca292363096375bcf1a64904dd1891ca9409ddba2e067a88e121803f10cc"
+    },
+    "fluid_speech_pro_mel_5s.tflite": {
+      "size": 1288644,
+      "sha256": "91dbe46288c5feefc064bf2e181edebd1b5503310b7a6f2e233ce7b80e181fd9"
+    },
+    "fluid_speech_pro_mel_7.5s.tflite": {
+      "size": 1448356,
+      "sha256": "3c0192acc09a4f65022e2b5c13436bf51f54280e1e26e7dc388d513a150fa5c9"
+    },
+    "tokenizer.json": {
+      "size": 1159960,
+      "sha256": "45a7f44c5e012cfd09e72b333274370ba7785740d27fb1486364e0bb7bbf8b1a"
+    }
+  }
+}
