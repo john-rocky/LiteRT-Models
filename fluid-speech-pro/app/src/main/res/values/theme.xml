@@ -1,10 +1,13 @@
 <resources>
-    <style name="FluidTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="FluidTheme" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#245F57</item>
-        <item name="android:navigationBarColor">#FBFAF7</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">#CDFA74</item>
+        <item name="android:windowBackground">#101514</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:soundEffectsEnabled">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
     </style>
 </resources>

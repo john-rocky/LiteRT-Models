@@ -38,3 +38,17 @@ val nativeBuild by tasks.registering(Exec::class) {
         layout.buildDirectory.dir("downloads").get().asFile)
 }
 tasks.named("preBuild") { dependsOn(nativeBuild) }
+
+android.testOptions.unitTests.isIncludeAndroidResources = true
+dependencies {
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16.1")
+}
+tasks.withType<Test>().configureEach {
+    systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+    val renderDir = System.getenv("FLUID_RENDER_DIR") ?: layout.buildDirectory.dir("screenshots").get().asFile.absolutePath
+    systemProperty("fluid.render.dir", renderDir)
+    outputs.dir(renderDir)
+    maxHeapSize = "1500m"
+}

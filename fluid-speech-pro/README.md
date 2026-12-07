@@ -16,10 +16,10 @@ The window is 479,840 mono samples at 16 kHz. A final window under 320 samples c
 
 ## Take mode
 
-Place the recording in the app’s private files directory, then run:
+With the model set prepared, leave media volume at zero, disable touch sounds, and turn on airplane mode for the offline recording. Place the WAV in the app’s private files directory and start the take.
 
 ```sh
-adb shell am start -n com.fluidspeech.demo/.MainActivity --es input fixtures/chapter.wav --ez autostart true --es backend cpu --es take chapter-cpu
+adb shell am start -n com.fluidspeech.demo/.MainActivity --es input fixtures/chapter.wav --ez autostart true --es backend cpu --es take chapter-cpu --ez silent_play true --es query Holmes
 adb shell am start -n com.fluidspeech.demo/.MainActivity --es query Holmes
 ```
 
@@ -30,3 +30,13 @@ The JNI bridge derives from the shipped native runner with streaming PCM input a
 Fluid Speech Pro by FluidVoice. Built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra. Model attribution and CC BY 4.0 terms are in the APK assets.
 
 The build fetches the public Qualcomm AI Runtime Community SDK 2.50.0.260828, verifies its archive digest, and extracts the Android HTP host, system library, V81 stub and DSP skeleton. QAIRT’s AI Stack License §1(iv) permits distribution of its object code incorporated into an application, subject to its conditions. The APK carries the original Qualcomm license and notices. Google’s dispatch library is Apache-2.0 and its notices are also included. [Qualcomm SDK archive and license](https://softwarecenter.qualcomm.com/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/2.50.0.260828/v2.50.0.260828.zip) · [Google Maven POM](https://dl.google.com/android/maven2/com/google/ai/edge/litert/litert-npu-runtime-qualcomm/2.3.0/litert-npu-runtime-qualcomm-2.3.0.pom)
+
+## Reading and recording
+
+The top counter rolls forward on completed transcription windows. The timeline counts timestamped words in equal intervals of the source recording. The denominator comes from media metadata while running and the decoded sample count at completion. If the input has no duration metadata the counter shows the completed duration until the final count is available.
+
+The result chip uses the measured speed ratio and actual backend. Search opens at completion. The take query types one character every 80 ms and selects its first timestamp chip. You can also tap any timestamp chip or transcript word. The settings icon holds the backend choices and the next recording action.
+
+With `silent_play=true`, a monotonic clock advances the highlighted sentence over the WAV’s actual duration. Logcat records `PLAY_START <epoch_ms> <absolute_wav_path>` at sample zero, then `PLAY_SEEK <epoch_ms> <sample_at_16_kHz> <absolute_wav_path>` on a jump. Align the WAV to the first event and cut to the specified sample at each seek. The phone's system status bar supplies the airplane icon.
+
+Run `./gradlew --no-daemon :app:testDebugUnitTest` for the Robolectric native-graphics screen captures and interaction checks. Set `FLUID_RENDER_DIR` to the desired PNG destination. The replay fixture comes from actual CPU transcription of the public-domain LibriVox recording *The Five Orange Pips, Part 1*, read by Ruth Golding, repeated as one continuous hour-long WAV. The working snapshot and result use host CPU measurements. Only the test harness supplies the system-bar chrome. [Original recording](https://archive.org/details/adventures_sherlock_holmes_rg_librivox)
