@@ -1,0 +1,9 @@
+<resources>
+    <style name="NotesTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#8FE7B7</item>
+        <item name="android:windowBackground">#111716</item>
+        <item name="android:statusBarColor">#111716</item>
+        <item name="android:navigationBarColor">#111716</item>
+    </style>
+</resources>
