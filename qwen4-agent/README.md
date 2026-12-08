@@ -39,5 +39,3 @@ Your Downloads folder is not changed. Up to 60 of the most recently modified fil
 - `agent.py`: the agent loop. It talks to `litert-lm serve` (OpenAI-compatible chat completions with tools). Its tools are `list_dir`, `view_image`, `read_text`, `make_dir`, `move_file` and `write_file`; their paths must stay inside the copy, and `view_image` keeps the resized image it sends in the run's `.img` folder. Each image goes to the model after its own file name. Each tool call runs as soon as the model writes it.
 - `server.py`: serves the page, starts the agent when you press Run, and passes its steps to the page. It reads two values from macOS: the Mac's GPU use (`ioreg`), and the bytes the model server and the agent send to other machines (`nettop`, sampled: their TCP and UDP flows, loopback left out).
 - `tidy.py`: copies the newest files, starts `server.py` and opens the page (`page/index.html`).
-
-The receipts in the demo video: [CREDITS.md](CREDITS.md).
