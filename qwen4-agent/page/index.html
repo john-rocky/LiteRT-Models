@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Qwen4-35B-A3B · local agent</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0f14; }
+  body { width: 720px; height: 900px; overflow: hidden; color: #e8edf2;
+         font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, sans-serif; }
+  header { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+           border-bottom: 1px solid #1c242e; }
+  .title { font-size: 25px; font-weight: 700; letter-spacing: -0.2px; }
+  .title { white-space: nowrap; }
+  .title small { font-size: 17px; font-weight: 500; color: #8a96a3; margin-left: 8px; }
+  .pills { display: flex; gap: 8px; }
+  .pill { font-size: 16px; color: #aab4bf; background: #141b23; border: 1px solid #222c37; border-radius: 999px;
+          padding: 5px 11px; white-space: nowrap; }
+  .pill b { color: #e8edf2; font-weight: 600; }
+  .pill.zero b { color: #6fdc8c; }
+
+  .req { margin: 12px 18px 0; background: #17202a; border: 1px solid #243140; border-radius: 18px;
+         padding: 10px 16px 12px; height: 150px; }
+  .req .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .req .who { font-size: 18px; color: #aab4bf; }
+  .req .txt { font: inherit; font-size: 26px; line-height: 1.28; width: 100%; resize: none; border: 0;
+               outline: none; background: transparent; color: #e8edf2; padding: 0; overflow: hidden; height: 100px; }
+  .req button { font: inherit; font-size: 19px; font-weight: 700; color: #0b0f14; background: #6fdc8c; border: 0;
+                border-radius: 12px; padding: 6px 16px; cursor: pointer; white-space: nowrap; }
+  .req button:disabled { background: #2a3642; color: #8a96a3; }
+  .req button.pressed { transform: scale(0.94); }
+
+  .stage { height: 478px; padding: 10px 18px 0; position: relative; }
+  .status { font-size: 18px; color: #8a96a3; height: 26px; display: flex; align-items: center; gap: 8px; }
+  .status .dot { width: 9px; height: 9px; border-radius: 50%; background: #2f3a46; }
+  .status.on .dot { background: #6fdc8c; box-shadow: 0 0 10px #6fdc8c; }
+  .status .gpu { margin-left: auto; color: #aab4bf; }
+  .status .gpu b { color: #e8edf2; font-weight: 600; }
+  .feed { height: 424px; overflow: hidden; padding-bottom: 8px; display: flex; flex-direction: column;
+          justify-content: flex-end; }
+  .feed > * { margin-top: 12px; flex: none; }
+  .feed.top { justify-content: flex-start; }
+  .intro { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .intro .it { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .intro .ext { width: 100%; height: var(--tile, 84px); font-size: 16px; }
+  .intro .ext img { object-fit: cover; }
+  .intro .fn { font-size: 12px; color: #aab4bf; width: 100%; text-align: center; white-space: nowrap; overflow: hidden;
+               text-overflow: ellipsis; }
+  .say { font-size: 33px; line-height: 1.25; font-weight: 600; color: #ffffff; }
+  .say .q { color: #8a96a3; font-weight: 500; font-size: 18px; display: block; margin-bottom: 2px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; font-size: 26px; background: #141b23;
+          border: 1px solid #222c37; border-radius: 12px; padding: 6px 14px; margin-right: 8px; }
+  .chip .k { color: #8a96a3; font-size: 18px; }
+  .looks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; position: relative; }
+  .looks .tile { aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #141b23;
+                 border: 2px solid #2a3642; animation: pop .25s ease-out; }
+  .looks .tile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+  .looks .band { position: absolute; left: 0; right: 0; bottom: 10px;
+                 background: rgba(11, 15, 20, .82); font-size: 30px; font-weight: 600; text-align: center;
+                 padding: 14px 0; border-radius: 10px; display: none; }
+  .looks.reading .band { display: block; }
+  .mv { display: flex; align-items: center; gap: 14px; animation: slide .25s ease-out; }
+  .mv .th { width: 84px; height: 112px; border-radius: 8px; overflow: hidden; flex: none; border: 2px solid #2a3642; }
+  .mv .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mv .to { font-size: 20px; color: #aab4bf; }
+  .mv .nm { font-size: 30px; font-weight: 700; color: #7ee2a0; line-height: 1.15; }
+  .mv .from { font-size: 20px; color: #8a96a3; }
+  .mvs { display: flex; align-items: center; gap: 12px; animation: slide .25s ease-out; }
+  .ext { width: 46px; height: 46px; border-radius: 9px; background: #1d2732; border: 1px solid #2a3642; flex: none;
+         display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #aab4bf;
+         overflow: hidden; }
+  .ext img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+  .mvs .nm { font-size: 25px; color: #e8edf2; }
+  .mvs .dir { font-size: 25px; color: #8a96a3; }
+  table.csv { border-collapse: collapse; width: 100%; font-size: 26px; font-variant-numeric: tabular-nums; }
+  table.csv caption { text-align: left; font-size: 20px; color: #aab4bf; padding-bottom: 4px; }
+  table.csv td { padding: 2px 8px; border-bottom: 1px solid #1c242e; }
+  table.csv td.n { text-align: right; font-weight: 700; color: #ffffff; }
+  table.csv td img { width: 36px; height: 48px; object-fit: cover; border-radius: 5px; display: block; }
+  table.csv tr.h td { font-size: 19px; color: #aab4bf; border-bottom: 1px solid #2a3642; }
+  .err { font-size: 20px; color: #f0a35e; }
+  .check { display: flex; gap: 18px; align-items: center; margin-top: 4px; animation: pop .2s ease-out; }
+  body.checking .strip { display: none; }
+  body.checking .feed { height: 634px; }
+  .check .rc { width: 430px; height: 614px; border-radius: 12px; flex: none; background: #141b23 no-repeat center / contain;
+               border: 2px solid #2a3642; }
+  .check .row { flex: 1; min-width: 0; }
+  .check .k { font-size: 19px; color: #aab4bf; margin-bottom: 8px; }
+  .check .dt { font-size: 28px; color: #e8edf2; }
+  .check .sh { font-size: 34px; font-weight: 700; color: #ffffff; line-height: 1.15; margin: 4px 0 12px; }
+  .check .tt { font-size: 54px; font-weight: 800; color: #7ee2a0; font-variant-numeric: tabular-nums; }
+  .check .lab { margin-top: 16px; font-size: 21px; color: #8a96a3; line-height: 1.25; }
+  .check .lab.real { color: #ffd479; font-weight: 700; font-size: 24px; }
+
+  .strip { position: absolute; left: 0; right: 0; bottom: 20px; height: 196px; background: #0e141b;
+           border-top: 1px solid #1c242e; padding: 12px 18px; display: flex; gap: 14px; }
+  .strip .lbl { font-size: 17px; color: #8a96a3; margin-bottom: 6px; white-space: nowrap; }
+  .loose { flex: 0 0 var(--loose, 236px); }
+  .loose.empty { display: none; }
+  .loose .grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .loose .grid .ext { width: var(--mini, 30px); height: var(--mini, 30px); font-size: 8px; border-radius: 6px; }
+  .dirs { display: flex; gap: 8px; flex: 1; min-width: 0; }
+  .dir { flex: 1 1 0; min-width: 0; background: #141b23; border: 1px solid #222c37; border-radius: 12px; padding: 7px;
+         animation: pop .25s ease-out; }
+  .dir .dn { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+  .dir .dc { font-size: 15px; color: #8a96a3; margin-bottom: 5px; }
+  .dir .mini { display: flex; flex-wrap: wrap; gap: 3px; }
+  .dir .mini .ext { width: 22px; height: 22px; font-size: 7px; border-radius: 4px; }
+  .foot { position: fixed; left: 0; right: 0; bottom: 0; height: 20px; line-height: 20px; font-size: 14px;
+          color: #8a96a3; text-align: center; background: #0b0f14; white-space: nowrap; overflow: hidden; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes slide { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">Qwen4-35B-A3B<small>on LiteRT-LM</small></div>
+  <div class="pills">
+    <div class="pill zero" id="sentpill">Model and agent sent off this Mac: <b id="sent">–</b></div>
+  </div>
+</header>
+<div class="req">
+  <div class="top"><div class="who" id="who">You</div><button id="run">Run ▶</button></div>
+  <textarea class="txt" id="task" spellcheck="false">Tidy my Downloads: put every file into a folder for its kind. Name each receipt by its date and shop, and list them in expenses.csv.</textarea>
+</div>
+<div class="stage">
+  <div class="status" id="status"><span class="dot"></span><span id="stxt">Downloads (a copy)</span><span class="gpu">Mac GPU <b id="gpu">–</b></span></div>
+  <div class="feed" id="feed"></div>
+</div>
+<div class="strip">
+  <div class="loose"><div class="lbl" id="looselbl">Downloads</div><div class="grid" id="loose"></div></div>
+  <div class="dirs" id="dirs"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const IMG = /\.(jpe?g|png)$/i;
+const S = { next: 0, cur: {}, files: [], dirs: {}, step: -1, say: null, looks: null, csvShown: false, moves: [],
+            running: false, done: false };
+const thumb = (orig) => IMG.test(orig) ? `thumbs/${encodeURIComponent(orig)}.jpg` : null;
+const extOf = (n) => (n.split(".").pop() || "").toUpperCase().slice(0, 4);
+function extBox(orig, cls = "ext") {
+  const d = document.createElement("div"); d.className = cls;
+  const t = thumb(orig);
+  if (t) d.innerHTML = `<img src="${t}">`; else d.textContent = extOf(orig);
+  return d;
+}
+const base = (p) => p.replace(/^~\/Downloads\/?|^Downloads\/?|^~\/?/, "").replace(/^\.\/?/, "");
+const origOf = (p) => S.cur[base(p)] || base(p);
+function feedAdd(el) { $("feed").appendChild(el); $("feed").scrollTop = $("feed").scrollHeight; }
+function status(t, on) { $("stxt").textContent = t; $("status").classList.toggle("on", !!on); }
+function post(ev) { fetch("/event?ev=" + encodeURIComponent(ev) + "&page_t=" + Date.now() / 1000).catch(() => {}); }
+
+function renderLoose() {
+  const g = $("loose"); g.innerHTML = "";
+  const left = Object.keys(S.cur).filter((p) => !p.includes("/"));
+  for (const p of left) g.appendChild(extBox(S.cur[p]));
+  $("looselbl").textContent = `Downloads · ${left.length} loose`;
+  document.querySelector(".loose").classList.toggle("empty", left.length === 0);
+}
+function renderDirs() {
+  const box = $("dirs"); box.innerHTML = "";
+  for (const name of Object.keys(S.dirs)) {
+    const items = Object.keys(S.cur).filter((p) => p.startsWith(name + "/"));
+    const d = document.createElement("div"); d.className = "dir";
+    d.innerHTML = `<div class="dn">${name}/</div><div class="dc">${items.length} file${items.length === 1 ? "" : "s"}</div><div class="mini"></div>`;
+    for (const p of items) d.querySelector(".mini").appendChild(extBox(S.cur[p]));
+    box.appendChild(d);
+  }
+}
+// The column that holds the amount: a header with "total" or "amount" in it, else the last one that looks like money.
+function totalCol(head) {
+  const i = head.findIndex((h) => /total|amount/i.test(h));
+  return i >= 0 ? i : head.length - 1;
+}
+function csvTable(content, withThumbs) {
+  const rows = content.trim().split(/\r?\n/).map((l) => l.split(","));
+  const tcol = totalCol(rows[0].map((c) => c.trim()));
+  const t = document.createElement("table"); t.className = "csv";
+  t.innerHTML = `<caption>expenses.csv${withThumbs ? " · each row next to the image Qwen4 renamed" : ""}</caption>`;
+  rows.forEach((r, i) => {
+    const tr = document.createElement("tr"); if (i === 0) tr.className = "h";
+    if (withThumbs) {
+      const td = document.createElement("td");
+      if (i > 0) {
+        const hit = S.moves.find((m) => m.dst.includes(r[0].trim()) &&
+          m.dst.toLowerCase().includes((r[1] || "").trim().split(/\s+/)[0].toLowerCase()));
+        if (hit && thumb(hit.orig)) td.innerHTML = `<img src="${thumb(hit.orig)}">`;
+      }
+      tr.appendChild(td);
+    }
+    r.forEach((c, j) => {
+      if (withThumbs && /^(file|path)/i.test((rows[0][j] || "").trim())) return;  // the thumbnail shows the file
+      const td = document.createElement("td"); td.textContent = c.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(c.trim())) td.style.whiteSpace = "nowrap";  // a date stays on one line
+      if (j === tcol && i > 0) td.className = "n";
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+  return t;
+}
+
+function onCall(name, argsText) {
+  let a = {}; try { a = JSON.parse(argsText || "{}"); } catch (e) {}
+  S.say = null;
+  if (name === "view_image") {
+    if (!S.looks) { S.looks = document.createElement("div"); S.looks.className = "looks";
+                    S.looks.innerHTML = `<div class="band"></div>`; feedAdd(S.looks); }
+    const t = document.createElement("div"); t.className = "tile";
+    const o = origOf(a.path || "");
+    t.innerHTML = thumb(o) ? `<img src="${thumb(o)}">` : "";
+    S.looks.insertBefore(t, S.looks.querySelector(".band"));
+    $("feed").scrollTop = $("feed").scrollHeight;
+    status(`Opened ${S.looks.querySelectorAll(".tile").length} of the ${S.nImg || "?"} images`, true);
+    post(`view_${S.looks.querySelectorAll(".tile").length}`);
+    return;
+  }
+  if (name === "move_file") {
+    const o = origOf(a.src || ""), dst = base(a.dst || "");
+    const dir = dst.includes("/") ? dst.slice(0, dst.lastIndexOf("/") + 1) : "";
+    const file = dst.slice(dir.length);
+    let el;
+    if (thumb(o) && /receipt|expense/i.test(dir) && file !== o) {
+      el = document.createElement("div"); el.className = "mv";
+      el.innerHTML = `<div class="th"><img src="${thumb(o)}"></div><div><div class="from">${o} →</div><div class="to">${dir}</div><div class="nm"></div></div>`;
+      el.querySelector(".nm").textContent = file;
+    } else {
+      el = document.createElement("div"); el.className = "mvs";
+      el.appendChild(extBox(o));
+      const s = document.createElement("div");
+      s.innerHTML = `<span class="dir"></span><span class="nm"></span>`;
+      s.querySelector(".dir").textContent = dir; s.querySelector(".nm").textContent = file;
+      el.appendChild(s);
+    }
+    feedAdd(el); status("Moving files", true);
+    S.nMoves = (S.nMoves || 0) + 1; post(`move_${S.nMoves}`);  // the take's cut points (no effect on the run)
+    return;
+  }
+  if (name === "write_file" && /\.csv$/i.test(a.path || "")) {
+    feedAdd(csvTable(a.content || "", false)); status("Writing expenses.csv", true); S.csvShown = a.content;
+    post("csv_shown"); return;
+  }
+  const c = document.createElement("div"); c.className = "chip";
+  const label = { list_dir: "📂 list", make_dir: "📁 new folder", read_text: "📄 read", write_file: "✏️ write" }[name] || name;
+  c.innerHTML = `<span class="k">${label}</span><span></span>`;
+  c.lastChild.textContent = base(a.path || a.src || "") || "Downloads";
+  if (name === "make_dir") { S.dirs[base(a.path || "")] = true; renderDirs(); }
+  const last = $("feed").lastElementChild;
+  if (last && last.classList.contains("chips")) last.appendChild(c);
+  else { const w = document.createElement("div"); w.className = "chips"; w.appendChild(c); feedAdd(w); }
+}
+
+function handle(e) {
+  if (e.kind === "task") {
+    S.cur = {}; for (const f of e.files) S.cur[f] = f;
+    renderLoose(); post("task_seen");
+  } else if (e.kind === "thinking") {
+    S.step = e.step; S.say = null;
+    if (S.looks) {
+      const n = S.looks.querySelectorAll(".tile").length;
+      S.looks.querySelector(".band").textContent = `Reading ${n} images…`;
+      S.looks.classList.add("reading"); status(`Reading ${n} images`, true); post("read_start");
+      S.readingBlock = S.looks; S.looks = null;
+    } else status("Working", true);
+  } else if (e.kind === "text_delta") {
+    if (S.readingBlock) { S.readingBlock.classList.remove("reading"); S.readingBlock = null; post("read_end"); }
+    if (!S.say) { S.say = document.createElement("div"); S.say.className = "say";
+                  S.say.innerHTML = `<span class="q">Qwen4</span><span class="t"></span>`; feedAdd(S.say); }
+    S.say.querySelector(".t").textContent += e.text; $("feed").scrollTop = $("feed").scrollHeight;
+    status("Writing", true);
+  } else if (e.kind === "call_delta") {
+    if (S.readingBlock) { S.readingBlock.classList.remove("reading"); S.readingBlock = null; post("read_end"); }
+    onCall(e.name, e.args);
+  } else if (e.kind === "tool") {
+    const a = typeof e.args === "object" ? e.args : {};
+    if (e.name === "move_file" && e.result === "ok") {
+      const src = base(a.src), dst = base(a.dst), o = S.cur[src] || src;
+      delete S.cur[src]; S.cur[dst] = o; S.moves.push({ orig: o, dst });
+      const dir = dst.includes("/") ? dst.split("/")[0] : null; if (dir) S.dirs[dir] = true;
+      renderLoose(); renderDirs();
+    } else if (e.name === "write_file" && e.result === "ok") {
+      S.cur[base(a.path)] = base(a.path).split("/").pop(); renderDirs();
+    } else if (e.name === "make_dir") { renderDirs(); }
+    else if (String(e.result).startsWith("error")) {
+      const d = document.createElement("div"); d.className = "err"; d.textContent = `${e.name}: ${e.result}`; feedAdd(d);
+    }
+  } else if (e.kind === "done") {
+    S.done = true; post("done");
+    $("run").textContent = "Done ✓";
+    status("Done · every file was handled on this Mac", false);
+    setTimeout(() => {
+      if (!S.csvShown) return;
+      const all = S.csvShown.trim().split(/\r?\n/).map((l) => l.split(",").map((c) => c.trim()));
+      const rows = all.slice(1), tcol = totalCol(all[0]);
+      const f = $("feed"); f.classList.add("top"); document.body.classList.add("checking"); post("check_view");
+      status("expenses.csv, row by row, next to its receipt", false);
+      let i = 0;
+      const step = () => {
+        if (i >= rows.length) {
+          document.body.classList.remove("checking"); f.innerHTML = ""; f.style.display = "block";
+          const t = csvTable(S.csvShown, true); f.appendChild(t);
+          status("Done · every file was handled on this Mac", false);
+          const over = t.offsetHeight - f.clientHeight;  // a long list scrolls once from top to bottom
+          if (over > 0) {
+            const secs = Math.min(8, over / 110);
+            t.style.transition = `transform ${secs}s linear 1.2s`;
+            requestAnimationFrame(() => requestAnimationFrame(() => { t.style.transform = `translateY(${-over}px)`; }));
+            setTimeout(() => post("final_view"), (secs + 1.2) * 1000);
+          } else post("final_view");
+          return;
+        }
+        const r = rows[i];
+        const hit = S.moves.find((m) => m.dst.includes(r[0]) &&
+          m.dst.toLowerCase().includes((r[1] || "").split(/\s+/)[0].toLowerCase()));
+        f.innerHTML = "";
+        const el = document.createElement("div"); el.className = "check";
+        const box = document.createElement("div"); box.className = "rc";  // the whole image, fitted
+        if (hit && IMG.test(hit.orig)) box.style.backgroundImage = `url("full/${encodeURIComponent(hit.orig)}.jpg")`;
+        el.appendChild(box);
+        const t = document.createElement("div"); t.className = "row";
+        t.innerHTML = `<div class="k">expenses.csv · row ${i + 1} of ${rows.length}</div><div class="dt"></div><div class="sh"></div><div class="tt"></div><div class="lab"></div>`;
+        const lab = hit && (S.labels || {})[hit.orig];
+        if (lab) { t.querySelector(".lab").textContent = lab; t.querySelector(".lab").classList.toggle("real", /real/i.test(lab)); }
+        t.querySelector(".dt").textContent = r[0]; t.querySelector(".sh").textContent = r[1] || "";
+        t.querySelector(".tt").textContent = r[tcol] || "";
+        el.appendChild(t); f.appendChild(el);
+        i += 1; setTimeout(step, Math.max(600, Math.min(1300, 16000 / rows.length)));  // about 16 s for the whole list
+      };
+      step();
+    }, 4000);
+  }
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/agent/events?from=" + S.next, { cache: "no-store" });
+    const j = await r.json();
+    for (const e of j.lines) handle(e);
+    S.next = j.next;
+  } catch (err) {}
+  if (!S.done) setTimeout(poll, 120);
+}
+async function stats() {
+  if (S.statsFrom) { setTimeout(stats, 500); return; }  // replay: the take's own recorded values stay on screen
+  try {
+    const s = await (await fetch("/stats", { cache: "no-store" })).json();
+    $("gpu").textContent = s.gpu == null ? "–" : s.gpu + "%";
+    $("sent").textContent = s.sent == null ? "–" : (s.sent === 0 ? "0 bytes" : s.sent + " bytes");
+    $("sentpill").classList.toggle("zero", s.sent === 0);
+  } catch (err) {}
+  setTimeout(stats, 500);
+}
+$("run").onclick = async () => {
+  const b = $("run"); b.disabled = true; b.textContent = "Running"; post("press");
+  $("intro") && $("intro").remove(); $("feed").classList.remove("top");
+  status("Starting", true);
+  $("task").readOnly = true;
+  const r = await fetch("/agent/start", { method: "POST", headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify({ task: $("task").value.trim() }) });
+  if (!r.ok) { status("Could not start the agent: " + (await r.text()), false); return; }
+  poll();
+};
+// The folder as the server lists it (a copy of the newest files; the original is never changed).
+fetch("/agent/seed").then((r) => r.json()).then((seed) => {
+  for (const f of seed) S.cur[f] = f;
+  const camera = seed.filter((f) => /^(IMG|DSC|PXL|DCIM)_?\d/i.test(f)).length;
+  S.nImg = seed.filter((f) => IMG.test(f)).length;
+  $("stxt").textContent = `A copy of Downloads: ${seed.length} files, ${camera} with camera names`;
+  const cols = seed.length <= 20 ? 5 : seed.length <= 42 ? 7 : 8;
+  document.documentElement.style.setProperty("--cols", cols);
+  document.documentElement.style.setProperty("--tile", seed.length <= 20 ? "84px" : seed.length <= 42 ? "54px" : "40px");
+  document.documentElement.style.setProperty("--mini", seed.length <= 30 ? "30px" : "18px");
+  document.documentElement.style.setProperty("--loose", seed.length <= 30 ? "236px" : "168px");
+  renderLoose();
+  const box = document.createElement("div"); box.className = "intro"; box.id = "intro";
+  for (const f of seed) { const it = document.createElement("div"); it.className = "it"; it.appendChild(extBox(f));
+    const n = document.createElement("div"); n.className = "fn"; n.textContent = f; it.appendChild(n); box.appendChild(it); }
+  $("feed").classList.add("top"); $("feed").appendChild(box);
+});
+fetch("/agent/info").then((r) => r.json()).then((i) => {
+  if (i.machine) $("who").textContent = `You · on a ${i.machine}`;
+  S.labels = i.labels || {};
+  $("foot").textContent = i.note || "";
+});
+stats();
+post(`viewport_${innerWidth}x${innerHeight}`);
+// Replay, with no model: ?replay=<a run's agent events file in this folder>&at=<seconds> applies that run's recorded
+// events up to that second at once; when they include the run's end, the page then plays its own end (the row-by-row
+// check and the list) as it does live. Used to check the layout and to record the end again after a page fix.
+const Q = new URLSearchParams(location.search);
+if (Q.get("replay") && Q.get("stats")) {  // &stats=<the run's stats file>: show its last recorded GPU and bytes sample
+  S.statsFrom = Q.get("stats");
+  fetch(S.statsFrom).then((r) => r.text()).then((txt) => {
+    const st = txt.trim().split("\n").map((l) => JSON.parse(l));
+    const s = st[st.length - 1];
+    $("gpu").textContent = s.gpu == null ? "–" : s.gpu + "%";
+    $("sent").textContent = s.sent === 0 ? "0 bytes" : s.sent + " bytes";
+    $("sentpill").classList.toggle("zero", s.sent === 0);
+  });
+}
+if (Q.get("replay")) {
+  fetch(Q.get("replay")).then((r) => r.text()).then((txt) => {
+    const ev = txt.trim().split("\n").map((l) => JSON.parse(l));
+    const t0 = ev[0].t, at = parseFloat(Q.get("at") || "1e9");
+    $("run").disabled = true; $("run").textContent = "Running";
+    $("intro") && $("intro").remove(); $("feed").classList.remove("top");
+    for (const e of ev) if (e.t - t0 <= at) handle(e);
+  });
+}
+if (Q.get("autoplay")) {
+  setTimeout(() => { $("run").classList.add("pressed"); setTimeout(() => { $("run").classList.remove("pressed"); $("run").click(); }, 180); }, 2500);
+}
+</script>
+</body>
+</html>
