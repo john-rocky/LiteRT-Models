@@ -1,0 +1,1 @@
+\[\begin{aligned}\nabla\cdot\mathbf{D}&=\rho\\\nabla\cdot\mathbf{B}&=0\\\nabla\times\mathbf{E}&=-\frac{\partial\mathbf{B}}{\partial t}\\\nabla\times\mathbf{H}&=\frac{\partial\mathbf{D}}{\partial t}+\mathbf{J}\end{aligned}\]

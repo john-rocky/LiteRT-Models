@@ -1,0 +1,1 @@
+\[\frac{1}{8\pi}\sum\left\{\mathrm{F}\left(\frac{d\gamma}{dy}-\frac{d\beta}{dz}\right)+\mathrm{G}\left(\frac{d\alpha}{dz}-\frac{d\gamma}{dx}\right)+\mathrm{H}\left(\frac{d\beta}{dx}-\frac{d\alpha}{dy}\right)\right\}dV.\]

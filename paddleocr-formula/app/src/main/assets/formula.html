@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; font-src 'self' file:; connect-src 'none'">
+<link rel="stylesheet" href="katex/katex.min.css"><script src="katex/katex.min.js"></script>
+<style>
+* {box-sizing:border-box} body {margin:0;color:#101311;background:white}
+main {min-height:100vh;display:flex;align-items:center;justify-content:safe center;overflow:auto;padding:10px}
+#math {font-size:32px} .katex-display {margin:0} #raw {font:15px monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+</style></head><body><main><div id="math"></div><pre id="raw" hidden></pre></main>
+<script>
+const math = document.getElementById('math'), raw = document.getElementById('raw');
+function fit() {
+  math.style.fontSize = '32px';
+  if (!math.firstChild) return;
+  const size = Math.max(8, Math.min(32, 32*(innerWidth-22)/math.scrollWidth, 32*(innerHeight-16)/math.scrollHeight));
+  math.style.fontSize = size+'px';
+}
+function clearFormula() { math.replaceChildren(); raw.hidden=true; raw.textContent=''; }
+function renderFormula(clean, original) {
+  clearFormula();
+  try {
+    if (!clean.trim() || (clean === original && /^[a-z]+(?:\s+[a-z]+)+[.!?]?$/i.test(clean.trim()))) throw Error();
+    katex.render(clean, math, {displayMode:true, throwOnError:true, trust:false, output:'htmlAndMathml'});
+    fit(); document.fonts.ready.then(fit);
+    return true;
+  } catch (_) {
+    math.replaceChildren(); raw.hidden=false; raw.textContent=original;
+    return false;
+  }
+}
+window.addEventListener('resize', fit);
+</script></body></html>

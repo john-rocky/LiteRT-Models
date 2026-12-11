@@ -1,0 +1,1 @@
+\[\left.\begin{aligned}\frac{d\gamma}{dy}-\frac{d\beta}{dz}&=4\pi p'.\\\frac{d\alpha}{dz}-\frac{d\gamma}{dx}&=4\pi q',\\\frac{d\beta}{dx}-\frac{d\alpha}{dy}&=4\pi r'.\end{aligned}\right\}\]
