@@ -130,6 +130,7 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [Qwen3.8-27B](#qwen38-27b-mac-chat-app) | LLM chat (LiteRT-LM), a 27B model in a Mac app ([litertlm-chat-mac](litertlm-chat-mac/)) | Apple M4 Max (Mac, GPU) | ~18.4 tok/s | [🤗 HF](https://huggingface.co/litert-community/Qwen3.8-27B) |
 | [MiniCPM5-15B-A2.5B](#minicpm5-15b-a25b-mac-coding-agent) | Coding agent (LiteRT-LM): fixes a Python project's failing tests on a Mac ([minicpm5-agent-mac](minicpm5-agent-mac/)) | Apple M4 Max (Mac, GPU) |  | [🤗 HF](https://huggingface.co/mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT) |
 | [Qwen4-35B-A3B](#qwen4-35b-a3b-mac-downloads-agent) | Local agent (LiteRT-LM): the model tidies a copy of a Downloads folder on a Mac, renaming receipt images by date and shop and listing them in expenses.csv ([qwen4-agent](qwen4-agent/)) | Apple M4 Max (Mac, GPU) |  | [🤗 HF](https://huggingface.co/litert-community/Qwen4-35B-A3B) |
+| [Qwen4-35B-A3B](#qwen4-35b-a3b-mac-screenshot-finder) | Image search (LiteRT-LM): the model looks at a folder of screenshots in one prompt and names the one that answers a question, with the detail it asked for ([qwen4-screenshots](qwen4-screenshots/)) | Apple M4 Max (Mac, GPU) |  | [🤗 HF](https://huggingface.co/litert-community/Qwen4-35B-A3B) |
 | [Hy-MT3-1.8B](#hy-mt3-18b) | Translation (LiteRT-LM) | Snapdragon Galaxy S26 (GPU) | 26.27–26.82 tok/s decode after a 1,024-token prefill | [🤗 HF](https://huggingface.co/litert-community/Hy-MT3-1.8B) |
 | [Qwen3-ASR-1.7B](asr_litertlm/) | Speech recognition, 30 languages (LiteRT-LM) | Galaxy S26 (CPU) | 2.49 s for a 6.4 s clip (RTF 0.39) | [🤗 HF](https://huggingface.co/litert-community/Qwen3-ASR-1.7B) |
 | [Qwen3-ASR-1.7B-15s](asr_litertlm/) | Speech recognition, 30 languages, the same weights with a 15 s encoder window (LiteRT-LM) | Galaxy S26 (CPU) | 1.79 s for a 6.4 s clip (RTF 0.28) | [🤗 HF](https://huggingface.co/litert-community/Qwen3-ASR-1.7B) |
@@ -2650,6 +2651,16 @@ Built with Llama. [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta
 [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) as one 29.4 GB **LiteRT-LM** (`.litertlm`) file, driving a local agent on the Mac's GPU: a web page where the model works on a copy of a Downloads folder: it decides which images to open, sorts the files into folders, renames receipts by date and shop and lists them in `expenses.csv`. At the end the page shows each row next to an image it picks by the row's date and shop name (a guess that can be wrong or missing), so the rows can be checked by eye.
 
 **Sample app**: [qwen4-agent/](qwen4-agent/): `python3 tidy.py ~/Downloads` with `litert-lm serve` running (macOS, LiteRT-LM nightly).
+
+**HF model**: [litert-community/Qwen4-35B-A3B](https://huggingface.co/litert-community/Qwen4-35B-A3B)
+
+**Original project**: [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Apache-2.0
+
+### Qwen4-35B-A3B (Mac screenshot finder)
+
+The same [litert-community/Qwen4-35B-A3B](https://huggingface.co/litert-community/Qwen4-35B-A3B) file behind a local web page on the Mac's GPU: you point it at a folder of screenshots and type a question ("Find the screenshot with my flight confirmation number."). The model gets every screenshot in one prompt, names the one that answers it and reads out the detail, and the page shows that screenshot. Tested with 150 screenshots in one folder.
+
+**Sample app**: [qwen4-screenshots/](qwen4-screenshots/): `python3 server.py ~/Desktop/Screenshots` with `litert-lm serve` running (macOS, LiteRT-LM nightly).
 
 **HF model**: [litert-community/Qwen4-35B-A3B](https://huggingface.co/litert-community/Qwen4-35B-A3B)
 

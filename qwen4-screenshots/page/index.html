@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Find it in my Screenshots</title>
+<style>
+  :root { --bg:#0f1216; --panel:#181d24; --line:#2a313b; --ink:#eef2f6; --dim:#9aa6b4; --ok:#3ccf7a; --acc:#5aa9ff; --hl:#ffd84a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
+  body { width:720px; height:900px; overflow:hidden; display:flex; flex-direction:column; }
+  header { padding:18px 22px 10px; }
+  h1 { margin:0; font-size:34px; line-height:1.1; letter-spacing:-0.5px; }
+  .sub { margin-top:6px; font-size:19px; color:var(--dim); display:flex; justify-content:space-between; align-items:center; }
+  .pill { font-size:18px; padding:5px 12px; border-radius:999px; background:#13301f; color:var(--ok); border:1px solid #1f5a37; white-space:nowrap; }
+  #ask { margin:6px 22px 0; display:flex; gap:12px; align-items:stretch; }
+  #q { flex:1; font-size:22px; line-height:1.25; padding:12px 14px; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; font-family:inherit; resize:none; height:80px; }
+  button { font-size:22px; font-weight:600; padding:0 22px; border-radius:10px; border:0; background:var(--acc); color:#06121f; cursor:pointer; }
+  button:disabled { background:#2a3442; color:var(--dim); }
+  #status { margin:10px 22px 0; font-size:20px; color:var(--dim); min-height:26px; }
+  #main { flex:1; margin:8px 22px 0; position:relative; overflow:hidden; }
+  #grid { position:absolute; left:0; right:0; top:0; display:grid; gap:3px; transition:opacity .6s; }
+  #grid img { width:100%; aspect-ratio:430/932; object-fit:cover; object-position:top; border-radius:3px; background:#232a33; opacity:.55; transition:opacity .2s, outline .2s; }
+  #grid img.read { opacity:1; }
+  #grid img.hit { outline:4px solid var(--hl); outline-offset:1px; opacity:1; }
+  #grid.dim img:not(.hit) { opacity:.18; }
+  #typing { position:absolute; left:0; right:0; bottom:0; font-family: "JetBrains Mono", Menlo, monospace; font-size:22px; padding:10px 12px; background:rgba(15,18,22,.92); border-top:1px solid var(--line); white-space:pre-wrap; word-break:break-all; display:none; }
+  #typing .caret { display:inline-block; width:11px; height:22px; background:var(--acc); vertical-align:-3px; animation:b 1s steps(1) infinite; }
+  @keyframes b { 50% { opacity:0; } }
+  #found { position:absolute; inset:0; display:none; gap:18px; align-items:flex-start; }
+  #found img { height:100%; max-width:52%; object-fit:contain; object-position:top; border-radius:12px; border:3px solid var(--hl); background:#fff; }
+  #found .side { flex:1; display:flex; flex-direction:column; gap:10px; padding-top:6px; }
+  #found .lab { font-size:20px; color:var(--dim); }
+  #found .ans { font-size:44px; font-weight:800; letter-spacing:2px; color:var(--hl); word-break:break-all; line-height:1.1; }
+  #found .file { font-size:19px; color:var(--ink); word-break:break-all; }
+  #found .of { font-size:20px; color:var(--ok); font-weight:600; }
+  footer { padding:8px 22px 12px; font-size:17px; color:var(--dim); display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Find it in my Screenshots</h1>
+  <div class="sub"><span>Qwen4-35B-A3B · LiteRT-LM · on this Mac</span><span class="pill" id="sent">Sent off this Mac: 0 bytes</span></div>
+</header>
+<div id="ask"><textarea id="q" spellcheck="false">Find the screenshot with my flight confirmation number.</textarea><button id="go">Ask</button></div>
+<div id="status"></div>
+<div id="main">
+  <div id="grid"></div>
+  <div id="typing"></div>
+  <div id="found"><img id="fimg" alt=""><div class="side"><div class="lab" id="flab">Answer</div><div class="ans" id="fans"></div>
+    <div class="lab">Screenshot</div><div class="file" id="ffile"></div><div class="of" id="fof"></div></div></div>
+</div>
+<footer><span id="note"></span><span id="count"></span></footer>
+<script>
+const P = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+let FILES = [], buf = "", nextEv = 0, done = false;
+const mark = (ev, extra = {}) => fetch("/event?" + new URLSearchParams({ ev, ...extra })).catch(() => {});
+const img = (f) => "/image?name=" + encodeURIComponent(f);
+
+function layout(n) {
+  // as many columns as it takes for every screenshot to fit the grid's space
+  const W = $("main").clientWidth, H = $("main").clientHeight - 6;
+  for (let cols = 6; cols <= 40; cols++) {
+    const w = (W - 3 * (cols - 1)) / cols, h = w * 932 / 430;
+    if (Math.ceil(n / cols) * (h + 3) <= H) return cols;
+  }
+  return 40;
+}
+
+async function init() {
+  const info = await (await fetch("/info")).json();
+  FILES = info.files;
+  $("note").textContent = info.note || "";
+  $("count").textContent = `${FILES.length} screenshots in this folder`;
+  $("grid").style.gridTemplateColumns = `repeat(${layout(FILES.length)}, 1fr)`;
+  for (const f of FILES) {
+    const el = document.createElement("img"); el.dataset.f = f; el.alt = "";
+    el.onerror = () => mark("image_error", { file: f });
+    el.src = img(f); $("grid").appendChild(el);
+  }
+  $("status").textContent = "Ready. Every screenshot goes to the model in one prompt.";
+  if (P.get("autoplay")) setTimeout(typeAndAsk, 1000);
+}
+
+async function typeAndAsk() {
+  const q = $("q").value; $("q").value = "";
+  for (const ch of q) { $("q").value += ch; await new Promise((r) => setTimeout(r, 28)); }
+  await new Promise((r) => setTimeout(r, 400));
+  ask();
+}
+
+async function ask() {
+  const question = $("q").value.trim(); if (!question) return;
+  $("go").disabled = true;
+  const r = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+  if (!r.ok) { $("status").textContent = "Could not start: " + (await r.text()); $("go").disabled = false; return; }
+  mark("asked", { question });
+  document.querySelectorAll("#grid img").forEach((t, i) => setTimeout(() => t.classList.add("read"), i * 6));
+  $("status").textContent = `Looking at all ${FILES.length} screenshots in one prompt…`;
+  poll();
+}
+
+function feed(d) {
+  if (!buf) { $("status").textContent = "Answering"; $("typing").style.display = "block"; }
+  buf += d;
+  $("typing").innerHTML = ""; $("typing").textContent = buf;
+  const c = document.createElement("span"); c.className = "caret"; $("typing").appendChild(c);
+}
+
+async function poll() {
+  const r = await (await fetch("/events?from=" + nextEv)).json();
+  nextEv = r.next;
+  for (const e of r.lines) {
+    if (e.ev === "delta") feed(e.d);
+    if (e.ev === "error") { $("status").textContent = "Error: " + e.error; done = true; $("go").disabled = false; }
+    if (e.ev === "done") { done = true; finish(); }
+  }
+  if (!done) setTimeout(poll, 120);
+}
+
+function parse(text) {
+  const get = (k) => ((text.match(new RegExp("^\\s*`*" + k + "\\s*:\\s*(.+?)`*\\s*$", "im")) || [])[1] || "").trim();
+  return { file: get("File").replace(/^`+|`+$/g, ""), answer: get("Answer").replace(/^`+|`+$/g, "") };
+}
+
+async function finish() {
+  const a = parse(buf);
+  const inFolder = FILES.includes(a.file);
+  mark("answer_done", { file: a.file, answer: a.answer, in_folder: inFolder });
+  if (!inFolder) {
+    $("status").textContent = a.file ? `The model named "${a.file}", which is not in this folder.` : "No file name in the answer.";
+    $("go").disabled = false; return;
+  }
+  const t = document.querySelector(`#grid img[data-f="${CSS.escape(a.file)}"]`);
+  t.classList.add("hit"); $("grid").classList.add("dim");
+  $("status").textContent = "Found it";
+  await new Promise((r) => setTimeout(r, 1400));
+  $("typing").style.display = "none"; $("grid").style.opacity = 0;
+  $("fimg").onload = () => mark("found_image", { file: a.file, width: $("fimg").naturalWidth });
+  $("fimg").onerror = () => mark("image_error", { file: a.file });
+  $("fimg").src = img(a.file); $("fans").textContent = a.answer; $("ffile").textContent = a.file;
+  $("fof").textContent = `1 of ${FILES.length} screenshots`;
+  $("found").style.display = "flex";
+  $("title").textContent = "Found in my Screenshots";
+  mark("found", { file: a.file, answer: a.answer });
+  $("go").disabled = false;
+}
+
+$("go").onclick = ask;
+async function stats() { try { const s = await (await fetch("/stats")).json(); if (s.sent != null) $("sent").textContent = `Sent off this Mac: ${s.sent.toLocaleString()} bytes`; } catch (e) {} setTimeout(stats, 500); }
+init(); stats();
+</script>
+</body>
+</html>
