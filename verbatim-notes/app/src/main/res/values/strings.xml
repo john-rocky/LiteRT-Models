@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Verbatim Notes</string>
+    <string name="ready">Ready to record</string>
+    <string name="transcribing">Transcribing on CPU…</string>
+    <string name="transcribing_part">Transcribing on CPU… part %1$d of %2$d</string>
+    <string name="mic_permission">Microphone permission is needed to record.</string>
+    <string name="filler_count">fillers ×%1$d</string>
+</resources>

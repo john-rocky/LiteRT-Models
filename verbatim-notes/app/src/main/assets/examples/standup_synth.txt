@@ -1,0 +1,21 @@
+A (af_heart): Okay, um, let's get started. So the, uh, the beta goes out on Friday, and we still have, um, three open bugs.
+B (am_michael): Right. The, uh, the login one is fixed. I pushed it this morning.
+C (bf_emma): Is that, um, is that the one where the screen goes blank?
+B (am_michael): Yeah, yeah, that one. It was, uh, a timing thing.
+D (bm_george): Okay. So, um, what about the export bug? Because I, uh, I still see it on the older phones.
+A (af_heart): Hmm. Can we, um, can we ship without it?
+D (bm_george): I mean, we could, but, uh, people would lose their notes. So I'd rather, um, I'd rather fix it first.
+C (bf_emma): I can take it. I, uh, I wrote that part anyway.
+A (af_heart): Great, thanks. And the, um, the third one is just the icon, right?
+B (am_michael): Right, it's, uh, it's a bit blurry on the, um, on the big tablets.
+A (af_heart): Okay, so that can wait. Um, let's move it to next week.
+D (bm_george): Fine by me. And, uh, one more thing. The, um, the help page still says version two.
+C (bf_emma): Oh, oh, I'll fix that today. It's, uh, it's one line.
+A (af_heart): Perfect. So, um, the export bug is yours, the help page today, and the icon next week. Did I, uh, did I miss anything?
+B (am_michael): No, I think, um, I think that's it. Oh, wait. The, uh, the release notes. Who's writing those?
+D (bm_george): I'll do it. I'll, um, I'll have a draft by Wednesday.
+C (bf_emma): Um, quick question. Are we, uh, are we still doing the demo for the, um, the garden club?
+A (af_heart): Yes. That's, uh, that's on the twelfth. Can someone, um, can someone bring a spare phone?
+B (am_michael): I've got one. It's, uh, it's old, but it works.
+D (bm_george): And, um, we should test it on the, uh, the slow wifi there. Last time it was, it was really bad.
+A (af_heart): Okay. Thanks, everyone. Let's, uh, let's meet again on Thursday.

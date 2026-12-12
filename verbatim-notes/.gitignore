@@ -1,0 +1,7 @@
+.native/
+.gradle/
+.kotlin/
+**/build/
+local.properties
+app/src/main/jniLibs/
+*.keystore

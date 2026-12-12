@@ -1,0 +1,8 @@
+<resources>
+    <style name="RehearsalTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101512</item>
+        <item name="android:colorAccent">#CBF18B</item>
+        <item name="android:soundEffectsEnabled">false</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
