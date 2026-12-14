@@ -2,8 +2,6 @@
 
 This repo has more than 120 models converted to run on Android with LiteRT, Google's on-device ML runtime. LiteRT is the new name of TensorFlow Lite. Most models come with input and output shapes, preprocessing, the conversion script and a standalone Kotlin sample app.
 
-<img src="https://github.com/user-attachments/assets/3c764bf0-32ac-4b65-814b-a73e1aba1cfc" width="100%">
-
 Most of the `.tflite` models run every op on the phone's GPU through [`CompiledModel`](https://ai.google.dev/edge/litert). For example, DINOv2 ViT-S/14 at 448² runs in 53.6 ms on a Galaxy S26 GPU. The chat models run on [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), on a phone or a Mac.
 
 **If you like this repository, please give it a star.**

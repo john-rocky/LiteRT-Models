@@ -293,8 +293,6 @@ The model's built-in postprocess (DefaultBoxGenerator + NMS) lowers to GPU-incom
 
 ### YOLO + DeepSORT (OSNet)
 
-<img src="https://github.com/user-attachments/assets/d4cacaa1-da30-49f4-8e63-9789ee5bd1a7" width="300">
-
 | | |
 |---|---|
 | **Module** | [`yolo-tracking/`](yolo-tracking/) |
@@ -614,8 +612,6 @@ Real-time **instance segmentation** (per-object COCO masks) running fully on the
 # Segmentation
 
 ### MobileSAM
-
-<img src="https://github.com/user-attachments/assets/e9d0cc88-4d49-4ba4-ae8a-86c39befa80e" width="300">
 
 MobileSAM: Fast Segment Anything on mobile. Tap anywhere to segment — encoder runs once per image (GPU), decoder runs per tap (CPU). Based on TinyViT encoder (6.1M params) + SAM mask decoder (4.1M params).
 
@@ -1655,8 +1651,6 @@ Recognize the **8 AffectNet emotions** (anger, contempt, disgust, fear, happines
 # Super Resolution
 
 ### Real-ESRGAN x4v3
-
-<img src="https://github.com/user-attachments/assets/ba4466ad-ed23-4bbe-bffd-53b3b3cc3a4a" width="300">
 
 Real-ESRGAN: Practical image restoration and upscaling. The General-x4v3 variant is a lightweight model (1.21M params) with excellent quality for 4x super resolution.
 
