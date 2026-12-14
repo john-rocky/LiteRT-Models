@@ -3,6 +3,7 @@
 one sentence we wrote, read by the Kokoro-82M voice am_michael (Apache-2.0 weights, `kokoro` 0.9.4 package),
 resampled to 16 kHz mono 16-bit PCM, given one linear gain that brings the active RMS
 (the 20 ms frames above -50 dBFS before the gain) to -20 dBFS.
+Kokoro's output varies between runs, so the WAV file a new run writes is not byte-identical to the bundled one.
 Usage: make_sample_clip.py OUT_DIR"""
 import json
 import os

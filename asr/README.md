@@ -18,8 +18,9 @@ Pixel 8a). CTC greedy decode runs on the host.
 waveform[1,160000] (16 kHz, zero-mean/unit-var) →[GPU: wav2vec2-CTC]→ logits[1,499,32] →[host CTC]→ text
 ```
 
-Transcription of the bundled clip (`app/src/main/assets/sample_speech.wav`, a sentence we wrote, read by the Kokoro-82M
-voice `am_michael`; `scripts/make_sample_clip.py` makes it) on a Snapdragon Galaxy S26 (SM-S942Q), the same as PyTorch and the sentence:
+The bundled clip (`app/src/main/assets/sample_speech.wav`) is a sentence written for this sample, read by the Kokoro-82M voice `am_michael`. `scripts/make_sample_clip.py` regenerates the clip; Kokoro's output varies between runs, so a regenerated WAV differs from the bundled file at the byte level.
+
+The transcription of the bundled clip on a Snapdragon Galaxy S26 (SM-S942Q) matches the PyTorch transcript and the written sentence exactly:
 > *THE GARDEN BEHIND THE OLD SCHOOL IS FULL OF YELLOW FLOWERS EVERY SPRING*
 
 ## How it converts (litert-torch) — all numerically-equivalent
@@ -49,8 +50,7 @@ sample clip**. Input: mono 16 kHz, zero-mean/unit-variance, padded/truncated to 
 
 Published model: [litert-community/wav2vec2-base-960h-LiteRT](https://huggingface.co/litert-community/wav2vec2-base-960h-LiteRT)
 — the 2-graph 16 s build from `scripts/build_w2v2_asr.py` (frontend 9 MB + head 180 MB fp16). At the 16 s window
-the fused single graph no longer compiles on the Pixel 8a (the Mali whole-graph shader-compile ceiling, the same
-one the KWS ship hit), while the 10 s single graph above still does — the ceiling moves with sequence length. Upstream: [facebook/wav2vec2-base-960h](https://huggingface.co/facebook/wav2vec2-base-960h) (Apache-2.0).
+the fused single graph no longer compiles on the Pixel 8a (the Mali whole-graph shader-compile ceiling), while the 10 s single graph above still does — the ceiling moves with sequence length. Upstream: [facebook/wav2vec2-base-960h](https://huggingface.co/facebook/wav2vec2-base-960h) (Apache-2.0).
 
 Other `Wav2Vec2ForCTC` checkpoints: `W2V2_MODEL_ID=<hf-id-or-dir> python scripts/build_w2v2_asr.py` — the
 re-authoring is architecture-level (vocab, layer count, `feat_extract_norm` and `do_stable_layer_norm` flow
