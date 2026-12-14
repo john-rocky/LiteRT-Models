@@ -353,7 +353,7 @@ def notes(mf: dict, hub: dict, harness: str) -> str:
         "phone. Lines, fixed before the first run: (a) each part against the author's PyTorch pipeline (float32, CPU) "
         "on the same input, cosine >= 0.99 per compared tensor (the octree and Gaussian decoders against the author's "
         "pipeline at 65,536 Gaussians); (b) the whole pipeline's 4-view render PSNR against the author's default "
-        "(262,144 Gaussians) >= 25 dB on three inputs (nb-armchair and fig-axolotl from the author's gallery, a Pexels "
+        "(262,144 Gaussians) >= 25 dB on three inputs (nb-armchair and fig-axolotl from the author's gallery, a "
         "photo of a succulent). A pipeline check, so output_match stays null and the scores are metrics; "
         "latency_p50_ms stays null and the photo walls are metrics (first_photo_wall_s is the conversion's speed-ladder ship "
         "row for this phone). " + harness)

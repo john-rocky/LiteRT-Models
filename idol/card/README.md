@@ -26,7 +26,7 @@ Gaussian decoders, the FLUX.2 VAE encoder, and the author's BiRefNet background 
 in a separate, gated repo under its own licence:
 [litert-community/DINOv3-ViT-H16plus-Idol-LiteRT](https://huggingface.co/litert-community/DINOv3-ViT-H16plus-Idol-LiteRT).
 
-![The photo, and the splat made from it turned to the front, the side and the back](assets/hero.png)
+![A potted succulent input picture on the left, followed by front, side and back renders of its 3D Gaussian splat](assets/hero.png)
 
 *{HERO_CAPTION}*
 
@@ -50,7 +50,7 @@ other networks run on the GPU at FP16.
 
 Each check runs the author's PyTorch pipeline (float32, CPU) and these graphs on the same input with the same random
 numbers, against thresholds fixed before the first run. The inputs are two images from the author's gallery
-(`nb-armchair`, `fig-axolotl`) and one photo (a succulent, Pexels). Per part, each graph gets the author's own input
+(`nb-armchair`, `fig-axolotl`) and one photo of a succulent (not the picture above). Per part, each graph gets the author's own input
 for that part and its output is compared with the author's (cosine; the threshold is 0.99); the octree and Gaussian
 decoders are compared with the author's model run at this form's 65,536 Gaussians (`--num-gaussians 65536`). The
 whole pipeline is compared with the author's default (262,144 Gaussians) by rendering both splats from four sides with

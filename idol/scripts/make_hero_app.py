@@ -1,8 +1,8 @@
-"""Hero image of the card: the photo next to the splat the LiteRT pipeline made from it, turned to the sides the
-photo never showed. The views are rendered with the contract renderer (render_views.py, gsplat's PyTorch functions).
+"""Hero image of the card: the input picture next to the splat the LiteRT pipeline made from it, turned to the sides
+the picture never showed. The views are rendered with the contract renderer (render_views.py, gsplat's PyTorch functions).
 
-  python make_hero_app.py --image photo.jpg --ply out/gaussian.ply --out hero.png \
-      --views "90:Front,0:Side,270:Back" --credit "Photo: ... (Pexels License)"
+  python make_hero_app.py --image picture.png --ply out/gaussian.ply --out hero.png \
+      --views "90:Front,0:Side,270:Back" --photo-label "The input" --credit "Input: a picture made with FLUX.2 klein 4B"
 
 Azimuths are in render_views' camera rig (degrees about the PLY's vertical axis); 90 faces the object's front for
 idol's outputs.

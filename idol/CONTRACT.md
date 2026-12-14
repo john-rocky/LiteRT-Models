@@ -35,7 +35,7 @@ to both pipelines.
 |---|---|---|---|---|---|
 | 1 | `nb-armchair.webp` (768², RGB) | 78e92542fe244d0e174802102446addfab7eef9b14e652d97ec1151deb24ff09 | idol-sdk `demo/examples` (author's gallery, Apache-2.0 repo) | synthetic (1.2) | 7 (author's preset) |
 | 2 | `fig-axolotl.webp` (768², RGB) | 298980bf091a6457ea4369368784fa53ece4b301d79db60d236857f3e2c17f09 | idol-sdk `demo/examples` (author's gallery) | synthetic (1.2) | 42 (author's preset) |
-| 3 | `pexels_20324601.jpg` (4500², RGB): a succulent in a metal pot on a table | 527d8f87e0eee7c94d652e9f581991c3e860966e1f8eeb0228e19551e52d0255 | https://www.pexels.com/photo/plant-in-silver-flowerpot-20324601/ (Komet Flicker, Pexels License) | real (1.7) | 42 |
+| 3 | a photo (4500², RGB) of a succulent in a metal pot on a table | 527d8f87e0eee7c94d652e9f581991c3e860966e1f8eeb0228e19551e52d0255 | a stock photo | real (1.7) | 42 |
 | 4 | one photo of a desk object shot with the Galaxy S26 rear camera through the app's camera path, in the first turn on the phone after approval | added here (sha256, time) before any line runs on it | ours | real (1.7) | 42 |
 
 Input 3 stands in for "a photo we shot" until input 4 exists (the phone is not ours before approval); input 4 runs
@@ -89,8 +89,7 @@ Cameras, in the PLY frame (y down, object inside [−0.5, 0.5]³): 4 pinhole cam
 about the y axis, 20° above the object (camera y = −2.2 · sin 20°), distance 2.2 from the origin, looking at the
 origin, image up −y, vertical field of view 40°, 512 × 512.
 
-Line: **PSNR ≥ 25 dB per input**, MSE pooled over the 4 views (RGB, [0, 1]). Per-view PSNR recorded. The side-by-side
-image of both renders (4 views × 2 rows) is kept at `contract/b_<input>.png` — the line you can see.
+Line: **PSNR ≥ 25 dB per input**, MSE pooled over the 4 views (RGB, [0, 1]). Per-view PSNR recorded.
 
 Where: Mac stand-in first (our graphs on Metal + the glue in Python, the same steps as the Kotlin), then the S26
 (the app in fixture mode, given the shared randomness; its `.ply` is pulled and rendered on the Mac).
@@ -183,3 +182,6 @@ kept as side matmuls with a phase input (one set), decided by measurement; the l
 
 - 2026-11-22: wording only, in input 4's row, the note under that table and the 2026-11-09 17:00 entry:
   the phone's first turn for this work is named in plain words. No line, input or number changed.
+- 2026-12-15: wording only, in input 3's row (a description in place of the file name and the photo's page,
+  photographer and licence; the sha256 is unchanged) and under line (b) (the side-by-side images of both renders are no
+  longer kept in this repo; the PSNR records stay). No line, input or number changed.

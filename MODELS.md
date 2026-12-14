@@ -1715,8 +1715,6 @@ Converted via **litert-torch** from re-authored modules, each checked against th
 | Octree decoder (8 levels) | `oct` (one graph, 5 signatures by row count: 64 to 8,192) | CompiledModel GPU | cells, latent | child probabilities |
 | Gaussian decoder | `gs_0`, `gs_mid` (graphs 1–6, weights from `gs_w.f32`), `gs_7` (`262k/`: `gs_0..7`) | CompiledModel GPU | anchors [1, 2048, 3] (`262k/`: [1, 8192, 3]), latent | 32 Gaussians per anchor |
 
-<img src="idol/docs/app_s26.png" width="300">
-
 **Host side** (Python reference `idol/scripts/idol_runner.py` + `idol_glue.py`, Kotlin in the app): the author's preprocessing (short side 1024, alpha, 3×3 min filter, square crop, composite on black), the Euler loop, octree sampling, Gaussian activation and the PLY writer.
 
 **Sample app**: [idol/](idol/) — pick a photo or take one, watch each stage, then turn the splat around in a WebView viewer ([antimatter15/splat](https://github.com/antimatter15/splat), MIT).

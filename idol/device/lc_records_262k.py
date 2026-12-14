@@ -231,7 +231,7 @@ def doc() -> tuple[dict, str]:
         "uploaded files, and the app's install script checks each file's SHA-256 on the phone. Lines, fixed before the "
         "first run: (a) each part against the author's PyTorch pipeline (float32, CPU) on the same input, cosine >= 0.99 "
         "per compared tensor; (b) the whole pipeline's 4-view render PSNR against the author's default >= 25 dB on three "
-        "inputs (nb-armchair and fig-axolotl from the author's gallery, a Pexels photo of a succulent). A pipeline "
+        "inputs (nb-armchair and fig-axolotl from the author's gallery, a photo of a succulent). A pipeline "
         "check, so output_match stays null and the scores are metrics; latency_p50_ms stays null and the photo walls "
         "are metrics (first_photo_wall_s is the conversion's speed-ladder ship row for this form on this phone). "
         "Harness: the same sample app as the default form's records (a debug build of the repo's android/ folder) in "
