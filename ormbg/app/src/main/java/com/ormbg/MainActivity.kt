@@ -13,6 +13,9 @@ import java.util.concurrent.Executors
 
 private const val TAG = "ormbg"
 
+// Not in the repository: supply this video of a person in app/src/main/assets/ as described in DEMO_ASSETS.md.
+private const val VIDEO = "demo_person.mp4"
+
 class MainActivity : ComponentActivity() {
 
     private var remover: BgRemover? = null
@@ -79,7 +82,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startVideo() {
-        pipeline = VideoFramePipeline(this, textureView, "demo_person.mp4") { bmp ->
+        if (assets.list("")?.contains(VIDEO) != true) {
+            Log.w(TAG, "No $VIDEO in the app's assets")
+            statusText.text = "No video to play: put an mp4 of a person at " +
+                "app/src/main/assets/$VIDEO and build the app again."
+            return
+        }
+        pipeline = VideoFramePipeline(this, textureView, VIDEO) { bmp ->
             runInference(bmp)
         }.also { it.enabled = true; it.start() }
     }

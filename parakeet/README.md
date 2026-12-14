@@ -5,9 +5,11 @@ NVIDIA **parakeet-tdt_ctc-110m** (the CTC branch) running speech-to-text **entir
 run as a single GPU graph; only the log-mel front-end and the greedy-CTC + SentencePiece decode are on the
 host.
 
-Device-verified (LibriSpeech sample, 7.4 s): the on-device transcript matches PyTorch exactly, real-frame
-logits corr **0.99997**, **3105/3105 ops on LITERT_CL** (1 partition), ~**330 ms GPU + ~70 ms host mel ≈
-0.4 s end-to-end** per 16 s window (device-app measured).
+Device-verified with the LibriSpeech clip this app bundled before (7.4 s): the on-device transcript matched PyTorch
+exactly, real-frame logits corr **0.99997**, **3105/3105 ops on LITERT_CL** (1 partition), ~**330 ms GPU + ~70 ms host mel ≈
+0.4 s end-to-end** per 16 s window (device-app measured). The clip bundled now (7.2 s) is a sentence we wrote, read by
+Kokoro-82M ([`scripts/make_sample_clip.py`](scripts/make_sample_clip.py)); on a Galaxy S26 the app's transcript of it
+was the same as PyTorch's.
 
 | | |
 |---|---|

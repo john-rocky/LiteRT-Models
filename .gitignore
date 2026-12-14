@@ -65,6 +65,5 @@ yolo-tracking/calibration_image_sample_data_20x128x128x3_float32.npy
 # never committed (libQnnHtpPrepare.so alone is 82 MB). See npubench/README.md.
 **/jniLibs/**/*.so
 
-# Demo clips are Pexels-licensed source material, fetched not committed.
-# Provenance: twinlite/DEMO_ASSETS.md
+# Demo videos are not committed: the user supplies their own (see ormbg/DEMO_ASSETS.md and twinlite/DEMO_ASSETS.md).
 **/assets/*.mp4

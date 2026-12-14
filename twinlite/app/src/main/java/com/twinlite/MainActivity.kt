@@ -18,6 +18,9 @@ import java.util.concurrent.Executors
 
 private const val TAG = "TwinLiteNet"
 
+// Not in the repository: supply this road video in app/src/main/assets/ as described in DEMO_ASSETS.md.
+private const val VIDEO = "demo_road.mp4"
+
 class MainActivity : ComponentActivity() {
 
     private var segmenter: TwinLiteSegmenter? = null
@@ -82,12 +85,12 @@ class MainActivity : ComponentActivity() {
                 segmenter = seg
                 loadedMs = seg.loadMs
                 val label = if (BuildConfig.USE_NPU) "NPU (Hexagon, AOT)" else "GPU (Adreno)"
+                // One UI-thread callback, so a missing-video message from startVideo() is not
+                // overwritten by the "ready" line.
                 statusText.post {
                     statusText.text = "TwinLiteNet — $label — ready in ${seg.loadMs} ms"
+                    startVideo()
                 }
-                // startVideo() hops to the UI thread, so enabling must happen inside it
-                // — setting it here would run before the pipeline exists.
-                runOnUiThread { startVideo() }
             } catch (e: Exception) {
                 Log.e(TAG, "Load failed: ${e.message}", e)
                 statusText.post { statusText.text = "Load failed: ${e.message}" }
@@ -96,7 +99,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startVideo() {
-        videoPipeline = VideoFramePipeline(this, videoView, "demo_road.mp4") { bmp ->
+        if (assets.list("")?.contains(VIDEO) != true) {
+            Log.w(TAG, "No $VIDEO in the app's assets")
+            statusText.text = "No video to play: put an mp4 of a road seen from a vehicle at " +
+                "app/src/main/assets/$VIDEO and build the app again."
+            return
+        }
+        videoPipeline = VideoFramePipeline(this, videoView, VIDEO) { bmp ->
             runInference(bmp)
         }.also { it.enabled = true; it.start() }
     }

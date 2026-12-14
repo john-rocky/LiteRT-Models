@@ -31,13 +31,14 @@ should print. [`recipe.json`](recipe.json) carries the same facts in machine-rea
 
 ```bash
 cd ormbg/
-./gradlew :app:installGpuDebug          # camera demo (gpu flavor)
+./gradlew :app:installGpuDebug          # video demo (gpu flavor)
 ./gradlew :app:connectedGpuDebugAndroidTest   # integration check on the connected device
 ```
 
-The 176 MB `ormbg.tflite` is bundled in `app/src/main/assets/` (build it with
-`scripts/build_ormbg.py`; not committed). The camera view has its background replaced
-with a studio color using the predicted alpha matte.
+Before running Gradle, create `app/src/main/assets/` (it is not in the repository), download the 176 MB
+`ormbg.tflite` into it as [INTEGRATION.md § 3](INTEGRATION.md#3-get-the-model) shows, and add an MP4 of a person as
+`app/src/main/assets/demo_person.mp4` ([DEMO_ASSETS.md](DEMO_ASSETS.md)). The app plays the clip and uses the predicted alpha matte to replace the
+background behind the person with a studio color.
 
 ## Regenerate the model
 

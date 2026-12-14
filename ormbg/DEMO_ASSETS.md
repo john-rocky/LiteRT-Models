@@ -1,18 +1,10 @@
 # Demo asset provenance (ormbg)
 
-The demo clip is **Pexels License** — free for commercial and non-commercial use,
-**no attribution required**, modification allowed (our matte and background
-replacement are a derivative). The file itself is not committed; `**/assets/*.mp4`
-is gitignored.
-
-| file | source | author |
-|---|---|---|
-| `app/src/main/assets/demo_person.mp4` | https://www.pexels.com/video/a-man-talking-while-holding-a-cup-of-coffee-6930967/ | Mikhail Nilov |
-
-Fetched via the Pexels API on 2026-08-23. Constraints we stay inside: no selling of
-unaltered copies, no implication that the person depicted endorses anything, neutral
-framing. Both build flavors read the same file, so the GPU and NPU runs see identical
-frames and the comparison does not depend on where a camera was pointed.
+The demo app plays `app/src/main/assets/demo_person.mp4`, which is not in the repository
+(`**/assets/*.mp4` is gitignored): put an mp4 of a person there, one you are free to use,
+and build the app. Without it the app loads the model and then says that the video is
+missing. Both build flavors read the same file, so the GPU and NPU runs play the same
+video and the comparison does not depend on where a camera was pointed.
 
 The test fixture `app/src/androidTest/assets/person.jpg` (committed, 50 KB, 480×854 JPEG) is a
 picture we made for this repository with FLUX.2 klein 4B

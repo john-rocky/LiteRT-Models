@@ -24,12 +24,14 @@ CPU-exact vs PyTorch (corr 1.0).
 
 ```bash
 cd twinlite/
-./gradlew :app:installDebug
+./gradlew :app:installGpuDebug
 ```
 
-The 3.1 MB `twinlite.tflite` is bundled in `app/src/main/assets/` (build it with
-`scripts/build_twinlite.py`; not committed). Point the camera forward from a vehicle —
-the drivable area is shaded green and lane lines red.
+Before running Gradle, create `app/src/main/assets/` (it is not in the repository), put the 3.1 MB
+`twinlite.tflite` from [litert-community/TwinLiteNet-LiteRT](https://huggingface.co/litert-community/TwinLiteNet-LiteRT)
+in it, and add an MP4 of a road filmed from a vehicle as `app/src/main/assets/demo_road.mp4`
+([DEMO_ASSETS.md](DEMO_ASSETS.md)). The app plays the clip, shading the drivable area green and
+marking lane lines in red.
 
 ## Regenerate the model
 
