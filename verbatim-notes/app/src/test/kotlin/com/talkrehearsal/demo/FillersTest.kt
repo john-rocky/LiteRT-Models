@@ -14,5 +14,7 @@ class FillersTest {
     @Test fun repeats() = check("go go", 1, "go", "go")
     @Test fun successive() = check("Go, go GO, uh uh.", 4, "Go", "go", "GO", "uh", "uh")
     @Test fun separated() = check("go now go", 0)
+    @Test fun sentenceEnd() = check("Nobody cares for you. You never did! Did you?", 0)
+    @Test fun fillerAfterSentenceEnd() = check("So. Uh, so", 1, "Uh")
     @Test fun empty() = check("", 0)
 }

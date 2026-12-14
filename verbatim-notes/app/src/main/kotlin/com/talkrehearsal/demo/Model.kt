@@ -8,10 +8,12 @@ import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
 
 internal object Model {
-    const val NAME = "cohere-transcribe-2.0_int8.litertlm"
-    private const val SIZE = 2150788112L
-    private const val HASH = "dd5d4069a98165ddab85e21b7fc9fb21e6359b7c540c1f12f082c6e2315d9fe6"
-    private const val URL_BASE = "https://huggingface.co/litert-community/cohere-transcribe-2.0/resolve/76358748ab497b6a4993d9c65cda3b18f442083d/"
+    // Picked at build time with -PtranscribeModel=nano (default: full); see app/build.gradle.kts.
+    const val NAME = BuildConfig.MODEL_NAME
+    const val LABEL = BuildConfig.MODEL_LABEL
+    private const val SIZE = BuildConfig.MODEL_SIZE
+    private const val HASH = BuildConfig.MODEL_SHA256
+    private const val URL_BASE = BuildConfig.MODEL_URL_BASE
     private var checked: File? = null
 
     // Called only on the shared worker. A new process also verifies adb-staged files.

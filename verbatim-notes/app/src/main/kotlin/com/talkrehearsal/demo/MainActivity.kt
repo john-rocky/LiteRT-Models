@@ -17,6 +17,7 @@ import android.util.AtomicFile
 import android.util.Log
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.LinearLayout
@@ -40,6 +41,7 @@ class MainActivity : Activity() {
     private lateinit var record: RecordView
     private lateinit var status: TextView
     private lateinit var transcript: TextView
+    private lateinit var scroll: ScrollView
     private lateinit var chip: TextView
     private lateinit var pick: Button
     private val examples = mutableListOf<Button>()
@@ -91,7 +93,7 @@ class MainActivity : Activity() {
             page.addView(view, LinearLayout.LayoutParams(-1, if (height > 0) dp(height) else height).apply {
                 topMargin = dp(top)
             })
-        val scroll = ScrollView(this).apply {
+        scroll = ScrollView(this).apply {
             setBackgroundColor(INK)
             isFillViewport = true
             addView(page)
@@ -102,7 +104,7 @@ class MainActivity : Activity() {
             }
         }
         row(label("Verbatim Notes", 35f).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
-        row(label("Cohere Transcribe 2  /  English  /  on this phone", 15f, MUTED), top = 3)
+        row(label("${Model.LABEL}  /  English  /  on this phone", 15f, MUTED), top = 3)
         record = RecordView(this).apply { setOnClickListener {
             when {
                 capture != null -> capture?.stopping = true
@@ -215,6 +217,10 @@ class MainActivity : Activity() {
         record.reset()
         record.total = LIMIT
         status.text = if (!animate) "Reading WAV…" else if (hideTiming) "Recording…" else "Recording · 0.0 s"
+        // A new take starts from an empty transcript, not the last take's text.
+        transcript.setTextColor(MUTED)
+        transcript.text = ""
+        chip.text = getString(R.string.filler_count, 0)
         worker.execute {
             try {
                 val input = source?.invoke()
@@ -244,7 +250,7 @@ class MainActivity : Activity() {
                     pieces += NativeEngine.transcribe(pcm.copyOfRange(cuts[k], cuts[k + 1])).trim()
                     if (cuts.size > 2 && k < cuts.size - 2) {
                         val sofar = pieces.joinToString(" ")
-                        ui { transcript.setTextColor(PAPER); transcript.text = sofar }
+                        ui { transcript.setTextColor(PAPER); transcript.text = sofar; follow() }
                     }
                 }
                 val text = pieces.joinToString(" ")
@@ -274,6 +280,7 @@ class MainActivity : Activity() {
                     }
                     transcript.setTextColor(PAPER)
                     transcript.text = styled
+                    follow()
                     chip.text = getString(R.string.filler_count, marks.count)
                     status.text = if (hideTiming) "Transcribed on the phone"
                         else String.format(Locale.US, "%.2f s audio  ·  %.2f s transcription", seconds, elapsed / 1000.0)
@@ -285,6 +292,20 @@ class MainActivity : Activity() {
                 ui { failure(e) }
             }
         }
+    }
+
+    // Keep the newest text in view while a long take fills in.
+    private fun follow() {
+        // After the next layout, bring the transcript's last line to the bottom of the screen (page coordinates).
+        val observer = scroll.viewTreeObserver
+        observer.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (observer.isAlive) observer.removeOnPreDrawListener(this)
+                val y = transcript.bottom + dp(16) - (scroll.height - scroll.paddingTop - scroll.paddingBottom)
+                scroll.smoothScrollTo(0, maxOf(0, y))
+                return true
+            }
+        })
     }
 
     private fun failure(e: Throwable, hint: String = "") {

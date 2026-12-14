@@ -20,6 +20,16 @@ The native build uses Bazel 7.6.1. If `.native/LiteRT-LM/WORKSPACE` is missing, 
 
 On first launch, leave the app open while it downloads 2,150,788,112 bytes. It verifies SHA-256 `dd5d4069a98165ddab85e21b7fc9fb21e6359b7c540c1f12f082c6e2315d9fe6` before installing the file. Leave additional storage free for the engine's cache. Once the app holds a valid copy of the model, it works offline; each new app process verifies that copy and downloads a replacement if needed. Only microphone recording requests audio permission. [Model repository at the pinned revision](https://huggingface.co/litert-community/cohere-transcribe-2.0/tree/76358748ab497b6a4993d9c65cda3b18f442083d)
 
+### Nano build
+
+Add `-PtranscribeModel=nano` to the Gradle command to build the app for [Cohere Transcribe 2 Nano](https://huggingface.co/litert-community/cohere-transcribe-2.0-nano/tree/f5426b1e94ab3f4db66fda8fcbe473b39b5b6e4a), a 451,279,680-byte file (SHA-256 `728798b83f9c634cc300f91ba3c105fdf6a3f83e0f0194d4ddfcd7bee1d6d299`). This build installs as its own app, `com.talkrehearsal.demo.nano`, next to the default one. A debug-signed APK of it is attached to the [verbatim-notes-nano-0.1 release](https://github.com/john-rocky/LiteRT-Models/releases/tag/verbatim-notes-nano-0.1) for arm64 phones on Android 12 or later; on first launch it downloads the model as described above. With the nano build, the commands under How it works take `com.talkrehearsal.demo.nano` after `run-as` and `com.talkrehearsal.demo.nano/com.talkrehearsal.demo.MainActivity` after `am start -n`.
+
+```sh
+./gradlew --no-daemon -PtranscribeModel=nano :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+On a Galaxy S26 (SM-S942Q) with airplane mode on, a debug nano build transcribed a 108-second public-domain [LibriVox recording](https://archive.org/details/idle_thoughts_librivox) (chapter 3, 3:36.1 to 5:24.1, as 16 kHz mono) on the CPU in 12.6 s, after one earlier run in the same app process took 11.6 s. The app cut it into five pieces, and the text of each piece matched the source model's output in Transformers (float32, greedy, English) exactly.
+
 ## When it does not work
 
 The app uses the CPU backend. The converted model's card reports that the LiteRT-LM v0.19.0 command-line runner failed to compile this bundle with the GPU backend in all four attempts on a Pixel 8a. This bundle transcribes English and uses a 30-second window. For the picker, supply a 16 kHz mono 16-bit PCM WAV of up to 5 minutes. A word that runs across a cut can be lost or split. A failed download can be retried with the record button. [Model limitations](https://huggingface.co/litert-community/cohere-transcribe-2.0/blob/76358748ab497b6a4993d9c65cda3b18f442083d/README.md)
@@ -34,7 +44,7 @@ Example 2 is a 12-second scripted clip read by Kokoro-82M's synthetic af_heart v
 
 The microphone supplies 16 kHz PCM. Both WAV input and microphone samples convert signed 16-bit values to floats by dividing by 32,768. The native wrapper creates a CPU `OmniEngine` for `whisper`, with four threads and a cache under the app’s files directory. The LiteRT-LM runtime reads the English verbatim-mode decoder prompt from the model bundle. The wrapper opens a new session for each piece. Like the LiteRT-LM v0.19.0 runner, it sends 16 kHz mono samples in blocks of up to one second. It signals the end of input, processes the session and flushes it. It joins the confirmed text from processing and the final flush with spaces. The APK packages `libwebgpu_dawn.so` next to the native transcription library. [LiteRT-LM v0.19.0 runner](https://github.com/google-ai-edge/LiteRT-LM/blob/v0.19.0/omni/omni_runner.cc)
 
-Kotlin matches whole words in the returned text, ignoring case. Each uh, um, er, erm and hmm adds one. When a word outside that list repeats back to back, the app highlights every copy and adds one for each copy after the first. For example, “go go go” highlights all three words and counts two. Punctuation can separate tokens. The chip shows the total.
+Kotlin matches whole words in the returned text, ignoring case. Each uh, um, er, erm and hmm adds one. When a word outside that list repeats back to back, the app highlights every copy and adds one for each copy after the first. For example, “go go go” highlights all three words and counts two. A comma can sit between the copies, but a sentence end (. ! ? ; :) cannot: “for you. You never” counts nothing. The chip shows the total.
 
 For unattended takes, open the debug app and wait for **Ready to record**. Use a nonempty 16 kHz mono 16-bit PCM WAV of up to 5 minutes. From the directory on your computer that holds it as `example.wav`, run the commands below to copy it into the app's private `files/` directory and start transcription:
 
