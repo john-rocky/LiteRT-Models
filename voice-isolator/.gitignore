@@ -1,0 +1,9 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.tflite
+*.keystore
+__pycache__/
+/golden/
