@@ -30,11 +30,6 @@ all three dense outputs from a single 448×448 image:
 - **surface normals** (NYU Depth V2, unit vectors)
 - **ADE20K semantic segmentation** (150 classes)
 
-![TIPSv2 — input | depth | normals | ADE20K segmentation, on-device fp16 GPU output](hero.png)
-
-*Left to right: input, metric depth (inverse-depth Spectral colormap), surface normals
-(xyz → RGB), ADE20K segmentation — all three from the on-device fp16 GPU run (Pixel 8a).*
-
 - **Architecture:** ViT-B/14 (12 blocks, dim 768, 12 heads, 1 register token) → 4 taps
   (blocks 3/6/9/12) → 3 × DPT (reassemble + 4 fusion blocks + head). 86M backbone + 72M heads.
 - **Weights:** [google/tipsv2-b14-dpt](https://huggingface.co/google/tipsv2-b14-dpt) · Apache-2.0.
@@ -130,4 +125,4 @@ normals | segmentation with an ADE20K legend. The conversion script `build_tipsv
 
 ## License
 
-Apache-2.0 (TIPSv2 / Google DeepMind). Converted with litert-torch. Hero photo: Pexels (free license).
+Apache-2.0 (TIPSv2 / Google DeepMind). Converted with litert-torch.
