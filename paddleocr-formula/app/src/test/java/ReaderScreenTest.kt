@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import android.widget.ImageView
 import android.widget.TextView
 import org.junit.Assert.*
 import org.junit.Test
@@ -94,6 +95,16 @@ class ReaderScreenTest {
               v.getLocalVisibleRect(it),
             )
           }
+        assertEquals(Formula.examples.map { it.label }, screen.examples.map { it.contentDescription })
+        val (first, second) = screen.examples
+        assertEquals(first.top, second.top)
+        assertTrue(first.right <= second.left)
+        for (card in screen.examples) {
+          val thumb = descendants(card).filterIsInstance<ImageView>().single()
+          assertNotNull(thumb.drawable)
+          assertEquals(Rect(0, 0, card.width, card.height), visible(card))
+          assertEquals(Rect(0, 0, thumb.width, thumb.height), visible(thumb))
+        }
         assertEquals(credit.height, visible(credit).height())
         for (line in 0 until credit.lineCount) assertEquals(0, credit.layout.getEllipsisCount(line))
         assertTrue("${example.id} credit has ${credit.lineCount} lines", credit.lineCount in 1..2)

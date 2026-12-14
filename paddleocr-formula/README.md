@@ -4,7 +4,7 @@ Photograph a printed equation, frame it with the four handles, and tap **Read fo
 
 The target device is a Galaxy S26. The app supports arm64 Android 13 and later. At launch it tries the language model on GPU with the vision encoder on CPU. If the engine or the first conversation fails to initialize, it retries with both on CPU. The backend label reports the active language model backend. READY appears after initialization. The time under the result runs from the button press through the last text token and includes picture preparation.
 
-**Pick photo** uses the system photo picker. **Take photo** sends the camera app a temporary FileProvider URI. New photos open with the whole picture selected. Drag inside the box to move it, drag a corner to resize it, and double-tap to switch between the page and a close-up of the selection. All three Maxwell thumbnails open zoomed to their saved crops. The credit below each built-in photo links to its source. The plaque also links to its licence.
+**Pick photo** uses the system photo picker. **Take photo** sends the camera app a temporary FileProvider URI. New photos open with the whole picture selected. Drag inside the box to move it, drag a corner to resize it, and double-tap to switch between the page and a close-up of the selection. Both Maxwell thumbnails open zoomed to their saved crops. The credit below each built-in photo links to its source.
 
 ## Build and install
 
@@ -48,7 +48,7 @@ adb exec-out run-as "$app" cat files/last-read.json
 adb exec-out screencap -p > currents.png
 ```
 
-Choose `example:maxwell-energy` for the other 1865 page or `example:maxwell-plaque` for the Edinburgh photo. To use your own image, copy it as shown below, then provide its private filename or absolute path. Crop coordinates are left, top, right, bottom in source pixels **after** EXIF orientation, with exclusive right and bottom edges.
+Choose `example:maxwell-energy` for the other 1865 page. To use your own image, copy it as shown below, then provide its private filename or absolute path. Crop coordinates are left, top, right, bottom in source pixels **after** EXIF orientation, with exclusive right and bottom edges.
 
 ```sh
 adb shell -T "run-as $app sh -c 'cat > files/page.png'" < page.png
@@ -67,14 +67,11 @@ LiteRT-LM Android 0.20.1 uses one fresh conversation per read. The first user me
 |---|---|---|---|---|
 | Maxwell 1865 · equations of currents | 890,940,1250,1332 | 472 × 472 | 0/255 | 189 bytes, exact |
 | Maxwell 1865 · field energy | 600,565,1610,695 | 1090 × 1090 | 0/255 | 220 bytes, exact |
-| Maxwell's equations · plaque, Edinburgh | 150,60,650,500 | 580 × 580 | 0/255 | 223 bytes, exact |
 
-The JVM tests decode the three shipped examples with Android's BitmapFactory under Robolectric native graphics and call the production Kotlin pipeline. They compare all channels with the saved reference PNGs and verify prompt bytes, delimiter cleanup, all eight EXIF transforms, and the verifier record. Each Kotlin PNG was also replayed with PyPI litert-lm 0.20.1 on Linux x86-64 CPU. All three answers matched fresh Python-prepared reference reads and the supplied transcriptions byte for byte. The bundled KaTeX page renders the plaque’s four equations within a 360 CSS-pixel viewport using local fonts. The JVM layout check at 360 dp verifies the credit links and keeps the drawing frame, Copy button and first two lines of raw LaTeX visible with either timing setting.
+The JVM tests decode the two shipped examples with Android's BitmapFactory under Robolectric native graphics and call the production Kotlin pipeline. They compare all channels with the saved reference PNGs and verify prompt bytes, delimiter cleanup, all eight EXIF transforms, and the verifier record. Each Kotlin PNG was also replayed with PyPI litert-lm 0.20.1 on Linux x86-64 CPU. Both answers matched fresh Python-prepared reference reads and the supplied transcriptions byte for byte. The JVM layout check at 360 dp verifies the credit links and keeps the drawing frame, Copy button and first two lines of raw LaTeX visible with either timing setting.
 
 ## Credits
 
 Example pages: J. C. Maxwell, A Dynamical Theory of the Electromagnetic Field, Phil. Trans. R. Soc. 155 (1865), public domain, scan from the Internet Archive (jstor-108892). The bundled pages are the supplied, unmodified PNGs. [Internet Archive scan](https://archive.org/details/jstor-108892)
-
-Photo: "Maxwell's Equations" by Jim Barton, taken 2010-11-25. The source is [geograph.org.uk/photo/2174943](https://www.geograph.org.uk/photo/2174943), also on Wikimedia Commons as “File:Maxwell's Equations - geograph.org.uk - 2174943.jpg”. The licence is [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). The JPEG ships unchanged, and the app crops it and turns it grey only at read time.
 
 KaTeX 0.16.11 is distributed under the MIT license. Its license is included in `app/src/main/assets/katex/LICENSE`. [KaTeX](https://github.com/KaTeX/KaTeX/tree/v0.16.11)

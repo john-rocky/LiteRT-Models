@@ -57,19 +57,6 @@ object Formula {
         Box(600, 565, 1610, 695),
         scanCredit,
       ),
-      Example(
-        "maxwell-plaque",
-        "maxwell_plaque_edinburgh.jpg",
-        "Maxwell's equations · plaque, Edinburgh",
-        Box(150, 60, 650, 500),
-        Credit(
-          """Photo: "Maxwell's Equations" by Jim Barton, geograph.org.uk/photo/2174943, CC BY-SA 2.0""",
-          mapOf(
-            "geograph.org.uk/photo/2174943" to "https://www.geograph.org.uk/photo/2174943",
-            "CC BY-SA 2.0" to "https://creativecommons.org/licenses/by-sa/2.0/",
-          ),
-        ),
-      ),
     )
 
   fun clean(raw: String): String {

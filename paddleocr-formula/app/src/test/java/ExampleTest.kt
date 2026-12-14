@@ -6,9 +6,9 @@ import org.junit.Test
 class ExampleTest {
   @Test
   fun creditsFollowTheirExamples() {
-    val (currents, energy, plaque) = Formula.examples
+    val (currents, energy) = Formula.examples
     assertEquals(
-      listOf("maxwell-currents", "maxwell-energy", "maxwell-plaque"),
+      listOf("maxwell-currents", "maxwell-energy"),
       Formula.examples.map { it.id },
     )
     assertEquals(
@@ -19,18 +19,6 @@ class ExampleTest {
     assertEquals(
       "https://archive.org/details/jstor-108892",
       energy.credit.links["Internet Archive (jstor-108892)"],
-    )
-    assertEquals(
-      """Photo: "Maxwell's Equations" by Jim Barton, geograph.org.uk/photo/2174943, CC BY-SA 2.0""",
-      plaque.credit.text,
-    )
-    assertEquals(
-      "https://www.geograph.org.uk/photo/2174943",
-      plaque.credit.links["geograph.org.uk/photo/2174943"],
-    )
-    assertEquals(
-      "https://creativecommons.org/licenses/by-sa/2.0/",
-      plaque.credit.links["CC BY-SA 2.0"],
     )
   }
 
