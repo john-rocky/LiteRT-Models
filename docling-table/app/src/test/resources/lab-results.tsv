@@ -1,0 +1,5 @@
+Sample	pH	Temp (°C)	Result
+S-01	7.2	22.5	pass
+S-02	6.8	21.4	pass
+S-03	5.4	26.3	fail
+S-04	7.1	23.2	pass

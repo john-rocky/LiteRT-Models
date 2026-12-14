@@ -1,0 +1,14 @@
+shift-week shift-week-a-original.doclang
+shift-week shift-week-a-lite.doclang
+shift-week shift-week-b-original.doclang
+shift-week shift-week-b-lite.doclang
+lab-results lab-results-a-original.doclang
+lab-results lab-results-a-lite.doclang
+lab-results lab-results-b-original.doclang
+lab-results lab-results-b-lite.doclang
+price-list price-list-a-original.doclang
+price-list price-list-a-lite.doclang
+price-list price-list-b-original.doclang
+price-list price-list-b-lite.doclang
+fixture fixture-original.doclang
+fixture fixture-lite.doclang
