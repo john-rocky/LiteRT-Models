@@ -12,14 +12,15 @@ Pixel 8a). CTC greedy decode runs on the host.
 | nodes on GPU | **997 / 997** LITERT_CL (full residency, single graph) |
 | inference | **~22 ms** (10 s clip) |
 | fp16 size | 189.8 MB |
-| accuracy | device-vs-PyTorch corr **0.99998**, **exact** transcription |
+| accuracy | device-vs-PyTorch corr **0.99998**, **exact** transcription (on a LibriSpeech recording) |
 
 ```
 waveform[1,160000] (16 kHz, zero-mean/unit-var) →[GPU: wav2vec2-CTC]→ logits[1,499,32] →[host CTC]→ text
 ```
 
-Verified transcription (LibriSpeech sample), device == PyTorch == ground truth:
-> *MISTER QUILTER IS THE APOSTLE OF THE MIDDLE CLASSES AND WE ARE GLAD TO WELCOME HIS GOSPEL*
+Transcription of the bundled clip (`app/src/main/assets/sample_speech.wav`, a sentence we wrote, read by the Kokoro-82M
+voice `am_michael`; `scripts/make_sample_clip.py` makes it) on a Snapdragon Galaxy S26 (SM-S942Q), the same as PyTorch and the sentence:
+> *THE GARDEN BEHIND THE OLD SCHOOL IS FULL OF YELLOW FLOWERS EVERY SPRING*
 
 ## How it converts (litert-torch) — all numerically-equivalent
 
