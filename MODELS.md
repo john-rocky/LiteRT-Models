@@ -271,8 +271,6 @@ with clean memory the FDR decoder is perfect. Device-verified on Pixel 8a: Graph
 
 ### SSDLite320 MobileNetV3
 
-![SSDLite320-MobileNetV3 object detection on-device (LiteRT GPU, Pixel 8a)](https://huggingface.co/mlboydaisuke/ssdlite320-mobilenetv3-litert/resolve/main/samples/demo.jpg)
-
 Lightweight (**0.59 GMACs**) single-shot detector — torchvision's SSDLite320-MobileNetV3-Large. **BSD-3** (permissive, unlike the AGPL YOLO family) and converts **patch-free** through litert-torch, the clean path for official LiteRT samples.
 
 The model's built-in postprocess (DefaultBoxGenerator + NMS) lowers to GPU-incompatible `GATHER_ND`/`TOPK`/`>4D`, so the export taps each feature level's **raw 4D head conv outputs** (NCHW) and moves anchor decode + multiclass NMS to Kotlin — no model-internal op rewrite (same technique as the YOLOX raw-head / U²-Net `d0` samples). Keeping **NCHW** I/O (no `to_channel_last_io`) also avoids the channel-last × MobileNetV3 SqueezeExcitation `GATHER_ND` blow-up, so it converts stock-clean.
@@ -1751,8 +1749,6 @@ Converted via **litert-torch** with five GPU-compat patches: DINOv2 attention re
 
 ### Depth Anything 3 ViT-S (Small)
 
-![Depth Anything 3 Small — input | depth, on-device LiteRT GPU](https://huggingface.co/mlboydaisuke/Depth-Anything-3-Small-LiteRT/resolve/main/samples/avenue.png)
-
 Depth Anything 3 (ByteDance-Seed, 2025): monocular depth from a single RGB image. DINOv2 ViT-S + RoPE backbone with a DPT/DualDPT depth head.
 
 Converted via **litert-torch** with nine GPU-compat patches: RoPE data-dependent int → constant, fused-QKV → 4D attention, **LayerScale folded into the preceding Linear** (the LayerScale MUL otherwise mis-lays-out the token dim on the GPU delegate), baked bicubic `pos_embed`, **ConvTranspose2d → zero-stuff + Conv2d** (exact, since Pixel 8a rejects `TRANSPOSE_CONV`), `align_corners`→False, camera-token in-place assign → `cat` (avoids `SELECT_V2`). Processed at **native aspect** — a square letterbox drops fidelity from corr 0.9994 to 0.977 (padding leaks through global attention).
@@ -1786,8 +1782,6 @@ Converted via **litert-torch** at a fixed 448×448. Encoder = the MoGe-2 DINOv2 
 **Original project**: [YvanYin/Metric3D](https://github.com/YvanYin/Metric3D) | BSD-2-Clause
 
 ### TIPSv2-B/14 DPT (depth, normals, segmentation)
-
-![TIPSv2 — input | depth | normals | ADE20K seg, on-device LiteRT GPU](https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT/resolve/main/hero.png)
 
 TIPSv2 (Google DeepMind, CVPR 2026): a DINOv2-style ViT-B/14 vision-language backbone with three DPT heads on the frozen backbone — **metric depth** and **surface normals** (NYU Depth V2) and **ADE20K semantic segmentation** (150 classes). One GPU graph returns all three; ~0.9 s/image on Pixel 8a for the full set. First multi-task dense-prediction model in this zoo.
 
