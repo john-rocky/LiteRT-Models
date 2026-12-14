@@ -16,8 +16,9 @@ the detected boxes + recognized text.
 | **detection** (DBNet) | `777/777` LITERT_CL | ~9 ms |
 | **recognition** (SVTR+CTC, per line) | `827/827` LITERT_CL | ~9 ms / line |
 
-Full pipeline (det + 3 lines rec + host postprocess) ~340 ms; all three lines of the bundled image read
-correctly. Both tflites are GPU-resident; DB box extraction and CTC decode run on CPU (trivial).
+Full pipeline (det + 3 lines rec + host postprocess) ~340 ms; all three lines read correctly (measured on an
+earlier version of the bundled picture: the same three lines in another font). On a Snapdragon Galaxy S26 (SM-S942Q)
+the app read all three lines of the current picture correctly. Both tflites are GPU-resident; DB box extraction and CTC decode run on CPU (trivial).
 
 ## How it splits (and why it's fully GPU)
 
@@ -53,7 +54,7 @@ Florence-2/GOT would force the decoder onto CPU/ONNX).
    ```bash
    ./scripts/install_to_device.sh <dir-with-the-tflites>
    ```
-   (`test_image.png` + `ppocrv5_dict.txt` are bundled.)
+   (`test_image.png` + `ppocrv5_dict.txt` are bundled; `scripts/make_test_image.py` draws the picture.)
 3. Launch **PP-OCRv5** — it compiles the GPU shaders (~10 s first launch), detects + reads the text.
 
 ## Conversion
