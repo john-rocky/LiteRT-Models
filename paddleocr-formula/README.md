@@ -4,7 +4,7 @@ Photograph a printed equation, frame it with the four handles, and tap **Read fo
 
 The target device is a Galaxy S26. The app supports arm64 Android 13 and later. At launch it tries the language model on GPU with the vision encoder on CPU. If the engine or the first conversation fails to initialize, it retries with both on CPU. The backend label reports the active language model backend. READY appears after initialization. The time under the result runs from the button press through the last text token and includes picture preparation.
 
-**Pick photo** uses the system photo picker. **Take photo** sends the camera app a temporary FileProvider URI. New photos open with the whole picture selected. Drag inside the box to move it, drag a corner to resize it, and double-tap to switch between the page and a close-up of the selection. Both Maxwell thumbnails open zoomed to their saved crops. The credit below each built-in photo links to its source.
+**Pick photo** uses the system photo picker. **Take photo** sends the camera app a temporary FileProvider URI. New photos open with the whole picture selected. Drag inside the box to move it, drag a corner to resize it, and double-tap to switch between the page and a close-up of the selection. Both Maxwell thumbnails open zoomed to their saved crops. The credit below each built-in page links to its source.
 
 ## Build and install
 
@@ -68,7 +68,7 @@ LiteRT-LM Android 0.20.1 uses one fresh conversation per read. The first user me
 | Maxwell 1865 · equations of currents | 890,940,1250,1332 | 472 × 472 | 0/255 | 189 bytes, exact |
 | Maxwell 1865 · field energy | 600,565,1610,695 | 1090 × 1090 | 0/255 | 220 bytes, exact |
 
-The JVM tests decode the two shipped examples with Android's BitmapFactory under Robolectric native graphics and call the production Kotlin pipeline. They compare all channels with the saved reference PNGs and verify prompt bytes, delimiter cleanup, all eight EXIF transforms, and the verifier record. Each Kotlin PNG was also replayed with PyPI litert-lm 0.20.1 on Linux x86-64 CPU. Both answers matched fresh Python-prepared reference reads and the supplied transcriptions byte for byte. The JVM layout check at 360 dp verifies the credit links and keeps the drawing frame, Copy button and first two lines of raw LaTeX visible with either timing setting.
+The JVM tests decode the two shipped examples with Android's BitmapFactory under Robolectric native graphics and call the production Kotlin pipeline. They compare all channels with the saved reference PNGs and verify prompt bytes, delimiter cleanup, all eight EXIF transforms, and the verifier record. Each Kotlin PNG was also replayed with PyPI litert-lm 0.20.1 on Linux x86-64 CPU. Both answers matched fresh Python-prepared reference reads and the reference transcriptions in `app/src/test/resources/` byte for byte. The JVM layout check at 360 dp verifies the credit links and keeps the drawing frame, Copy button and first two lines of raw LaTeX visible with either timing setting.
 
 ## Credits
 
