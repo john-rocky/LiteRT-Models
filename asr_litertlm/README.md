@@ -1,7 +1,7 @@
 # ASR LiteRT-LM — speech to text on Android with four LiteRT-LM bundles
 
 Hold the button, speak for up to 30 s, and the app writes what you said. On the CPU of a Galaxy S26
-(4 threads), Qwen3-ASR-1.7B turned a 6.4 s English clip into text in 2.49 s (2026-10-09), its 15 s-window
+(4 threads), Qwen3-ASR-1.7B turned a 6.4 s English clip (one of the app's earlier clips, see [Galaxy S26 numbers](#galaxy-s26-numbers)) into text in 2.49 s (2026-10-09), its 15 s-window
 file Qwen3-ASR-1.7B-15s in 1.79 s (2026-10-14) and Fun-ASR-Nano-2512 in 1.19 s. The app runs four
 LiteRT-LM `.litertlm` bundles of three speech recognition models through one code path: pick a model,
 then talk or play one of three bundled clips. Everything runs on the phone; the app asks for the
@@ -22,7 +22,7 @@ instead of one 30 s window (see [Microphone](#microphone)). Read
 the Confucius4-R2T2 agreement before you use that file: it has user-count and revenue thresholds
 (clause 2.2) and limits on using the model to improve other models (clause 3.4).
 
-Since 2026-10-30, `Fun-ASR-Nano-2512.litertlm` on the Hub keeps its weights in TFLiteWeights sections at the end of the file (LiteRT's external weights) instead of inside the model graphs. The app's runtime, `litertlm-android` 0.17.1, loads this file: on a Pixel 11 Pro (Android 17, 2026-11-03) the three clips gave the same text as the Mac CPU, apart from one clip's punctuation and letter case, with the language model on the CPU and on the GPU. The Galaxy S26 numbers in this README were measured with the earlier file (1,255,894,736 B, the same weights inside the graphs), which stays at revision [`a5ab745`](https://huggingface.co/litert-community/Fun-ASR-Nano-2512/tree/a5ab745). Do not move `litertlmVersion` to 0.18.0 or 0.18.1 with this file: the model card reports that the Android GPU engine of those two builds crashes on files with external weights ([LiteRT-LM #3986](https://github.com/google-ai-edge/LiteRT-LM/issues/3986)).
+Since 2026-10-30, `Fun-ASR-Nano-2512.litertlm` on the Hub keeps its weights in TFLiteWeights sections at the end of the file (LiteRT's external weights) instead of inside the model graphs. The app's runtime, `litertlm-android` 0.17.1, loads this file: on a Pixel 11 Pro (Android 17, 2026-11-03) the app's earlier clips (see [Galaxy S26 numbers](#galaxy-s26-numbers)) gave the same text as the Mac CPU, apart from one clip's punctuation and letter case, with the language model on the CPU and on the GPU. The Galaxy S26 numbers in this README were measured with the earlier file (1,255,894,736 B, the same weights inside the graphs), which stays at revision [`a5ab745`](https://huggingface.co/litert-community/Fun-ASR-Nano-2512/tree/a5ab745). Do not move `litertlmVersion` to 0.18.0 or 0.18.1 with this file: the model card reports that the Android GPU engine of those two builds crashes on files with external weights ([LiteRT-LM #3986](https://github.com/google-ai-edge/LiteRT-LM/issues/3986)).
 
 ## Run it in 5 lines
 
@@ -50,7 +50,8 @@ folder the push writes to. One bundle is enough; the picker marks the others `mi
 Galaxy S26 (SM-S942Q, Android 16), `litertlm-android` 0.17.1, language model and audio encoder on the
 CPU with 4 threads, 2026-10-09 (the Qwen3-ASR-1.7B-15s rows 2026-10-14). "Transcribe" is the wall
 time of `sendMessage()`, from sending the clip to the full answer; RTF is that time over the clip's
-length. The three clips are the same sentence in three languages (below).
+length. The numbers in this section were measured on the app's earlier clips: FLEURS test sentence 1698 read
+in Mandarin, English and Japanese (CC BY 4.0, no longer in the app).
 
 | Model | zh, 9.7 s | en, 6.4 s | ja, 11.0 s | Microphone, 9 s | CPU limit at the start (big / prime cores) |
 |---|---|---|---|---|---|
@@ -114,8 +115,8 @@ val raw = engine.createConversation(ConversationConfig(
 )).use { conversation ->
     conversation.sendMessage(Message.user(Contents.of(Content.AudioFile(wav.absolutePath)))).toString()
 }
-// Qwen3-ASR-1.7B and Confucius4-R2T2: "language English<asr_text>Everything in the universe ..."
-// Fun-ASR-Nano-2512: "Everything in the universe ..."
+// Qwen3-ASR-1.7B and Confucius4-R2T2: "language English<asr_text>The small library near the station ..."
+// Fun-ASR-Nano-2512: "The small library near the station ..."
 ```
 
 Only the answer differs: [`ModelProfile.kt`](app/src/main/kotlin/com/asrlitertlm/ModelProfile.kt)
@@ -132,21 +133,21 @@ splits the Qwen3-ASR answer at `<asr_text>` and shows the named language; Fun-AS
 
 Hold **Hold to talk** and speak; releasing the button ends the recording, and so does the 30 s limit.
 The app sends at most 30 s per message: one encoder window of about 30 s for most files, two 15 s windows
-for `Qwen3-ASR-1.7B-15s.litertlm` (a recording of up to 15 s takes one; on the Galaxy S26 the device check
-sent a 33.6 s clip cut to 30 s through that file in 5.20 s on the CPU, and the answer was the clip's
-Mandarin and Japanese sentences, 2026-10-14). The app records
+for `Qwen3-ASR-1.7B-15s.litertlm` (a recording of up to 15 s takes one). On 2026-10-14 the device check sent
+that file a 33.6 s clip on the Galaxy S26 (the three earlier clips and the English one again); the app cut it
+to 30 s, and the answer took 5.20 s on the CPU and held the Mandarin and Japanese sentences. The app records
 16 kHz mono 16-bit PCM (the `VOICE_RECOGNITION` source) and writes it as a WAV file for the runtime.
 A recording quieter than −60 dBFS RMS is reported as "No speech heard" and is not sent to the model.
 Without the microphone permission the app shows a sentence that says how to allow it; the clips still work.
 
 ## The three clips
 
-`app/src/main/res/raw/` holds FLEURS test sentence 1698 read in Mandarin, English and Japanese
-([google/fleurs](https://huggingface.co/datasets/google/fleurs) revision `70bb2e84`, test split, id 1698;
-FLEURS, Conneau et al. 2022, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Changes:
-converted to 16-bit PCM and given one linear gain each, so that all three have an active RMS of −20 dBFS.
-The English reading is "Everything in the Universe is made of matter. All matter is made of tiny
-particles called atoms."
+`app/src/main/res/raw/` holds three recordings of two sentences we wrote, read in Mandarin, English and
+Japanese by the [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) voices `zf_xiaobei`,
+`af_heart` and `jf_alpha` (`kokoro` 0.9.4 package). Each is 16 kHz mono 16-bit PCM with one linear gain, so
+that all three have an active RMS (20 ms frames above −50 dBFS) of about −20 dBFS. `scripts/make_clips.py`
+makes them. The English reading is "The small library near the
+station opens early on weekdays. Please return your books to the front desk before you leave."
 
 ## Device check
 
@@ -165,8 +166,8 @@ adb logcat -d -s asr-check | grep RESULT
 It prints one line per step, `RESULT step=<name> ok=<true|false> model=<id> ...`, then
 `RESULT ok=<all>`. It starts with the microphone permission revoked and checks the sentence the app
 shows; then it grants the permission. For each bundle on the phone: load, the three clips (text equal to
-the expected sentence after removing punctuation and spaces), the microphone (CER ≤ 0.15), release
-twice, and a second load. Then a 33.6 s clip (cut to 30 s), a silent recording and a file that is not
+the expected sentences after Unicode NFKC, lowercasing and removing punctuation and whitespace), the microphone (CER ≤ 0.15), release
+twice, and a second load. Then the three clips and the English one again, joined (35.1 s, cut to 30 s), a silent recording and a model file that is not
 on the phone. With two or more bundles it also switches models without releasing (not yet run on a phone: the shared Galaxy S26 had no room for two bundles and their caches). Add
 `-e class com.asrlitertlm.AsrDeviceCheck#gpu -e gpu_model fun-asr-nano-2512` for the GPU run.
 
@@ -195,7 +196,8 @@ under the tag `AsrLitertlm`.
 | `app/src/main/kotlin/com/asrlitertlm/MicRecorder.kt` | 16 kHz mono recording, up to 30 s |
 | `app/src/main/kotlin/com/asrlitertlm/ClipPlayer.kt`, `PlayBar.kt` | clip playback through the speaker and its progress bar |
 | `app/src/main/kotlin/com/asrlitertlm/Wav.kt`, `TextMatch.kt` | WAV read, write and cut; transcript comparison (normalization and CER) |
-| `app/src/main/res/raw/fleurs_*_1698.wav` | the three clips |
+| `app/src/main/res/raw/clip_*.wav` | the three clips |
+| `scripts/make_clips.py` | makes the three clips (Kokoro-82M voices, level to about −20 dBFS) |
 | `app/src/androidTest/kotlin/com/asrlitertlm/AsrDeviceCheck.kt` | device check |
 | `app/src/test/kotlin/com/asrlitertlm/AsrLogicTest.kt` | JVM tests: answer parsing, transcript comparison, WAV cut and levels |
 
@@ -204,5 +206,6 @@ compileSdk 36, minSdk 31, arm64-v8a. The runtime version is pinned in `gradle.pr
 
 ## License
 
-The app code is under the repository's MIT license. The clips are CC BY 4.0 (FLEURS, see above). Each
+The app code is under the repository's MIT license. The clips are our own (Kokoro-82M voices, see above),
+under the same MIT license. Each
 model file has its own license (table above); none of them is in this directory.

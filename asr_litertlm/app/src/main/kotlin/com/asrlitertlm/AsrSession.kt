@@ -13,14 +13,14 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
-/** One bundled clip: FLEURS test sentence 1698 read in one language (google/fleurs, CC BY 4.0). */
+/** One bundled clip: two of our sentences read in one language by a Kokoro-82M synthetic voice. */
 data class Clip(val id: String, val label: String, val rawRes: Int) {
   companion object {
     val ALL =
       listOf(
-        Clip("fleurs_cmn_1698", "zh", R.raw.fleurs_cmn_1698),
-        Clip("fleurs_en_1698", "en", R.raw.fleurs_en_1698),
-        Clip("fleurs_ja_1698", "ja", R.raw.fleurs_ja_1698),
+        Clip("clip_zh", "zh", R.raw.clip_zh),
+        Clip("clip_en", "en", R.raw.clip_en),
+        Clip("clip_ja", "ja", R.raw.clip_ja),
       )
   }
 }

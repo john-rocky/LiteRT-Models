@@ -696,8 +696,7 @@ class MainActivity : Activity() {
     private const val REQUEST_MIC = 1
     private const val MIC_TEST_PLAY_DELAY_MS = 500L
     private const val MIC_LABEL = "Hold to talk (up to 30 s)"
-    // The clips are FLEURS recordings with one linear gain each: CC BY 4.0 asks to say so.
-    private const val ATTRIBUTION = "clips: FLEURS #1698, CC BY 4.0, level-normalized"
+    private const val ATTRIBUTION = "clips: synthetic voices (Kokoro-82M) reading our own sentences"
     private const val C_BG = 0xFF0E1116.toInt()
     private const val C_IDLE = 0xFF5F6368.toInt()
     private const val C_LIVE = 0xFFE53935.toInt()

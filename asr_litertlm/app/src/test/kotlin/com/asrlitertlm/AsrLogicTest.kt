@@ -20,9 +20,9 @@ class AsrLogicTest {
   fun taggedAnswerSplitsLanguageAndText() {
     val answer =
       ModelProfile.QWEN3_ASR_1_7B.parse(
-        "language English<asr_text>Everything in the universe is made of matter."
+        "language English<asr_text>The small library near the station opens early on weekdays."
       )
-    assertEquals(Answer("English", "Everything in the universe is made of matter."), answer)
+    assertEquals(Answer("English", "The small library near the station opens early on weekdays."), answer)
   }
 
   @Test
@@ -32,7 +32,7 @@ class AsrLogicTest {
 
   @Test
   fun answerWithoutTagIsAllText() {
-    assertEquals(Answer("", "宇宙中的一切"), ModelProfile.QWEN3_ASR_1_7B.parse("  宇宙中的一切 "))
+    assertEquals(Answer("", "车站附近的小图书馆"), ModelProfile.QWEN3_ASR_1_7B.parse("  车站附近的小图书馆 "))
   }
 
   @Test
@@ -48,20 +48,20 @@ class AsrLogicTest {
   fun normalizationDropsPunctuationSpaceAndCase() {
     assertTrue(
       TextMatch.matches(
-        "Everything in the universe is made of matter. All matter is made of tiny particles called atoms.",
-        "everything in the Universe is made of matter, all matter is made of tiny particles called atoms",
+        "The small library near the station opens early on weekdays. Please return your books to the front desk before you leave.",
+        "the small Library near the station opens early on weekdays, please return your books to the front desk before you leave",
       )
     )
-    assertTrue(TextMatch.matches("宇宙中的一切都由物质构成，而所有的物质", "宇宙中的一切都由物质构成 而所有的物质。"))
+    assertTrue(TextMatch.matches("车站附近的小图书馆，在工作日", "车站附近的小图书馆 在工作日。"))
     assertTrue(TextMatch.matches("ＡＢＣ１２３", "abc123")) // NFKC folds full-width forms
   }
 
   @Test
   fun cerCountsCharacterEdits() {
-    // 微小粒子 -> 微小颗粒: two substitutions over 32 characters (punctuation removed).
-    val reference = "宇宙中的一切都由物质构成，而所有的物质都由被称为原子的微小粒子组成。"
-    val hypothesis = "宇宙中的一切都由物质构成，而所有的物质都由被称为原子的微小颗粒组成。"
-    assertEquals(2.0 / 32.0, TextMatch.cer(reference, hypothesis), 1e-9)
+    // 就 -> 便 and 前台 -> 柜台: two substitutions over 29 characters (punctuation removed).
+    val reference = "车站附近的小图书馆在工作日很早就开门。离开之前，请把书还到前台。"
+    val hypothesis = "车站附近的小图书馆在工作日很早便开门。离开之前，请把书还到柜台。"
+    assertEquals(2.0 / 29.0, TextMatch.cer(reference, hypothesis), 1e-9)
     assertEquals(0.0, TextMatch.cer(reference, reference), 0.0)
     assertEquals(1.0, TextMatch.cer(reference, ""), 0.0)
   }

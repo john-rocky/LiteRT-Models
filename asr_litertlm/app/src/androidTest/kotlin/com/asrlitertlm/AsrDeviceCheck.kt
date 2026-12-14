@@ -408,15 +408,15 @@ class AsrDeviceCheck {
       )
 
     /**
-     * The expected sentences: Qwen3-ASR-1.7B's answers on the Mac CPU (litert-lm-api 0.17.1), which the S26 app runs
-     * of 2026-10-03 matched. Fun-ASR-Nano-2512 and Confucius4-R2T2 give the same sentences on the Mac CPU.
+     * The expected sentences: the sentences the clips were synthesized from, with 受付 written as 受け付け
+     * (the same word), the form every model file writes.
      */
     val EXPECTED =
       mapOf(
-        "fleurs_cmn_1698" to "宇宙中的一切都由物质构成，而所有的物质都由被称为原子的微小颗粒组成。",
-        "fleurs_en_1698" to
-          "Everything in the universe is made of matter. All matter is made of tiny particles called atoms.",
-        "fleurs_ja_1698" to "宇宙に存在するあらゆるものは物質でできています。あらゆる物質は原子と呼ばれる微小な粒子でできています。",
+        "clip_zh" to "车站附近的小图书馆在工作日很早就开门。离开之前，请把书还到前台。",
+        "clip_en" to
+          "The small library near the station opens early on weekdays. Please return your books to the front desk before you leave.",
+        "clip_ja" to "駅の近くの小さな図書館は、平日は朝早くから開いています。帰る前に、本を受け付けに返してください。",
       )
   }
 }
