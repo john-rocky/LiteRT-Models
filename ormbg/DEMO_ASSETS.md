@@ -8,12 +8,20 @@ is gitignored.
 | file | source | author |
 |---|---|---|
 | `app/src/main/assets/demo_person.mp4` | https://www.pexels.com/video/a-man-talking-while-holding-a-cup-of-coffee-6930967/ | Mikhail Nilov |
-| `app/src/androidTest/assets/person.jpg` (committed, 24 KB) | the frame at t = 3 s of the same clip, scaled to 480×854, JPEG — the fixture for `BgRemoverTest` | Mikhail Nilov |
 
 Fetched via the Pexels API on 2026-08-23. Constraints we stay inside: no selling of
 unaltered copies, no implication that the person depicted endorses anything, neutral
 framing. Both build flavors read the same file, so the GPU and NPU runs see identical
 frames and the comparison does not depend on where a camera was pointed.
+
+The test fixture `app/src/androidTest/assets/person.jpg` (committed, 50 KB, 480×854 JPEG) is a
+picture we made for this repository with FLUX.2 klein 4B
+([black-forest-labs/FLUX.2-klein-4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B),
+Apache-2.0; revision `e7b7dc27`, 4 steps, guidance 1.0, seed 0, 480×864; cut with Pillow's `crop((0, 5, 480, 859))`
+and saved as JPEG quality 75) from the
+prompt "A realistic photo of a young man in a plain grey sweater standing in a bright living room,
+holding a white coffee mug and talking, upper body, natural window light, sharp focus, smartphone
+photo". The person in it is not a real person.
 
 ## ⚠ Screen recording distorts the GPU run — do not record a GPU-vs-NPU comparison
 

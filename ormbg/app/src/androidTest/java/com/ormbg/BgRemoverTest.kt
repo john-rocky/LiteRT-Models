@@ -23,8 +23,8 @@ import org.junit.runner.RunWith
  * `ormbg/INTEGRATION.md`. Run with `./gradlew :app:connectedGpuDebugAndroidTest` and read the
  * `RESULT` line in logcat (tag `ormbg`).
  *
- * The fixture is one frame of the demo clip listed in `ormbg/DEMO_ASSETS.md` (Pexels license, no
- * attribution required). The test also writes the preprocessed input tensor, the raw model output
+ * The fixture is a picture we made for this test with FLUX.2 klein 4B (Apache-2.0); see
+ * `ormbg/DEMO_ASSETS.md`. The test also writes the preprocessed input tensor, the raw model output
  * and the cutout PNG into the app's `filesDir/ormbg_test/`, so the run can be compared against the
  * source model on a host (`scripts/verify_device_dump.py`) and looked at.
  */
@@ -112,17 +112,17 @@ class BgRemoverTest {
             ),
       )
 
-      // Task-level gates: a person filling the middle of the frame, sky and window at the edges.
+      // Task-level gates: a person filling the middle of the frame, background at the edges.
       assertTrue(
         "raw output range collapsed: ${matte.rawMin}..${matte.rawMax}",
         matte.rawMax - matte.rawMin > 0.5f,
       )
       assertTrue("center of the frame should be subject, got $center", center > 0.9f)
       assertTrue("frame corners should be background, got $corners", corners < 0.1f)
-      // Values recorded on a Pixel 8a (see INTEGRATION.md); the tolerance covers fp16 GPU noise.
+      // Values recorded on a Galaxy S26 (see INTEGRATION.md); the tolerance covers fp16 GPU noise.
       assertEquals("foreground fraction", EXPECTED_FG_FRACTION, fg, 0.02f)
       assertEquals("mean alpha", EXPECTED_MEAN, mean.toFloat(), 0.02f)
-      // The cutout carries the matte in its alpha channel: transparent sky, opaque subject.
+      // The cutout carries the matte in its alpha channel: transparent background, opaque subject.
       assertTrue("cutout corner should be transparent", Color.alpha(cutout.getPixel(2, 2)) < 26)
       assertTrue(
         "cutout center should be opaque",
@@ -170,10 +170,9 @@ class BgRemoverTest {
     private const val WARM_RUNS = 20
     private const val PATCH = 64
 
-    // Recorded on a Pixel 8a (Android 16, LiteRT 2.2.0, GPU) on 2026-09-05; the host CPU fp32
-    // reference gives the same values to 4 digits (scripts/verify_device_dump.py). Re-record from
-    // the RESULT line if you change the fixture.
-    private const val EXPECTED_FG_FRACTION = 0.5213f
-    private const val EXPECTED_MEAN = 0.5208f
+    // Recorded on a Snapdragon Galaxy S26 (SM-S942Q, Android 16, LiteRT 2.2.0, GPU) on 2026-12-15 with this fixture. Re-record
+    // from the RESULT line if you change the fixture.
+    private const val EXPECTED_FG_FRACTION = 0.5205f
+    private const val EXPECTED_MEAN = 0.5206f
   }
 }

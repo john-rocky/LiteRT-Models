@@ -47,8 +47,8 @@
   },
   "verify": {
     "command": "./gradlew :app:connectedGpuDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ormbg.BgRemoverTest",
-    "expected": "BUILD SUCCESSFUL, 3 tests passed. logcat: 'Replacing 246 out of 246 node(s) with delegate (LITERT_CL) node, yielding 1 partitions for subgraph 0 (main).' and 'RESULT device=Pixel 8a sdk=36 accel=GPU load_ms=2566 model_ms_median=246 process_ms_median=361 runs=20 raw_min=0.0000 raw_max=1.0000 mean=0.5208 fg_frac=0.5213 center=1.0000 corners=0.0001 thermal=0->0'. Asserted: raw range > 0.5, center > 0.9, corners < 0.1, fg_frac and mean within +-0.02 of the recorded values, cutout alpha transparent at the corner and opaque at the center. Latency and load are logged conditions, not assertions.",
-    "host_parity": "scripts/verify_device_dump.py on the input tensor the test fed the model: device GPU fp16 vs host CPU fp32, raw-output corr 1.000000, max |diff| 0.00905, foreground-mask IoU 0.99997 (2026-09-05)"
+    "expected": "BUILD SUCCESSFUL, 3 tests passed. logcat: 'Replacing N out of N node(s) with delegate (LITERT_CL) node, yielding 1 partitions for subgraph 0 (main).' and a RESULT line with raw_min=0.0000 raw_max=1.0000 mean=0.5206 fg_frac=0.5205 center=1.0000 corners=0.0767 (the current fixture on a Snapdragon Galaxy S26, SM-S942Q, Android 16, LiteRT 2.2.0, GPU, 2026-12-15; the timing fields depend on the device). Asserted: raw range > 0.5, center > 0.9, corners < 0.1, fg_frac and mean within +-0.02 of the recorded values, cutout alpha transparent at the corner and opaque at the center. Latency and load are logged conditions, not assertions.",
+    "host_parity": "scripts/verify_device_dump.py on the input tensor the test fed the model: device GPU fp16 vs host CPU fp32, raw-output corr 1.000000, max |diff| 0.01685, foreground-mask IoU 0.99992 (Galaxy S26, current fixture, 2026-12-15); on the Pixel 8a with the earlier fixture: corr 1.000000, max |diff| 0.00905, IoU 0.99997 (2026-09-05)"
   },
   "devices": [
     {
@@ -64,14 +64,14 @@
       "gpu_nodes": "246/246",
       "partitions": 1,
       "thermal_status": "0 -> 0",
-      "conditions": "screen on, USB connected, battery 100 %, nothing else running; medians over 20 calls after warm-up; last of five runs in a row (model median 241-249 ms across the five)",
+      "conditions": "screen on, USB connected, battery 100 %, nothing else running; medians over 20 calls after warm-up; last of five runs in a row (model median 241-249 ms across the five); the earlier test fixture",
       "parity": "raw corr 1.000000, max |diff| 0.00905 vs host CPU fp32 on the identical input",
       "source": "this recipe's verify command, run on 2026-09-05"
     }
   ],
   "unverified": [
     "Android emulator: CompiledModel GPU does not run there",
-    "any device other than the Pixel 8a above (other Pixels, Samsung Galaxy / Adreno, MediaTek); the Galaxy S26 rows on the Hugging Face card were taken with a different harness, not with this test",
+    "any device other than the Pixel 8a above and the Snapdragon Galaxy S26 (SM-S942Q; this test passed 3 of 3 there with the current fixture on 2026-12-15), for example other Pixels, other Samsung Galaxy devices and MediaTek devices; the Galaxy S26 timing rows on the Hugging Face card were taken with a different harness, not with this test",
     "Android versions other than 16 and LiteRT versions other than 2.2.0",
     "the npu build flavor of this module (Qualcomm devices only)",
     "any change to the pre-processing (letterbox, other input sizes)",

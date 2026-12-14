@@ -4,7 +4,8 @@
 file. You get a `[1024 × 1024]` alpha matte per image with `cutout()` / `composite()` helpers,
 computed entirely on the GPU through LiteRT `CompiledModel`. Measured on a Pixel 8a: 246 ms
 per image for the model, 361 ms end to end including pre/post-processing, 2566 ms
-one-off load. Model and code are Apache-2.0. Everything below was run on 2026-09-05; the same facts
+one-off load. Model and code are Apache-2.0. Everything below was run on 2026-09-05 unless a date says otherwise (the test fixture and
+its expected statistics changed on 2026-12-15, §6); the same facts
 in machine-readable form are in [`recipe.json`](recipe.json).
 
 The model is [ormbg](https://huggingface.co/schirrmacher/ormbg) (an ISNet trained for
@@ -125,7 +126,7 @@ app.
 The check is an instrumented test that loads the model on the GPU, segments a fixed photo, and
 compares the matte with recorded values. Copy
 [`app/src/androidTest/java/com/ormbg/BgRemoverTest.kt`](app/src/androidTest/java/com/ormbg/BgRemoverTest.kt)
-and its 24 KB fixture
+and its 50 KB fixture
 [`app/src/androidTest/assets/person.jpg`](app/src/androidTest/assets/person.jpg) into your module
 (fixing the package line), add the two test dependencies from
 [`app/build.gradle.kts`](app/build.gradle.kts), connect a device, and run:
@@ -136,12 +137,15 @@ and its 24 KB fixture
 # in this module the flavor is part of the task name: :app:connectedGpuDebugAndroidTest
 ```
 
-Expected: `BUILD SUCCESSFUL`, 3 tests passed, and in logcat (tag `ormbg`):
+Expected: `BUILD SUCCESSFUL`, 3 tests passed, and in logcat (tag `ormbg`; the timing fields depend on the device and
+are left out here):
 
 ```
-Replacing 246 out of 246 node(s) with delegate (LITERT_CL) node, yielding 1 partitions for subgraph 0 (main).
-RESULT device=Pixel 8a sdk=36 accel=GPU load_ms=2566 model_ms_median=246 process_ms_median=361 runs=20 raw_min=0.0000 raw_max=1.0000 mean=0.5208 fg_frac=0.5213 center=1.0000 corners=0.0001 thermal=0->0
+Replacing N out of N node(s) with delegate (LITERT_CL) node, yielding 1 partitions for subgraph 0 (main).
+RESULT device=<model> sdk=<sdk> accel=GPU load_ms=... model_ms_median=... process_ms_median=... runs=20 raw_min=0.0000 raw_max=1.0000 mean=0.5206 fg_frac=0.5205 center=1.0000 corners=0.0767 thermal=...
 ```
+
+The statistics are those of a Snapdragon Galaxy S26 (SM-S942Q, Android 16, LiteRT 2.2.0, GPU) on 2026-12-15.
 
 What the test asserts, and why:
 
@@ -150,10 +154,10 @@ What the test asserts, and why:
 | GPU compile succeeds | constructor returns | — (a failure is an exception naming the op) |
 | raw output range | `0.0000 … 1.0000` | range > 0.5 |
 | center 64×64 patch (subject) | `1.0000` | > 0.9 |
-| four 64×64 corners (background) | `0.0001` | < 0.1 |
-| foreground fraction (alpha > 0.5) | `0.5213` | ± 0.02 |
-| mean alpha | `0.5208` | ± 0.02 |
-| `cutout()` alpha at a corner / at the center | `0` / `255` | < 26 / > 230 |
+| four 64×64 corners (background) | `0.0767` | < 0.1 |
+| foreground fraction (alpha > 0.5) | `0.5205` | ± 0.02 |
+| mean alpha | `0.5206` | ± 0.02 |
+| `cutout()` alpha at a corner / at the center | within tolerance (not logged) | < 26 / > 230 |
 
 The residency line comes from the runtime, not the test: with `Accelerator.GPU` there is no partial
 delegation, so the line reads `N out of N` or creation fails. Latency is logged, not asserted — it
@@ -171,7 +175,7 @@ pip install ai-edge-litert numpy
 python scripts/verify_device_dump.py app/src/main/assets/ormbg.tflite input_nchw.f32 raw_out.f32
 ```
 
-On the Pixel 8a: raw-output correlation 1.000000, max |diff| 0.00905 (sigmoid units), foreground-mask IoU 0.99997, and all six summary statistics identical to four digits (run of 2026-09-05). `cutout.png` in the same directory is the visual check.
+On the Galaxy S26 with this fixture (2026-12-15): raw-output correlation 1.000000, max |diff| 0.01685 (sigmoid units), foreground-mask IoU 0.99992; the foreground fraction is 0.5205 on both, the mean 0.5207 on the host and 0.5206 on the device. On the Pixel 8a with the earlier fixture (2026-09-05): correlation 1.000000, max |diff| 0.00905, IoU 0.99997. `cutout.png` in the same directory is the visual check.
 
 ## 7. Verified / unverified
 
@@ -180,20 +184,20 @@ On the Pixel 8a: raw-output correlation 1.000000, max |diff| 0.00905 (sigmoid un
 | Pixel 8a (Tensor G3, Mali-G715) | Android 16, build CP1A.260505.005 | 2.2.0, `Accelerator.GPU` (LITERT_CL) | 2026-09-05 | 246 ms | 361 ms | 2566 ms | 246/246 nodes, 1 partition | status 0 → 0 |
 
 Conditions: screen on, USB connected, battery 100 %, nothing else running, the values above from
-the last of five runs of the test in a row (model median 241–249 ms across the five). `load` includes GPU shader compilation and one warm-up inference.
+the last of five runs of the test in a row (model median 241–249 ms across the five), with the earlier fixture. `load` includes GPU shader compilation and one warm-up inference. On 2026-12-15 the test also passed (3 of 3) on the Galaxy S26 of §6, with the current fixture.
 
 **Not verified by this recipe:**
 
 - Android emulators — `CompiledModel` with `Accelerator.GPU` does not run there; the check is
   device-only.
-- Any device other than the Pixel 8a above, including other Pixels, Samsung Galaxy (Adreno) and
+- Any device other than the Pixel 8a and the Snapdragon Galaxy S26 above, including other Pixels, other Samsung Galaxy (Adreno) and
   MediaTek devices. An earlier benchmark of the same model file on a Galaxy S26 (GPU and NPU) is on
   the [Hugging Face card](https://huggingface.co/litert-community/ormbg-LiteRT), taken with a
   different harness, not with this test.
 - Android versions other than 16, LiteRT versions other than 2.2.0, the `npu` flavor of this module
   (Qualcomm devices only), and any change to the pre-processing (letterbox, other input sizes).
 - Earlier text in this repository and on the model card quoted "~10 ms/frame" for this model on a
-  Pixel 8a. Today's measurement, with the readback that waits for the GPU included, is
+  Pixel 8a. The 2026-09-05 measurement, with the readback that waits for the GPU included, is
   246 ms; the `~10 ms` figure was a timing of `run()` alone, which only enqueues the work.
 
 ## 8. Provenance
@@ -203,6 +207,6 @@ the last of five runs of the test in a row (model median 241–249 ms across the
 | Converted by | [john-rocky](https://github.com/john-rocky), litert-torch 0.9.4 (torch 2.13.0), [`scripts/build_ormbg.py`](scripts/build_ormbg.py); re-run on 2026-09-05, output byte-identical to the published file (same sha256) |
 | Conversion patch | one: `F.interpolate(align_corners=True)` → `False` on the bilinear upsamples (the GPU delegate rejects `align_corners=True`) |
 | Recipe origin | this file, [john-rocky/LiteRT-Models `ormbg/`](https://github.com/john-rocky/LiteRT-Models/tree/main/ormbg) |
-| Measurement report | §6–7 above; raw evidence = the `RESULT` and `Replacing …` logcat lines of the 2026-09-05 run on the Pixel 8a and `scripts/verify_device_dump.py` output |
-| Commit | numbers taken at `a0f5c01` (2026-09-05: recipe, drop-in, test); conversion script and sample: `0c48ff1` (2026-07-07) |
+| Measurement report | §6–7 above; raw evidence = the `RESULT` and `Replacing …` logcat lines of the 2026-09-05 run on the Pixel 8a and the `RESULT` line of the 2026-12-15 run on the Galaxy S26, and `scripts/verify_device_dump.py` output |
+| Commit | numbers taken at `a0f5c01` (2026-09-05: recipe, drop-in, test), except the Galaxy S26 statistics of 2026-12-15 (current fixture); conversion script and sample: `0c48ff1` (2026-07-07) |
 | Maintainer | john-rocky |
