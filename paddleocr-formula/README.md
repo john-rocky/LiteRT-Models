@@ -15,7 +15,7 @@ Use JDK 17, Android SDK platform 36, Build Tools 35.0.0 and Android platform-too
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Gradle signs a debug build using the debug keystore in the Android user home. In the Linux handoff the APK is `apk/paddleocr-formula-debug.apk` and the keystore is `signing/debug.keystore`.
+Gradle signs a debug build using the debug keystore in the Android user home. In the Linux build the APK is `apk/paddleocr-formula-debug.apk` and the keystore is `signing/debug.keystore`.
 
 ## First launch and offline use
 
@@ -69,7 +69,7 @@ LiteRT-LM Android 0.20.1 uses one fresh conversation per read. The first user me
 | Maxwell 1865 · field energy | 600,565,1610,695 | 1090 × 1090 | 0/255 | 220 bytes, exact |
 | Maxwell's equations · plaque, Edinburgh | 150,60,650,500 | 580 × 580 | 0/255 | 223 bytes, exact |
 
-The JVM tests decode the three shipped examples with Android's BitmapFactory under Robolectric native graphics and call the production Kotlin pipeline. They compare all channels with the saved reference PNGs and verify prompt bytes, delimiter cleanup, all eight EXIF transforms, and the verifier record. The handoff replayed each Kotlin PNG with PyPI litert-lm 0.20.1 on Linux x86-64 CPU. All three answers matched fresh Python-prepared reference reads and the supplied transcriptions byte for byte. The bundled KaTeX page renders the plaque’s four equations within a 360 CSS-pixel viewport using local fonts. The JVM layout check at 360 dp verifies the credit links and keeps the drawing frame, Copy button and first two lines of raw LaTeX visible with either timing setting. Galaxy S26 measurements are collected separately by the owner procedure in the handoff.
+The JVM tests decode the three shipped examples with Android's BitmapFactory under Robolectric native graphics and call the production Kotlin pipeline. They compare all channels with the saved reference PNGs and verify prompt bytes, delimiter cleanup, all eight EXIF transforms, and the verifier record. Each Kotlin PNG was also replayed with PyPI litert-lm 0.20.1 on Linux x86-64 CPU. All three answers matched fresh Python-prepared reference reads and the supplied transcriptions byte for byte. The bundled KaTeX page renders the plaque’s four equations within a 360 CSS-pixel viewport using local fonts. The JVM layout check at 360 dp verifies the credit links and keeps the drawing frame, Copy button and first two lines of raw LaTeX visible with either timing setting.
 
 ## Credits
 
