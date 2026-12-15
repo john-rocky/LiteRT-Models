@@ -10,3 +10,5 @@ tokenizer.json
 wevisone_embed_tokens_fp16.bin
 # The box encoding's log table is an app asset, not a model file (the root .gitignore drops *.bin).
 !app/src/main/assets/box_log_table.bin
+# scripts/make_synth.py writes its pictures here when no folder is given.
+/img/

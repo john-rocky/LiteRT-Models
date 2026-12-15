@@ -25,9 +25,9 @@ License 2.0; licenses/Tokenizers-APACHE-2.0.txt and licenses/Transformers-APACHE
 NFC, the Split pre-tokenizer regex, the ByteLevel mapping and byte-level BPE. It is adapted from this repository's
 audio8_tts/ sample.
 
-The example images app/src/main/assets/examples/syn_a.png and syn_b.png are synthetic (coloured shapes and the text
-"EXIT 12", drawn for this sample's checks). scripts/install_to_device.sh downloads three NASA photographs from
-images.nasa.gov (S67-34267; KSC-20170424-PH_SWW01_0007, photo NASA/Bill White; KSC-08pd3809, photo NASA/Kim
-Shiflett); NASA imagery is not protected by copyright in the United States, credit NASA.
+The bundled synthetic images app/src/main/assets/examples/syn_a.png and syn_b.png were reproduced byte for byte by
+running scripts/make_synth.py with Pillow 12.2.0. scripts/install_to_device.sh downloads three NASA photographs from
+images.nasa.gov (S67-34267; KSC-20170424-PH_SWW01_0007, photo NASA/Bill White; KSC-08pd3809, photo NASA/Kim Shiflett);
+NASA imagery is not protected by copyright in the United States, credit NASA.
 
 Gradle wrapper files retain their upstream Apache License 2.0 headers.
