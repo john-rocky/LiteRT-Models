@@ -28,7 +28,9 @@ Add `-PtranscribeModel=nano` to the Gradle command to build the app for [Cohere 
 ./gradlew --no-daemon -PtranscribeModel=nano :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-On a Galaxy S26 (SM-S942Q) with airplane mode on, a debug nano build transcribed a 108-second public-domain [LibriVox recording](https://archive.org/details/idle_thoughts_librivox) (chapter 3, 3:36.1 to 5:24.1, as 16 kHz mono) on the CPU in 12.6 s, after one earlier run in the same app process took 11.6 s. The app cut it into five pieces, and the text of each piece matched the source model's output in Transformers (float32, greedy, English) exactly.
+On a Galaxy S26 (SM-S942Q) with airplane mode on, the release APK transcribed a 108-second public-domain [LibriVox recording](https://archive.org/details/idle_thoughts_librivox) (chapter 3, 3:36.1 to 5:24.1, as 16 kHz mono) on the CPU in 11.7 to 11.9 s per run, in five runs with the model already loaded (2026-12-15). Each run started only when Android reported no thermal throttling, every CPU cluster's frequency ceiling was at its hardware maximum, and the battery was at or below 30.0 °C. The app cut it into five pieces, and in every run the whole text matched the source model's output in Transformers (float32, greedy, English) exactly.
+
+On a Pixel 8a with airplane mode on, the same APK transcribed the same recording in 32.9 to 34.4 s per run, in five runs with the model already loaded and the same start conditions (2026-12-15). The model file was copied into the app instead of downloaded. In every run the whole text matched the source model's output.
 
 ## When it does not work
 
