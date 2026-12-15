@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Ask a Photo</string>
+    <string name="choose_photo">Choose photo</string>
+    <string name="photo_description">Current photo, %1$s. Tap to choose another photo.</string>
+    <string name="default_question">How much is this bill, and when is it due?</string>
+    <string name="question_hint">Your question about the photo</string>
+    <string name="ask">Ask</string>
+    <string name="download_model">Download model (1.3 GB)</string>
+    <string name="retry_load">Retry loading</string>
+    <string name="checking_model">Checking the model…</string>
+    <string name="loading_model">Loading the model…</string>
+    <string name="downloading_model">Downloading model… %1$s%%</string>
+    <string name="download_failed">Model download: %1$s</string>
+    <string name="load_failed">Could not load the model: %1$s</string>
+    <string name="bad_photo">This file is not a photo the app can read</string>
+    <string name="opening_photo">Opening photo…</string>
+    <string name="answering">Answering…</string>
+    <string name="answer_failed">Could not answer: %1$s</string>
+    <string name="no_answer">The model returned no text.</string>
+    <string name="take_failed">Could not save the take: %1$s</string>
+</resources>

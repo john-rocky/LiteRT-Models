@@ -1,0 +1,10 @@
+<resources>
+    <color name="background">#F8F6F0</color>
+    <color name="paper">#FFFFFF</color>
+    <color name="photo_surface">#E8E9DF</color>
+    <color name="ink">#20281E</color>
+    <color name="muted">#4C584B</color>
+    <color name="accent">#284B35</color>
+    <color name="outline">#737D70</color>
+    <color name="error">#92352B</color>
+</resources>
