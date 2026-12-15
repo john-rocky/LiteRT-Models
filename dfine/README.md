@@ -14,7 +14,7 @@ gallery pick).
 | **Graph A** — HGNetV2 backbone + hybrid encoder + score head | fully `LITERT_CL` |
 | **Graph B** — two-stage combine + FDR decoder + heads | fully `LITERT_CL` |
 
-The device chain reproduces the PyTorch detections **exactly** — on a COCO val image (giraffe + cows)
+The device chain reproduces the PyTorch detections **exactly** — on a COCO val image (giraffe + cows; not the picture the app bundles)
 **5/5** detections, every box at **IoU 0.99–1.00** with matching class and score.
 
 Still-image (not real-time): D-FINE's deformable decoder over the full 8400 tokens / 80×80 feature levels

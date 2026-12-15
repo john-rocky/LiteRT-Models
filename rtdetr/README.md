@@ -14,7 +14,7 @@ and a tiny per-token tail run on the CPU. This is a **still-image** demo (bundle
 | **Graph B** — two-stage combine + plain decoder + heads | `704/704` LITERT_CL |
 
 The device chain reproduces the PyTorch detections **exactly** — COCO val *giraffe* image **7/7**, *cats*
-image (`000000039769`) **6/6**, every box at **IoU 0.98–1.00** with matching class and score.
+image (`000000039769`) **6/6** (neither is the picture the app bundles), every box at **IoU 0.98–1.00** with matching class and score.
 
 End-to-end **~615 ms/frame**: RT-DETR's 8400-token / 80×80 deformable decoder is ~350 ms of GPU compute
 (the GATHER-free tent-matmul `grid_sample` is the cost), so it is accurate but **not real-time** on-device

@@ -15,10 +15,11 @@ CompiledModel **GPU**; the deep Swin block + the 479 MB frozen tag bank run on *
 | R  reweight (multi-grained) | cls [1,512] → tag queries [1,4585,768] | **CPU** (exact) | 479 MB tag bank → 229 MB fp16 |
 | B  Query2Label tag head | queries + image_embeds → logits [1,4585] | **GPU** | corr 0.9987, ~270 ms |
 
-End-to-end the sample photo (living room, dog on a couch) tags in **~2 s** →
-`dog · couch · living room · sit · carpet · picture frame · plant · armchair · lamp · pillow …`
-(14 tags, all correct). The Mali fp16 GPU stages drop a handful of the reference's most borderline
-descriptors (probabilities within ~0.01 of their threshold).
+The photo the sample bundled before (a dog on a couch) got 14 correct tags in **~2 s** end to end. The Mali fp16 GPU stages drop a few of the reference's most borderline tags (probabilities within
+about 0.01 of their threshold).
+
+On a Galaxy S26 the current bundled picture got 13 tags:
+`dog · couch · sit · living room · gray · brown · blue · chair · picture frame · carpet · armchair · room · pillow`.
 
 ```
 image →[ImageNet norm]→ [GPU Swin 0-2]→ feat →[CPU Swin-3 + norm + proj]→ image_embeds[1,145,512]

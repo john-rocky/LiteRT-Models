@@ -10,7 +10,8 @@ the vision companion to the RWKV-7 language-model demo in [`rwkv7/`](../rwkv7/).
   Apache-2.0. 23.8M params, 224×224, 14×14 = 196 tokens.
 - Graph: `image[1,3,224,224]` + `dist[1,1,196,196]` → `logits[1,1000]`.
   1371/1371 ops on the GPU delegate, 1 partition, **~28 ms/inference** (fp16, Pixel 8a).
-- Device fp16 top-1 matches desktop fp32 (bundled Samoyed sample; logits corr 0.9989).
+- On the Samoyed photo the sample bundled before, device fp16 top-1 matched desktop fp32 (logits corr 0.9989).
+  On a Galaxy S26 the app ranked "Samoyed" first for the current bundled picture.
 
 ## The Bi-WKV re-authoring
 

@@ -1510,7 +1510,7 @@ fixed class head). Swin-L encoder stages 0-2 and the Query2Label tag head run on
 **GPU**; the last Swin stage and the 479 MB frozen tag bank run on **CPU**.
 
 **On-device (Pixel 8a, Tensor G3 — verified):** Swin 0-2 GPU (corr 0.998) + stage-3/reweight CPU
-(exact) + tag head GPU (corr 0.9987, ~270 ms); sample photo → 14 tags in **~2 s**, all correct.
+(exact) + tag head GPU (corr 0.9987, ~270 ms); the photo the sample bundled before (a dog on a couch) → 14 tags in **~2 s**, all correct. On a Galaxy S26 the current bundled picture got 13 tags.
 ⭐**New Mali finding**: Swin-L stage 3 fp16-miscomputes on the GPU delegate — not head_dim (stage 2
 shares head_dim 32) and not overflow (fp16-round sim = 0.99999997), but **fp16 matmul accumulation**
 in the deep, high-magnitude (absmax 847) blocks; the 6144-wide fc2 / 48-head attention accumulate in

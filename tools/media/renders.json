@@ -1,0 +1,212 @@
+{
+ "detr_giraffe_s5.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic wildlife photo of one giraffe standing on an open grassy savanna with four brown cows grazing in front of it, daylight, sharp focus",
+  "width": 480,
+  "height": 720,
+  "seed": 5,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "dinov2_dog_s1.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of a fluffy white Samoyed dog sitting on green grass in a park, looking at the camera, daylight, sharp focus",
+  "width": 768,
+  "height": 608,
+  "seed": 1,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "gaze_face_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic head-and-shoulders photo of a woman in her thirties, face centred, looking to the left of the camera, plain light grey background, soft light, sharp focus",
+  "width": 448,
+  "height": 448,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "hsemotion_face_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic portrait photo of a smiling middle-aged man, frontal face centred, plain beige background, even light, sharp focus",
+  "width": 352,
+  "height": 608,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "lowlight_scene_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of a quiet street with parked bicycles and house fronts late in the evening, very dark, underexposed, little light",
+  "width": 512,
+  "height": 512,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "metric3d_scene_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of a long wooden table with chairs in a room, a window at the far end, strong perspective and depth, daylight, sharp focus",
+  "width": 512,
+  "height": 512,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "migan_object_s1.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of one red ball lying on a green lawn in a garden, plain background, daylight, sharp focus",
+  "width": 608,
+  "height": 400,
+  "seed": 1,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "mlsd_building_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of a modern office building facade with many straight window lines and a flat roof, blue sky, daylight, sharp focus",
+  "width": 768,
+  "height": 512,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "nafnet_scene_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of chess pieces on a wooden chess board on a table, daylight, sharp focus",
+  "width": 512,
+  "height": 512,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "neuralstyle_photo_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic landscape photo of a small lake with pine trees and mountains behind it, daylight, sharp focus",
+  "width": 768,
+  "height": 512,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "nima_photo_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of a cup of coffee and a croissant on a cafe table by a window, soft daylight, sharp focus",
+  "width": 768,
+  "height": 544,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "places365_beach_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of a sandy beach with gentle waves and a blue sky, nobody on it, daylight, sharp focus",
+  "width": 768,
+  "height": 512,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "ram_livingroom_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of a living room with a brown dog sitting on a grey couch with pillows, an armchair, a floor lamp, a potted plant, a framed picture on the wall and a carpet, daylight, sharp focus",
+  "width": 768,
+  "height": 544,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "rtmface_face_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic portrait photo of a young woman, frontal face centred, neutral expression, plain light background, even light, sharp focus",
+  "width": 416,
+  "height": 624,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "rtmpose_person_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of one adult in casual clothes standing on a sidewalk, full body from head to feet, centred, facing the camera, arms slightly away from the body, daylight, sharp focus",
+  "width": 512,
+  "height": 640,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "rtmw_person_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of one adult in casual clothes standing in a park, full body from head to feet, centred, facing the camera, both hands open and visible at waist height, face visible, daylight, sharp focus",
+  "width": 512,
+  "height": 640,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "saliency_subject_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of one red bicycle leaning against a white wall, plain surroundings, daylight, sharp focus",
+  "width": 512,
+  "height": 640,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "tddfa_face_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic portrait photo of a man in his forties with short hair, frontal face centred, neutral expression, plain grey background, even light, sharp focus",
+  "width": 480,
+  "height": 640,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "yunet_faces_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of four friends standing side by side, faces visible and facing the camera, upper bodies, outdoor, daylight, sharp focus",
+  "width": 640,
+  "height": 368,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "rtmanimal_square_s1.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of one dog standing on a path, full body, side view, the whole animal in frame and centred with empty space around it, daylight, sharp focus",
+  "width": 560,
+  "height": 560,
+  "seed": 1,
+  "steps": 4,
+  "guidance": 1.0
+ },
+ "rtmhand_square_s0.png": {
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "prompt": "A realistic photo of one adult right hand held up with the palm facing the camera, all five fingers straight and spread apart, the thumb out to the side, the whole hand and the wrist inside the frame with empty space above the fingertips and below the wrist, plain light grey background, even soft light, sharp focus",
+  "width": 512,
+  "height": 512,
+  "seed": 0,
+  "steps": 4,
+  "guidance": 1.0
+ }
+}
