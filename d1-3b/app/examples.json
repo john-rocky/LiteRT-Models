@@ -1,5 +1,5 @@
 {
- "what": "The editor's bundled examples. The ticket is the d1-3B model card's text example; the incident note and the review are invented for this app (no real people, companies or products); the photo example is the card's picture question on a Pexels photo (fixtures/media_sources.json).",
+ "what": "The editor's bundled examples. The ticket is the d1-3B model card's text example; the incident note and the review are invented for this app (no real people, companies or products); the photo example is the card's picture question on a picture made for this app with FLUX.2 klein 4B (fixtures/media_sources.json).",
  "examples": [
   {
    "id": "ticket",
@@ -100,7 +100,7 @@
    "id": "photo",
    "title": "Photo",
    "state": null,
-   "photo": "fixtures/cats_10241192.jpg",
+   "photo": "fixtures/cats_flux2klein_s1.jpg",
    "questions": {
     "cats": {
      "type": "choice",

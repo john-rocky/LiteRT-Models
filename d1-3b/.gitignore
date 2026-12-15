@@ -4,3 +4,5 @@ out/
 venv-demo/
 *.safetensors
 __pycache__/
+venv-photo/
+cats_s*.png

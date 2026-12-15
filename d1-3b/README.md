@@ -2,7 +2,7 @@
 
 Paste a support ticket, a note or a JSON object, add a photo if you like, and write the questions you want answered, each with its options. Press Decide. Every question comes back at once as one of your options, with a probability for each option. The model is Liquid AI's d1-3B, converted to LiteRT, and it runs on the Mac's GPU. It never writes text.
 
-The app opens with the model card's support ticket and its three questions. Four examples are bundled: that ticket, an incident note, a product review, and a photo of two kittens.
+The app opens with the model card's support ticket and its three questions. Four examples are bundled: that ticket, an incident note, a product review, and a photo of two cats.
 
 ## Run it
 
@@ -40,7 +40,7 @@ Measured in this app on an Apple M4 Max (128 GB, macOS 27.0), ai-edge-litert 2.2
 | Request | Graph | Request time |
 |---|---|---:|
 | The card's ticket and its 3 questions, typed into the editor | 64-token pair | 258 ms |
-| The kitten photo and 1 question | 512-token row graph, picture tower and projector | 412 ms |
+| A cat photo and 1 question (the earlier photo, the same 512 × 341 size) | 512-token row graph, picture tower and projector | 412 ms |
 | The incident note and its 3 questions | 512-token row graph, 3 rows | 667 ms |
 
 The ticket and photo rows are from a recorded take, where they ran 6.0 s and 15.2 s after the request before them, while the app typed. The incident note came 0.6 s after another request. Sent back to back, requests take less: the model card gives medians of 153.9 ms for its ticket and 389.3 ms for its own photo with one question. With the full download, the host picks the 128-token pair for the incident note and the 256-token row graph for the photo.
@@ -84,17 +84,17 @@ On a Mac that runs other GPU work, three environment variables let the scripts w
 - `app/editor.py`: how the editor's content becomes a request, and back.
 - `app/examples.json`: the bundled examples.
 - `app/ui/index.html`, `style.css`, `app.js`: the screen.
-- `fixtures/cats_10241192.jpg`, `fixtures/media_sources.json`: the photo and where it comes from.
+- `fixtures/cats_flux2klein_s1.jpg`, `fixtures/media_sources.json`: the photo and how it was made.
 - `scripts/fetch_hub.sh`: the model files at a pinned revision, checked with SHA-256.
 - `scripts/check_editor.py`, `scripts/drive_editor.py`: the editor's rules checked without the model; scripted input.
 - `scripts/take.sh`, `scripts/take_inner.sh`, `scripts/record_window.swift`: a recorded take.
 - `scripts/check_run.py`, `scripts/check_frames.py`, `scripts/screen_numbers.py`, `scripts/cpu_reference.py`: a take's checks.
 - `scripts/media_cuts.py`, `scripts/make_end_card.py`, `scripts/make_media_mac.sh`, `scripts/check_media.py`: the videos and their check.
-- `scripts/make_photo.py`: how the photo was made from the Pexels original.
+- `scripts/make_photo.py`: how the photo was made: the render and the resize.
 
 ## Photo and licenses
 
-The photo is "Cute Cats Lying Down Together" by Bruno Abdiel on Pexels (https://www.pexels.com/photo/cute-cats-lying-down-together-10241192/), under the Pexels License, resized to 512 × 341 pixels. `fixtures/media_sources.json` records the original's SHA-256 and how it was resized. The model card's own photo (COCO val2017) is used only by `run_example.py --check`, which downloads it into memory; it is not stored here and never shown.
+The photo was made for this app with [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) (Apache-2.0) from a text prompt and resized to 512 × 341 pixels; the cats in it are not real animals. To repeat the render and resize, run the commands at the top of [`scripts/make_photo.py`](scripts/make_photo.py) from `d1-3b`. The commands supply the seed and model revision, and the script defines the prompt. `fixtures/media_sources.json` records the render's SHA-256 and the resize settings. A fresh render can vary with the software environment; if the resulting JPEG differs from the bundled file, `shrink` refuses to replace it. The model card's own photo (COCO val2017) is used only by `run_example.py --check`, which downloads it into memory; it is not stored here and never shown.
 
 d1-3B and its LiteRT files are under the LFM Open License v1.0; see the [model card](https://huggingface.co/litert-community/d1-3B-LiteRT). The license limits commercial use by organizations with annual revenue of US$10 million or more. The LiteRT files are a community conversion and are not affiliated with Liquid AI.
 

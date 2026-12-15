@@ -851,7 +851,7 @@ class App:
             img = {"name": photo.name, "sha256": photo.sha256, "bytes": len(photo.data), "size": list(photo.size),
                    "format": photo.format}
             if src and src["sha256"] == photo.sha256:
-                img.update(file=src["file"], source_url=src["source"]["url"], source_page=src["source"]["page"])
+                img.update(file=src["file"], source=src["source"])
             out["images"] = [img]
         return out
 

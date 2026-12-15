@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Scene B's reference answer: the same Hub files on the Mac CPU (XNNPACK, 8 threads), the same request (the question of
-fixtures/requests_public.json `card_cats_001` on the scene's Pexels photo), run once.
+"""Scene B's reference answer: the same Hub files on the Mac CPU (XNNPACK, 8 threads by default), the same request (the
+question of fixtures/requests_public.json `card_cats_001` on the scene's photo), run twice; the second call is timed
+separately, after compilation.
 
     PYTHONDONTWRITEBYTECODE=1 venv-demo/bin/python -B scripts/cpu_reference.py [--photo <jpg>]
 
-The provider's float32 reference for a new photo would need the source checkpoint (not on this disk); the line for
+The provider's float32 reference for a new photo would need the source checkpoint; the line for
 scene B is this CPU run instead: check_run.py holds the app's Metal answers against it (|dp| <= 1e-4, the same most
 likely option, one tile, route row L512). Writes out/cpu_ref_<photo sha256, first 12>.json: the
 request (the photo as its file name and sha256), its sha256, the route, the tiles, the response (unrounded), the
@@ -31,7 +32,7 @@ import run_example as RE  # noqa: E402
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--photo", default=str(D / "fixtures/cats_10241192.jpg"))
+    ap.add_argument("--photo", default=str(D / "fixtures/cats_flux2klein_s1.jpg"))
     ap.add_argument("--threads", type=int, default=8)
     a = ap.parse_args()
     hub, photo = D / "hub", Path(a.photo)

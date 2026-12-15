@@ -14,10 +14,10 @@ they are not kept in this source tree. The app imports that repository's Python 
 hub/examples/run_example.py) as downloaded. The LiteRT files are a community conversion and are not
 affiliated with Liquid AI.
 
-Photo: fixtures/cats_10241192.jpg is "Cute Cats Lying Down Together" by Bruno Abdiel
-(www.pexels.com/photo/cute-cats-lying-down-together-10241192/), used under the Pexels License
-(www.pexels.com/license/) and resized to 512 x 341 pixels by scripts/make_photo.py.
-fixtures/media_sources.json records the original's SHA-256 and the resize.
+Photo: fixtures/cats_flux2klein_s1.jpg was made for this app with FLUX.2 klein 4B
+(huggingface.co/black-forest-labs/FLUX.2-klein-4B, Apache-2.0) from a text prompt and resized to
+512 x 341 pixels. scripts/make_photo.py holds the render settings and does the resize;
+fixtures/media_sources.json records the model revision, the prompt, the seed and the resize.
 
 Examples: in app/examples.json, the support ticket with its three questions and the question "How many
 cats are there?" with its options are the examples of the LiquidAI/d1-3B model card; the photo they are
