@@ -1,0 +1,1 @@
+{"store_name":"KORN & KANNE","date":"21.11.2026","total":"26,57","currency":"EUR"}
