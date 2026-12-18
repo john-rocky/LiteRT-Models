@@ -1,0 +1,23 @@
+<!--
+SPDX-License-Identifier: Apache-2.0
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#101512" android:pathData="M8,0h32q8,0 8,8v32q0,8 -8,8h-32q-8,0 -8,-8v-32q0,-8 8,-8z"/>
+    <path android:fillColor="#CBF18B" android:pathData="M24,6a18,18 0,1 1,0 36a18,18 0,1 1,0 -36"/>
+    <path android:strokeColor="#101512" android:strokeWidth="2.8" android:strokeLineCap="round"
+        android:pathData="M14,22v4M19,18v12M24,14v20M29,18v12M34,22v4"/>
+</vector>
