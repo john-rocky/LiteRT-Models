@@ -1,0 +1,11 @@
+t0-gamma Forecast
+
+This Android app is derived from the Timestral Forecast Android sample.
+It adapts the sample's series input, Material 1 interface, chart and tests
+for t0-gamma by The Forecasting Company.
+
+The model is distributed separately under the Apache License, Version 2.0.
+https://huggingface.co/litert-community/t0-gamma
+
+The daily sales example is synthetic. The Gradle wrapper files retain
+their upstream Apache License 2.0 headers.

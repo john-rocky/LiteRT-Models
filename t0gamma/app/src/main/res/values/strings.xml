@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">t0-gamma Forecast</string>
+  <string name="series_label">Series (numbers, or a CSV whose last column is the series)</string>
+  <string name="series_placeholder">12.1, 13.4, 15.0, NaN, 14.2, …</string>
+  <string name="open_file">Open file</string>
+  <string name="examples">Examples</string>
+  <string name="daily_sales">Daily sales</string>
+  <string name="clear">Clear</string>
+  <string name="forecast_steps">Forecasts the next 64 steps</string>
+  <string name="hide_last_64">Hide the last 64</string>
+  <string name="forecast">Forecast</string>
+  <string name="forecasting">Forecasting on the CPU…</string>
+  <string name="loading">Reading the series…</string>
+  <string name="legend_history">History</string>
+  <string name="legend_actuals">History and hidden</string>
+  <string name="legend_median">Median</string>
+  <string name="legend_band">10–90 %</string>
+</resources>

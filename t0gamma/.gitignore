@@ -1,0 +1,9 @@
+.gradle/
+.gradle-user-home/
+.kotlin/
+.local/
+build/
+local.properties
+*.log
+*.tflite
+.cache/
