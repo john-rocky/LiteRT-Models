@@ -1,0 +1,14 @@
+# The app's packages, as tested with Python 3.12.13 on macOS 27.0 (arm64).
+absl-py==2.5.1
+click==8.5.1
+flatbuffers==26.12.11
+litert-lm-api-nightly==0.21.0.dev20261213
+litert-lm-builder-nightly==0.21.0.dev20261213
+litert-lm-nightly==0.21.0.dev20261213
+numpy==2.5.5
+pillow==13.0.0
+prompt_toolkit==3.0.53
+protobuf==7.37.0
+questionary==2.1.1
+typing_extensions==4.16.0
+wcwidth==0.9.6

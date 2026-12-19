@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask Inkling-2-Mini about a photo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #0d1117; --panel: #151b23; --panel2: #1b2330; --line: #2a3442; --text: #e6edf3; --dim: #8b98a8;
+          --accent: #6cb6ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, "Helvetica Neue", sans-serif;
+         height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 12px 20px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; font-weight: 650; }
+  header .sub { color: var(--dim); font-size: 13px; }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; min-height: 0; }
+  #photo { background: var(--panel); border: 1px dashed var(--line); border-radius: 14px; display: flex;
+           align-items: center; justify-content: center; overflow: hidden; cursor: pointer; min-height: 0; }
+  #photo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #photo .hint { color: var(--dim); text-align: center; padding: 20px; }
+  .right { display: flex; flex-direction: column; min-height: 0; gap: 12px; }
+  .ask { display: flex; gap: 10px; }
+  #question { flex: 1; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+              padding: 12px 14px; font: inherit; font-size: 20px; line-height: 1.35; height: 80px; resize: none; }
+  button { border: 0; border-radius: 10px; padding: 0 20px; font-weight: 650; font-size: 15px; cursor: pointer; }
+  #askbtn { background: var(--accent); color: #081320; }
+  #stopbtn { background: var(--panel2); color: var(--dim); border: 1px solid var(--line); }
+  button:disabled { opacity: .45; cursor: default; }
+  #status { color: var(--dim); font-size: 13px; min-height: 1.2em; }
+  #think { color: #9aa7b6; font-style: italic; font-size: 13px; white-space: pre-wrap; max-height: 14em; overflow: auto; }
+  details:has(#think:empty) { display: none; }
+  summary { color: var(--dim); font-size: 13px; cursor: pointer; }
+  #answer { flex: 1; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+            padding: 18px 20px; font-size: 28px; line-height: 1.4; white-space: pre-wrap; }
+  #answer:empty::before { content: "The answer appears here."; color: var(--dim); font-size: 16px; }
+  #file { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ask Inkling-2-Mini about a photo</h1>
+  <div class="sub">Inkling-2-Mini on this Mac's GPU · LiteRT-LM · the page and the model stay on this Mac</div>
+</header>
+<main>
+  <div id="photo" tabindex="0" role="button" aria-label="Choose a photo"><div class="hint">Drop a photo here, or click to choose one</div></div>
+  <div class="right">
+    <div class="ask">
+      <textarea id="question" placeholder="Ask about the photo">What is in this photo?</textarea>
+      <button id="askbtn" disabled>Ask</button>
+      <button id="stopbtn" disabled>Stop</button>
+    </div>
+    <div id="status"></div>
+    <details><summary>The model's thinking</summary><div id="think"></div></details>
+    <div id="answer"></div>
+  </div>
+</main>
+<input type="file" id="file" accept="image/*">
+<script>
+const $ = (id) => document.getElementById(id);
+let imageB64 = "", busy = false, reads = 0;
+
+// Shows **bold** as bold; everything else stays plain text. While the answer streams, the last line may hold a bold
+// that is not closed yet: it is closed here so that no raw asterisks flash.
+function show(el, text, streaming) {
+  const last = text.slice(text.lastIndexOf("\n") + 1);
+  if (streaming && (last.match(/\*\*/g) || []).length % 2) text = last.endsWith("**") ? text.slice(0, -2) : text.replace(/\*$/, "") + "**";
+  el.replaceChildren(...text.split(/(\*\*[^*\n]+\*\*)/).map((s) => {
+    if (!/^\*\*[^*\n]+\*\*$/.test(s)) return document.createTextNode(s);
+    const b = document.createElement("b");
+    b.textContent = s.slice(2, -2);
+    return b;
+  }));
+  el.scrollTop = el.scrollHeight;
+}
+
+function setPhoto(file) {
+  if (!file || busy) return;
+  const n = ++reads, r = new FileReader();
+  imageB64 = "";
+  $("askbtn").disabled = true;
+  $("answer").textContent = ""; $("think").textContent = ""; $("status").textContent = "";
+  r.onload = () => {
+    if (n !== reads) return;  // a newer photo was chosen meanwhile
+    imageB64 = String(r.result).split(",")[1];
+    $("photo").innerHTML = "";
+    const img = document.createElement("img");
+    img.src = r.result;
+    $("photo").appendChild(img);
+    $("askbtn").disabled = busy;
+  };
+  r.onerror = () => { if (n === reads) { $("photo").innerHTML = ""; $("status").textContent = "Error: that file could not be read."; } };
+  r.readAsDataURL(file);
+}
+$("photo").onclick = () => $("file").click();
+$("photo").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+$("file").onchange = (e) => { setPhoto(e.target.files[0]); e.target.value = ""; };
+$("photo").ondragover = (e) => e.preventDefault();
+$("photo").ondrop = (e) => { e.preventDefault(); setPhoto(e.dataTransfer.files[0]); };
+$("question").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$("askbtn").disabled) ask(); } };
+$("askbtn").onclick = () => ask();
+$("stopbtn").onclick = () => fetch("/stop", { method: "POST" });
+
+async function ask() {
+  busy = true;
+  let answer = "", ended = false;
+  $("askbtn").disabled = true; $("stopbtn").disabled = false;
+  $("answer").textContent = ""; $("think").textContent = "";
+  $("status").textContent = "Looking at the photo";
+  try {
+    const res = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify({ image: imageB64, question: $("question").value }) });
+    if (!res.ok) { $("status").textContent = (await res.json()).error; return; }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (!line.startsWith("data: ")) continue;
+        const e = JSON.parse(line.slice(6));
+        if (e.kind === "thinking") { $("status").textContent = "Thinking"; $("think").textContent += e.text;
+                                     $("think").scrollTop = $("think").scrollHeight; }
+        else if (e.kind === "answer") { $("status").textContent = "Answering"; answer += e.text; show($("answer"), answer, true); }
+        else if (e.kind === "end") { ended = true; $("status").textContent = e.text === "stopped" ? "Stopped" : "Done"; show($("answer"), answer); }
+        else if (e.kind === "error") { ended = true; $("status").textContent = "Error: " + e.text; }
+      }
+    }
+    if (!ended) $("status").textContent = "Error: the program ended before the answer did.";
+  } catch (err) {
+    $("status").textContent = "Error: " + err;
+  } finally {
+    busy = false;
+    $("askbtn").disabled = !imageB64; $("stopbtn").disabled = true;
+  }
+}
+</script>
+</body>
+</html>

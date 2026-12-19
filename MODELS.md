@@ -129,6 +129,7 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [SmolLM3-3B](#smollm3-3b) | LLM chat (LiteRT-LM) | iPhone 17 Pro | ~22.5 tok/s | [🤗 HF](https://huggingface.co/mlboydaisuke/SmolLM3-3B-LiteRT) |
 | [Qwen3.8-27B](#qwen38-27b-mac-chat-app) | LLM chat (LiteRT-LM), a 27B model in a Mac app ([litertlm-chat-mac](litertlm-chat-mac/)) | Apple M4 Max (Mac, GPU) | ~18.4 tok/s | [🤗 HF](https://huggingface.co/litert-community/Qwen3.8-27B) |
 | [MiniCPM5-15B-A2.5B](#minicpm5-15b-a25b-mac-coding-agent) | Coding agent (LiteRT-LM): fixes a Python project's failing tests on a Mac ([minicpm5-agent-mac](minicpm5-agent-mac/)) | Apple M4 Max (Mac, GPU) |  | [🤗 HF](https://huggingface.co/mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT) |
+| [Inkling-2-Mini](#inkling-2-mini-mac-photo-questions) | Vision-language (LiteRT-LM): answers a question about a photo on a Mac ([inkling-photo-mac](inkling-photo-mac/)) | Apple M4 Max (Mac, GPU) |  | [🤗 HF](https://huggingface.co/litert-community/Inkling-2-Mini) |
 | [Qwen4-35B-A3B](#qwen4-35b-a3b-mac-downloads-agent) | Local agent (LiteRT-LM): the model tidies a copy of a Downloads folder on a Mac, renaming receipt images by date and shop and listing them in expenses.csv ([qwen4-agent](qwen4-agent/)) | Apple M4 Max (Mac, GPU) |  | [🤗 HF](https://huggingface.co/litert-community/Qwen4-35B-A3B) |
 | [Qwen4-35B-A3B](#qwen4-35b-a3b-mac-screenshot-finder) | Image search (LiteRT-LM): the model looks at a folder of screenshots in one prompt and names the one that answers a question, with the detail it asked for ([qwen4-screenshots](qwen4-screenshots/)) | Apple M4 Max (Mac, GPU) |  | [🤗 HF](https://huggingface.co/litert-community/Qwen4-35B-A3B) |
 | [Hy-MT3-1.8B](#hy-mt3-18b) | Translation (LiteRT-LM) | Snapdragon Galaxy S26 (GPU) | 26.27–26.82 tok/s decode after a 1,024-token prefill | [🤗 HF](https://huggingface.co/litert-community/Hy-MT3-1.8B) |
@@ -2629,6 +2630,20 @@ Built with Llama. [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta
 **HF model**: [mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT](https://huggingface.co/mlboydaisuke/MiniCPM5-15B-A2.5B-16k-LiteRT)
 
 **Original project**: [openbmb/MiniCPM5-15B-A2.5B](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B) | Apache-2.0
+
+### Inkling-2-Mini (Mac photo questions)
+
+[thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) as one 19.91 GB **LiteRT-LM** (`.litertlm`) file for text and image input, on the Mac's GPU: a local web page where you put in a photo, type a question, and the model answers beside it.
+
+| Type | Model | Size | Quant | Runs on | Source | License |
+|---|---|---|---|---|---|---|
+| VLM (MoE) | [Inkling-2-Mini_mixed_int4_moe_gpu.litertlm](https://huggingface.co/litert-community/Inkling-2-Mini/resolve/main/Inkling-2-Mini_mixed_int4_moe_gpu.litertlm) | 19.91 GB | experts int4 blockwise 32 in layers 0–19 and int8 per channel in layers 20–23; attention, most other linear layers and lm_head int8 per channel | Apple Silicon Mac (tested: M4 Max) | [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) revision `ed40e7da625f594fc9c4990f5f66be24873c22d7`, converted | Apache-2.0 |
+
+**Sample app**: [inkling-photo-mac/](inkling-photo-mac/): its bundled example is a receipt (macOS, `litert-lm-nightly` Python package).
+
+**HF model**: [litert-community/Inkling-2-Mini](https://huggingface.co/litert-community/Inkling-2-Mini)
+
+**Original project**: [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | Apache-2.0
 
 ### Qwen4-35B-A3B (Mac Downloads agent)
 
