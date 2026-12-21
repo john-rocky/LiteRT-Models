@@ -7,7 +7,7 @@ Version 0.2 was tested on a Galaxy S26 (SM-S942Q, Snapdragon, Android 16) and a 
 ## Before you install
 
 - The first use needs a network connection and about 550 MB of free space. The models are not in the APK. The app downloads two model files from [litert-community/voice-isolator](https://huggingface.co/litert-community/voice-isolator/tree/4b7c5692eaf5363712de74e842e2c79c90d8a28f).
-- After that download, the app works offline, also in airplane mode, as long as both model files stay on the phone.
+- After that download, the app works offline as long as both model files stay on the phone (version 0.1 was tested in airplane mode).
 - The APK is for arm64-v8a phones with Android 12 (API 31) or newer.
 - The model needs a lot of memory: in the [model card's](https://huggingface.co/litert-community/voice-isolator/blob/4b7c5692eaf5363712de74e842e2c79c90d8a28f/README.md) Galaxy S26 GPU measurement, the phone's available memory fell by 3.46 GB.
 
@@ -35,7 +35,7 @@ The app stayed open in each of these cases on the Galaxy S26.
 3. Compare **Original**, **Voice** and **Removed** on the same scale. Tap a row to play or stop it. The line under the header shows the recording length, processing time and whether the GPU or CPU ran.
 4. Tap **Send** to share the voice as a 48 kHz WAV file. In the menu, **Save WAV** saves the voice and **Save removed WAV** saves the removed part.
 
-Opened from the launcher the first time, the app opens **Talking over music**, and the status text shows the download progress. **Isolate voice** turns on when the model is ready. Before that, the app compiles the model for the GPU, or, if the GPU cannot set it up, prepares the CPU model. The model card measured this step at 19–24 s on the Galaxy S26.
+Opened from the launcher the first time, the app opens **Talking over music**, and the status text shows the download progress. **Isolate voice** turns on when the model is ready. Before that, the app compiles the model for the GPU, or, if the GPU cannot set it up, prepares the CPU model. The model card measured this step at 19–24 s on the Galaxy S26; with version 0.2 and the models already downloaded, the Galaxy S26 was ready about 40 s after the app started.
 
 **About** in the menu shows the credits. Recordings and results stay on the phone unless you share or save them.
 
