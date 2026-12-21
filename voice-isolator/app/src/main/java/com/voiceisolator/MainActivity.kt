@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.media.*
 import android.net.Uri
 import android.os.Bundle
@@ -14,6 +15,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import androidx.core.os.BundleCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.FileProvider
 import com.voiceisolator.host.Audio
@@ -21,23 +23,34 @@ import com.voiceisolator.host.Host
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.UUID
 
 class MainActivity : Activity() {
     private lateinit var scene: StudioScreen
     private var take = TakeMode(false, false)
     private var visible = false
+    // Only the graph returned by Engine.prepare authorizes inference. The saved
+    // backend describes a past result, and the launch flags are not a job queue.
     private var graph: Engine.Graph? = null
-    private var original = FloatArray(0)
-    private var sourceName = ""
-    private var inputPath = ""
-    private var voice: File? = null
+    private var preparation: String? = null
+    private var isolationQueued = false
+    private var launchOptionsCleared = false
+    private val resultAccessible get() = hasResult && (!busy || preparation != null)
+    private var seconds = 0.0
+    private var elapsedMs = 0.0
+    private var backend = ""
+    private var takeId: UUID? = null
+    private var exportId: UUID? = null
+    private var exportRequest = 0
+    private val hasResult get() = backend.isNotEmpty()
     private var busy = false
-    private var pending: Pair<Intent, Boolean>? = null
+    private var pending: (() -> Unit)? = null
+    private var pendingLaunch: Intent? = null
+    // Before Original has a UUID, retain just the input being opened.
+    private var openingSource: Bundle? = null
     @Volatile private var recording = false
     private lateinit var playback: Playback
-    private var originalFile: File? = null
     private val tag = "VoiceIsolator"
-    private val clips = listOf("street-voice-note", "street-reminder", "wind-thanks")
     private fun hideTimingFor(intent: Intent): Boolean {
         val key = "hide_timing"
         val prefs = getPreferences(MODE_PRIVATE)
@@ -62,8 +75,8 @@ class MainActivity : Activity() {
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS)
         }
         scene = StudioScreen(this)
-        scene.hideTiming = hideTimingFor(intent)
-        playback = Playback(scene,scene.picture::playhead,::update)
+        scene.hideTiming = state?.getBoolean("hideTiming") ?: hideTimingFor(intent)
+        playback = Playback(scene, scene::playhead, ::update)
         scene.setOnApplyWindowInsetsListener { view, insets ->
             val bars=insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             view.setPadding(bars.left,bars.top,bars.right,bars.bottom)
@@ -73,24 +86,119 @@ class MainActivity : Activity() {
         scene.onAction = {
             when {
                 recording -> toggleRecord()
+                resultAccessible -> sendVoice()
+                preparation != null -> {
+                    isolationQueued = true
+                    showPreparation(requireNotNull(preparation))
+                }
                 busy -> Unit
-                graph == null || original.isEmpty() -> loadIntent(intent)
-                voice != null -> sendVoice()
+                takeId == null -> restoreOpening(openingSource, isolationQueued)
+                graph == null -> {
+                    scene.idle()
+                    prepareInput(requireNotNull(takeId))
+                }
                 else -> startIsolation()
             }
         }
-        scene.onListen = { after ->
-            if (!busy) {
-                scene.select(after)
-                val file = if (after) voice else originalFile
-                if (file != null) playback.toggle(take,file,original.size.toDouble()/Host.rate)
+        scene.onListen = { track ->
+            val id = takeId
+            if (id != null && (resultAccessible || (!busy && track == Track.ORIGINAL))) {
+                playback.toggle(take, track, TakeFiles(filesDir, id).file(track), seconds)
             }
         }
         setContentView(scene)
-        loadIntent(intent)
+        exportId = state?.getString("exportId")?.let(UUID::fromString)
+        exportRequest = state?.getInt("exportRequest") ?: 0
+        val id = state?.getString("takeId")?.let(UUID::fromString)
+        val launch = state?.let { BundleCompat.getParcelable(it, "pendingLaunch", Intent::class.java) }
+        when {
+            launch != null -> openLaunch(launch)
+            id != null -> restoreTake(id, state)
+            state != null -> restoreOpening(state.getBundle("openingSource"), state.getBoolean("isolationQueued"))
+            else -> loadIntent(intent)
+        }
+    }
+
+    private fun restoreOpening(source: Bundle?, queued: Boolean) {
+        // An interrupted microphone recording cannot be reopened. Never replay a previous launch.
+        if (source == null) return loadExample(examples.first())
+        val example = examples.find { it.name == source.getString("example") }
+        val uri = BundleCompat.getParcelable(source, "picked", Uri::class.java)
+        when {
+            example != null -> loadExample(example)
+            uri != null -> loadPicked(uri)
+            else -> {
+                val launch = requireNotNull(BundleCompat.getParcelable(source, "launch", Intent::class.java))
+                setIntent(launch)
+                loadIntent(launch)
+            }
+        }
+        if (queued) {
+            isolationQueued = true
+            preparation?.let(::showPreparation)
+        }
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putString("exportId", exportId?.toString())
+        out.putInt("exportRequest", exportRequest)
+        out.putString("takeId", takeId?.toString())
+        out.putBoolean("hideTiming", scene.hideTiming)
+        out.putDouble("seconds", seconds)
+        out.putDouble("elapsedMs", elapsedMs)
+        out.putString("backend", backend)
+        out.putParcelable("pendingLaunch", pendingLaunch)
+        if (pendingLaunch == null) openingSource?.let { out.putBundle("openingSource", it) }
+        out.putBoolean("isolationQueued", isolationQueued)
+        out.putBoolean("launchOptionsCleared", launchOptionsCleared)
+    }
+
+    private fun restoreTake(id: UUID, state: Bundle) {
+        takeId = id
+        seconds = state.getDouble("seconds")
+        elapsedMs = state.getDouble("elapsedMs")
+        backend = state.getString("backend").orEmpty()
+        isolationQueued = state.getBoolean("isolationQueued")
+        launchOptionsCleared = state.getBoolean("launchOptionsCleared")
+        work("Opening recording…", opening = true) {
+            val files = TakeFiles(filesDir, id)
+            if (!files.original.isFile) {
+                runOnUiThread { if (!isDestroyed) clearInput() }
+                error("This take is no longer available.")
+            }
+            files.recover()
+            val source = files.source()
+            val done = hasResult && files.record.isFile && files.voice.isFile && files.removed.isFile
+            val preview = if (done) null else Spectrogram.render(Audio.read(files.original).mono)
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                if (!launchOptionsCleared) {
+                    take = TakeMode(source.getBoolean("autostart"), source.getBoolean("silent_play"))
+                    scene.sampleLabel(source.optString("label"))
+                }
+                val display = source.getString("display")
+                if (done) {
+                    scene.showSource(display, null, id, seconds)
+                    scene.result(elapsedMs, backend, animated = false)
+                    prepareInput(id)
+                } else if (hasResult) {
+                    // Do not start setup over a missing-source error from a returning picker.
+                    clearResult()
+                    scene.showSource(display, preview, id, seconds)
+                    scene.message("The source WAV is no longer available.")
+                    busy = false
+                    refresh()
+                    nextTake()
+                } else {
+                    previewInput(display, preview, id)
+                }
+            }
+        }
     }
 
     private fun showOptions() {
+        val menuId = takeId
         val actions = linkedMapOf<String, () -> Unit>()
         if (!busy) {
             actions["Pick recording"] = {
@@ -98,18 +206,19 @@ class MainActivity : Activity() {
                     .addCategory(Intent.CATEGORY_OPENABLE),1)
             }
             actions["Examples"] = {
-                AlertDialog.Builder(this).setTitle("Pick an example").setItems(clips.toTypedArray()) { _,i ->
-                    loadExample(clips[i])
+                AlertDialog.Builder(this).setTitle("Pick an example").setItems(examples.map { it.label }.toTypedArray()) { _,i ->
+                    if (!busy && menuId == takeId) loadExample(examples[i])
                 }.show()
             }
             actions["Record"] = { toggleRecord() }
-            if (voice != null) {
-                actions["Save WAV"] = {
-                    startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("audio/wav")
-                        .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,voice?.name),2)
-                }
-                actions["Isolate again"] = { startIsolation() }
-            }
+        }
+        if (resultAccessible && exportId == null) {
+            actions["Save WAV"] = { saveWav(SAVE_VOICE) }
+            actions["Save removed WAV"] = { saveWav(SAVE_REMOVED) }
+        }
+        if (!busy && hasResult && menuId != null) {
+            if (graph != null) actions["Isolate again"] = { startIsolation() }
+            else actions["Retry setup"] = { prepareInput(menuId) }
         }
         actions["About"] = {
             AlertDialog.Builder(this).setTitle("About Voice Isolator")
@@ -117,78 +226,149 @@ class MainActivity : Activity() {
                 .setPositiveButton("Close",null).show()
         }
         AlertDialog.Builder(this).setTitle("Recording options").setItems(actions.keys.toTypedArray()) { _,i ->
-            actions.values.elementAt(i).invoke()
+            // A singleTop launch can change the input under an open dialog.
+            val action = actions.entries.elementAt(i)
+            if (action.key == "About" || (menuId == takeId && (!busy || resultAccessible))) action.value()
         }.show()
     }
 
+    private companion object {
+        const val SAVE_VOICE = 2
+        const val SAVE_REMOVED = 4
+    }
+
+    private fun saveWav(request: Int) {
+        val id = takeId ?: return
+        if (exportId != null) return
+        exportId = id
+        exportRequest = request
+        val track = if (request == SAVE_VOICE) Track.VOICE else Track.REMOVED
+        startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("audio/wav")
+            .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, TakeFiles(filesDir, id).file(track).name), request)
+    }
+
     private fun sendVoice() {
-        val file = voice ?: return
+        val file = TakeFiles(filesDir, takeId ?: return).voice
+        if (!file.isFile) {
+            update("The voice WAV is no longer available.")
+            return
+        }
         val uri = FileProvider.getUriForFile(this,"com.voiceisolator.voice",file)
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("audio/wav")
             .putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),"Send voice"))
     }
     private fun refresh() {
-        scene.availability(recording || !busy)
+        val ready = !busy && graph != null && takeId != null
+        val retry = !busy && !hasResult && !ready
         if (recording) scene.utilityAction("Stop recording")
-        else if (!busy && (graph == null || original.isEmpty())) scene.utilityAction("Retry setup")
+        else if (retry) scene.utilityAction("Retry setup")
+        scene.availability(recording || retry || resultAccessible || ready)
     }
-    private fun update(message: String) = runOnUiThread { if (!isDestroyed) scene.message(message) }
-    private fun work(message: String, job: () -> Unit) {
+    private fun update(message: String) = runOnUiThread {
+        if (!isDestroyed) scene.message(preparation?.let { "$it · $message" } ?: message)
+    }
+    private fun work(message: String, opening: Boolean = false, job: () -> Unit) {
         playback.stop()
         busy = true
-        scene.message(message)
+        if (opening && !hasResult) showPreparation(message) else scene.message(message)
         refresh()
+        execute(job = job)
+    }
+
+    private fun execute(preserveResult: Boolean = false, job: () -> Unit) {
         Engine.worker.execute {
             try { job() } catch (e: Exception) {
                 Log.e(tag,"Failed",e)
-                runOnUiThread { busy = false; voice = null; scene.idle(); scene.message(e.message ?: "Failed"); refresh(); nextTake() }
+                runOnUiThread {
+                    if (isDestroyed) return@runOnUiThread
+                    playback.stop()
+                    busy = false
+                    preparation = null
+                    if (!preserveResult) {
+                        clearResult()
+                        scene.idle()
+                    }
+                    val reason = e.message ?: "Failed"
+                    scene.message(reason)
+                    refresh()
+                    nextTake()
+                }
             }
         }
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        setIntent(intent)
         val hideTiming = hideTimingFor(intent)
-        val requested = intent.isAudioShare() || intent.hasExtra("label") || intent.hasExtra("input") || intent.hasExtra("autostart") || intent.hasExtra("silent_play")
-        if (busy) {
-            pending = intent to hideTiming
-        } else if (requested) {
-            scene.hideTiming = hideTiming
-            loadIntent(intent)
+        if (intent.isAudioShare() || intent.hasExtra("label") || intent.hasExtra("input") ||
+            intent.hasExtra("autostart") || intent.hasExtra("silent_play")) {
+            val launch = Intent(intent).putExtra("hide_timing", hideTiming)
+            whenIdle(launch) { openLaunch(launch) }
+        } else if (pendingLaunch != null) {
+            // A timing update must not replace an input already waiting for the worker.
+            pendingLaunch?.putExtra("hide_timing", hideTiming)
         } else {
-            scene.hideTiming = hideTiming
-            playback.stop()
-            scene.sampleLabel(null)
-            take = TakeMode(false,false)
+            whenIdle {
+                setIntent(intent)
+                scene.hideTiming = hideTiming
+                playback.stop()
+                scene.sampleLabel(null)
+                take = TakeMode(false, false)
+                launchOptionsCleared = true
+            }
         }
     }
-    private fun nextTake(): Boolean {
-        val next = pending ?: return false
+
+    private fun openLaunch(launch: Intent) {
+        setIntent(launch)
+        scene.hideTiming = launch.getBooleanExtra("hide_timing", false)
+        loadIntent(launch)
+    }
+
+    // Only the latest new input waits. Keep a pending launch across recreation.
+    private fun whenIdle(launch: Intent? = null, action: () -> Unit) {
+        if (busy) {
+            pendingLaunch = launch
+            pending = action
+        } else action()
+    }
+
+    private fun nextTake() {
+        val next = pending ?: return
         pending = null
-        scene.hideTiming = next.second
-        loadIntent(next.first)
-        return true
+        pendingLaunch = null
+        next()
     }
     private fun Intent.isAudioShare() = action == Intent.ACTION_SEND || action == Intent.ACTION_VIEW
 
+    private fun clearResult() {
+        backend = ""
+        elapsedMs = 0.0
+    }
+
     private fun clearInput() {
-        original = FloatArray(0)
-        originalFile = null
-        sourceName = ""
-        inputPath = ""
-        voice = null
+        seconds = 0.0
+        takeId = null
+        openingSource = null
+        graph = null
+        preparation = null
+        isolationQueued = false
+        launchOptionsCleared = false
+        take = TakeMode(false, false)
+        scene.sampleLabel(null)
+        clearResult()
         scene.clearSource()
     }
 
     private fun loadIntent(intent: Intent) {
         val shared = intent.isAudioShare()
         val path = intent.getStringExtra("input")
-        take = if (shared) TakeMode(false, false) else TakeMode.from(intent)
-        val auto = take.autostart
-        val name = path?.let { File(it).nameWithoutExtension } ?: clips.first()
         clearInput()
-        scene.sampleLabel(intent.getStringExtra("label"))
-        work("Opening recording…") {
+        openingSource = Bundle().apply { putParcelable("launch", intent) }
+        take = if (shared) TakeMode(false, false) else TakeMode.from(intent)
+        isolationQueued = take.autostart
+        val caption = intent.getStringExtra("label")
+        scene.sampleLabel(caption)
+        work("Opening recording…", opening = true) {
             if (take.blocksPlayer) {
                 val audio = requireNotNull(getSystemService(AudioManager::class.java))
                 require(audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) { "Set media volume to zero for autostart or silent_play" }
@@ -198,20 +378,12 @@ class MainActivity : Activity() {
                     IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
                         ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
                 require(uri?.scheme == ContentResolver.SCHEME_CONTENT) { "Share an audio file from its provider." }
-                openShared(requireNotNull(uri))
+                openShared(requireNotNull(uri), caption)
             } else {
                 val file = path?.let { File(it).canonicalFile }
                 if (file != null) require(file.parentFile == filesDir.canonicalFile) { "The input file must be in the app's files folder" }
-                val x = if (file == null) exampleTrack(name).mono else loadTake(file)
-                showInput(x,name,path ?: "$name.wav")
-            }
-            val prepared = Engine.prepare(applicationContext,::update)
-            runOnUiThread {
-                if (!isDestroyed) {
-                    graph = prepared
-                    ready()
-                    if (auto && !busy) startIsolation()
-                }
+                if (file == null) showExample(examples.first(), caption)
+                else showInput(loadTake(file), file.path, caption = caption)
             }
         }
     }
@@ -222,18 +394,14 @@ class MainActivity : Activity() {
         return File(providerName ?: uri.lastPathSegment ?: "Recording").name.ifBlank { "Recording" }
     }
 
-    private fun openShared(uri: Uri) {
+    private fun openShared(uri: Uri, caption: String?) {
         val label = displayName(uri)
-        val dir = File(filesDir, "imports").apply { mkdirs() }
-        val staging = File.createTempFile("audio-", ".part", dir)
+        val staging = File.createTempFile("audio-", ".part", cacheDir)
         try {
             requireNotNull(contentResolver.openInputStream(uri)) { "Could not open shared audio." }.use { input ->
                 staging.outputStream().use { output -> input.copyTo(output) }
             }
-            val x = loadTake(staging)
-            val copy = File(dir, "shared-audio")
-            check(staging.renameTo(copy)) { "Could not store shared audio." }
-            showInput(x, File(label).nameWithoutExtension, copy.path, label)
+            showInput(loadTake(staging), label, caption = caption)
         } finally {
             staging.delete()
         }
@@ -245,51 +413,92 @@ class MainActivity : Activity() {
             String(header,0,4,Charsets.US_ASCII) == "RIFF" && String(header,8,4,Charsets.US_ASCII) == "WAVE"
         if (isWave) {
             // Preserve exact PCM values for parity, including IEEE float exports.
-            val track = try { Audio.read(file.readBytes()) } catch (_: IllegalArgumentException) { null }
+            val track = try { Audio.read(file) } catch (_: IllegalArgumentException) { null }
             if (track != null) return Audio.resample(track.mono, track.rate)
         }
         return AudioDecoder.decode(this,Uri.fromFile(file))
     }
     private fun exampleTrack(name: String) = assets.open("$name.wav").use { Audio.read(it.readBytes()) }
-    private fun loadExample(name: String) = work("Opening example…") {
-        showInput(exampleTrack(name).mono,name,"$name.wav")
-        runOnUiThread { ready() }
+    private fun showExample(example: Example, caption: String? = null) {
+        showInput(exampleTrack(example.name).mono, "${example.name}.wav", example.label, caption)
     }
-    private fun ready() {
-        if (nextTake()) return
-        busy = false
-        scene.idle()
-        scene.message(when (graph?.backend) {
-            "GPU" -> "Ready · GPU"
-            "CPU" -> "GPU unavailable · CPU (8 threads)"
-            else -> "Model setup incomplete"
-        })
+    private fun loadExample(example: Example) {
+        clearInput()
+        openingSource = Bundle().apply { putString("example", example.name) }
+        work("Opening example…", opening = true) {
+            showExample(example)
+        }
+    }
+    private fun previewInput(display: String, preview: Bitmap?, id: UUID) {
+        showPreparation("Preparing model…")
+        scene.showSource(display, preview, id, seconds) { prepareInput(id) }
+    }
+
+    private fun showPreparation(status: String) {
+        preparation = status
+        scene.message(if (isolationQueued) "$status · Isolation queued" else status)
+    }
+
+    private fun prepareInput(id: UUID) {
+        if (isDestroyed || id != takeId || graph != null) return
+        busy = true
+        showPreparation("Preparing model…")
         refresh()
+        execute(preserveResult = hasResult) {
+            val prepared = Engine.prepare(applicationContext) { status ->
+                runOnUiThread { if (!isDestroyed && id == takeId) showPreparation(status) }
+            }
+            runOnUiThread {
+                if (isDestroyed || id != takeId) return@runOnUiThread
+                graph = prepared
+                preparation = null
+                busy = false
+                scene.message(when {
+                    hasResult -> ""
+                    prepared.backend == "GPU" -> "Ready · GPU"
+                    else -> "Ready · CPU (8 threads) · GPU unavailable"
+                })
+                // A newer input supersedes this request. A timing-only intent keeps the take.
+                nextTake()
+                if (id == takeId && isolationQueued) startIsolation()
+                else refresh()
+            }
+        }
     }
-    private fun showInput(x: FloatArray, name: String, path: String, display: String = File(path).name) {
+
+    private fun showInput(x: FloatArray, input: String, display: String = File(input).name, caption: String? = null) {
         require(x.isNotEmpty())
+        Audio.checkDuration(x.size.toLong(), Host.rate)
+        val duration = x.size.toDouble() / Host.rate
         val preview = Spectrogram.render(x)
-        val wav = File(cacheDir,"original.wav")
-        Audio.write(wav,x)
+        val id = UUID.randomUUID()
+        val source = JSONObject().put("input_file", input).put("display", display)
+            .put("autostart", take.autostart).put("silent_play", take.silentPlay)
+            .put("label", caption)
+        TakeFiles(filesDir, id).create(x, source)
         runOnUiThread {
-            original = x
-            originalFile = wav
-            sourceName = name
-            inputPath = path
-            voice = null
-            scene.showSource(display,preview,x.size.toDouble()/Host.rate)
+            if (isDestroyed) return@runOnUiThread
+            seconds = duration
+            takeId = id
+            openingSource = null
+            previewInput(display, preview, id)
         }
     }
     private fun startIsolation() {
-        val t0 = SystemClock.elapsedRealtimeNanos()
+        val id = takeId ?: return
+        if (busy) return
         val engine = graph ?: return
-        val x = original
-        val name = sourceName.replace(Regex("[^a-zA-Z0-9._-]"),"_").take(100)
-        val path = inputPath
+        isolationQueued = false
+        val output = TakeFiles(filesDir, id)
+        val t0 = SystemClock.elapsedRealtimeNanos()
+        val silent = take.silentPlay
+        val duration = seconds
         val device = if (engine.backend == "GPU") "On-device GPU" else "GPU unavailable · CPU"
         scene.working(t0,device)
-        voice = null
+        clearResult()
         work(device) {
+            val x = Audio.read(output.original).mono
+            val size = x.size
             val times = JSONArray()
             var total = 0.0
             var column = 0
@@ -297,82 +506,106 @@ class MainActivity : Activity() {
                 val begin = SystemClock.elapsedRealtimeNanos()
                 engine.run(inputs).also { times.put((SystemClock.elapsedRealtimeNanos()-begin)/1e6) }
             }) { partial, n ->
-                if (n == x.size) total = (SystemClock.elapsedRealtimeNanos()-t0)/1e6
-                val end = (n.toLong()*Spectrogram.columns/x.size).toInt()
+                if (n == size) total = (SystemClock.elapsedRealtimeNanos()-t0)/1e6
+                val end = (n.toLong()*Spectrogram.columns/size).toInt()
                 if (end > column) {
                     val start = column
                     val image = Spectrogram.render(partial,start,end)
                     runOnUiThread {
                         scene.picture.replace(start,image)
-                        if (n == x.size) scene.finishTimer(total)
+                        if (n == size) scene.finishTimer(total)
                     }
                     column = end
                 }
             }
-            val dir = File(filesDir,"renders").apply { mkdirs() }
-            val wav = File(dir,"${name}_voice.wav")
-            val tmp = File(dir,"voice.partial")
-            Audio.write(tmp,y)
-            check(tmp.renameTo(wav))
-            val seconds = x.size.toDouble()/Host.rate
-            val json = JSONObject().put("input_file",path).put("audio_seconds",seconds)
-                .put("windows",times.length()).put("graph_ms",times).put("total_ms",total)
-                .put("backend",engine.backend).put("voice_file",wav.absolutePath)
-                .put("silent_play",take.silentPlay)
-            val result = File(dir,"$name.json")
-            val staging = File(dir,"record.partial")
+            val json = JSONObject().put("input_file", output.source().getString("input_file"))
+                .put("audio_seconds",duration).put("windows",times.length()).put("graph_ms",times)
+                .put("total_ms",total).put("backend",engine.backend)
+                .put("voice_file",output.voice.absolutePath).put("removed_file",output.removed.absolutePath)
+                .put("silent_play",silent)
+            output.stage(y, Audio.removed(x, y).mono)
             runOnUiThread {
-                if (isDestroyed) return@runOnUiThread
                 val delay = (scene.picture.revealEnd - SystemClock.uptimeMillis()).coerceAtLeast(0)
-                scene.postDelayed({
-                    if (!isDestroyed) {
-                        voice = wav
-                        busy = false
-                        scene.result(total,device)
-                        if (take.silentPlay && visible) json.put("play_start_epoch_ms",playback.silent(wav,seconds))
-                        val line = json.toString()
-                        try {
-                            staging.writeText(line+"\n")
-                            check(staging.renameTo(result))
-                            Log.i(tag,line)
-                        } catch (e: Exception) {
-                            Log.e(tag,"Take record",e)
-                            scene.message("Could not save the run record")
-                        }
-                        refresh()
-                        nextTake()
+                android.os.Handler(mainLooper).postDelayed({
+                    if (isDestroyed || takeId != id) return@postDelayed
+                    // Draw and start the clock together. Keep actions locked until publication.
+                    scene.result(total, engine.backend)
+                    refresh()
+                    if (silent && visible) {
+                        val epoch = playback.silent(output.voice, duration)
+                        json.put("play_start_epoch_ms", epoch)
                     }
-                },delay)
+                    val line = json.toString()
+                    execute {
+                        output.publish(line)
+                        Log.i(tag, line)
+                        runOnUiThread {
+                            if (!isDestroyed && takeId == id) {
+                                elapsedMs = total
+                                backend = engine.backend
+                                busy = false
+                                refresh()
+                                nextTake()
+                            }
+                        }
+                    }
+                }, delay)
             }
         }
     }
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         super.onActivityResult(request,result,data)
-        val uri = data?.data ?: return
-        if (result != RESULT_OK) return
-        if (request == 1) {
-            clearInput()
-            work("Decoding recording…") {
-                val label = displayName(uri)
-                showInput(AudioDecoder.decode(this,uri),File(label).nameWithoutExtension,label)
-                runOnUiThread { ready() }
+        if (request == SAVE_VOICE || request == SAVE_REMOVED) {
+            if (request != exportRequest) return
+            val id = exportId ?: return
+            exportId = null
+            exportRequest = 0
+            if (result != RESULT_OK) return
+            val uri = data?.data
+            val track = if (request == SAVE_VOICE) Track.VOICE else Track.REMOVED
+            // A picker can return while the activity is already showing or loading another take.
+            Engine.worker.execute {
+                val message = try {
+                    val file = TakeFiles(filesDir, id).file(track)
+                    check(file.isFile && file.length() > 44) { "The source WAV is no longer available." }
+                    checkNotNull(uri) { "No destination selected." }
+                    check(uri.scheme == ContentResolver.SCHEME_CONTENT && uri.authority != "com.voiceisolator.voice") {
+                        "Choose a destination outside the app."
+                    }
+                    file.inputStream().use { src ->
+                        checkNotNull(contentResolver.openOutputStream(uri)) { "Could not open destination." }.use {
+                            src.copyTo(it)
+                        }
+                    }
+                    "Saved · 48 kHz WAV"
+                } catch (e: Exception) {
+                    "Could not save WAV. ${e.message.orEmpty()}"
+                }
+                runOnUiThread { if (takeId == id) update(message) }
             }
-        } else if (request == 2) {
-            val file = voice ?: return
-            work("Saving voice…") {
-                file.inputStream().use { src -> requireNotNull(contentResolver.openOutputStream(uri)).use { src.copyTo(it) } }
-                runOnUiThread { busy = false; scene.message("Saved · 48 kHz WAV"); refresh(); nextTake() }
-            }
+        } else if (request == 1 && result == RESULT_OK) {
+            val uri = data?.data ?: return
+            whenIdle { loadPicked(uri) }
         }
     }
+
+    private fun loadPicked(uri: Uri) {
+        clearInput()
+        openingSource = Bundle().apply { putParcelable("picked", uri) }
+        work("Decoding recording…", opening = true) {
+            val label = displayName(uri)
+            showInput(AudioDecoder.decode(this,uri), label)
+        }
+    }
+
     private fun toggleRecord() {
         if (recording) { recording = false; scene.availability(false); return }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),3)
             return
         }
+        clearInput()
         recording = true
-        scene.idle()
         work("Recording · 48 kHz mono") {
             try {
                 val format = AudioFormat.ENCODING_PCM_FLOAT
@@ -382,24 +615,30 @@ class MainActivity : Activity() {
                 val chunks = mutableListOf<FloatArray>()
                 try {
                     mic.startRecording()
+                    val limit = Audio.maxSeconds * Host.rate
+                    var frames = 0
                     val chunk = FloatArray(4096)
-                    while (recording) {
+                    while (recording && frames < limit) {
                         val n = mic.read(chunk,0,chunk.size,AudioRecord.READ_BLOCKING)
                         check(n >= 0) { "Microphone read failed ($n)" }
-                        if (n > 0) chunks.add(chunk.copyOf(n))
+                        val kept = minOf(n, limit - frames)
+                        if (kept > 0) chunks.add(chunk.copyOf(kept))
+                        frames += kept
                     }
+                    mic.stop()
                 } finally { mic.release() }
+                recording = false
+                runOnUiThread { refresh() }
                 val x = FloatArray(chunks.sumOf { it.size })
                 var offset = 0
                 for (chunk in chunks) { chunk.copyInto(x,offset); offset += chunk.size }
-                showInput(x,"Microphone","Microphone")
-                runOnUiThread { ready() }
-            } finally { recording = false; runOnUiThread { refresh() } }
+                showInput(x,"Microphone")
+            } finally { recording = false }
         }
     }
     override fun onRequestPermissionsResult(code: Int, names: Array<out String>, grants: IntArray) {
         super.onRequestPermissionsResult(code,names,grants)
-        if (code == 3 && grants.firstOrNull() == PackageManager.PERMISSION_GRANTED) toggleRecord()
+        if (code == 3 && grants.firstOrNull() == PackageManager.PERMISSION_GRANTED) whenIdle { toggleRecord() }
     }
     override fun onStart() { super.onStart(); visible=true }
     override fun onStop() { visible=false; recording=false; playback.stop(); super.onStop() }

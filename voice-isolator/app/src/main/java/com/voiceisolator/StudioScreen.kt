@@ -5,12 +5,15 @@ import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.text.TextUtils
+import android.view.GestureDetector
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import java.io.File
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.roundToInt
 
 /** Production layout, also drawn by the native-graphics JVM previews. */
@@ -18,6 +21,7 @@ class StudioScreen(context: Context) : ViewGroup(context) {
     companion object {
         val gold = 0xffffcc70.toInt()
         val paper = 0xfff9f5ee.toInt()
+        val disabled = 0xff827d89.toInt()
         val muted = 0xffcbc4cd.toInt()
         val night = 0xff121017.toInt()
         val panel = 0xff27222b.toInt()
@@ -34,7 +38,9 @@ class StudioScreen(context: Context) : ViewGroup(context) {
 
     var onMenu: () -> Unit = {}
     var onAction: () -> Unit = {}
-    var onListen: (Boolean) -> Unit = {}
+    var onListen: (Track) -> Unit
+        get() = rows.onListen
+        set(value) { rows.onListen = value }
 
     private val mast = stack()
     private val sample = label(13, muted)
@@ -42,10 +48,31 @@ class StudioScreen(context: Context) : ViewGroup(context) {
     private val title = label(34, paper, true)
     private val detail = label(20, muted)
     private val footer = stack()
-    private val toggles = LinearLayout(context)
-    private val before = pill("Before")
-    private val after = pill("After")
-    private val action = stack()
+    private val rows = TrackRows(context)
+    private var takeId: UUID? = null
+    // Opening a selection and assigning its UUID can happen during one tap.
+    private var selection = 0
+    private var backend = ""
+    private var rowsTop = 0
+    // A disabled control cannot dispatch a normal click. A tap during setup
+    // may still request one deferred isolation for the displayed take.
+    private val action = object : LinearLayout(context) {
+        private var waitingFor: Int? = null
+        private val earlyTap = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+            override fun onSingleTapUp(e: MotionEvent): Boolean {
+                if (waitingFor == selection && phase == Phase.IDLE) onAction()
+                return true
+            }
+        })
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                waitingFor = if (!isEnabled && phase == Phase.IDLE) selection else null
+            }
+            return if (waitingFor != null) earlyTap.onTouchEvent(event) else super.dispatchTouchEvent(event)
+        }
+    }
     private val icon = Mark(context, "brand", night)
     private val actionName = label(18, night, true)
     private val status = label(13, paper)
@@ -77,11 +104,6 @@ class StudioScreen(context: Context) : ViewGroup(context) {
         view.contentDescription = name
         view.setOnClickListener { onClick() }
     }
-    private fun pill(name: String) = label(16, paper, true).apply {
-        text = name
-        gravity = Gravity.CENTER
-        touch(this, name) { onListen(name == "After") }
-    }
     private fun lp(w: Int, h: Int) = LinearLayout.LayoutParams(if (w < 0) w else dp(w), if (h < 0) h else dp(h))
     private fun View.pad(x: Int, y: Int) = setPadding(dp(x), dp(y), dp(x), dp(y))
 
@@ -96,6 +118,8 @@ class StudioScreen(context: Context) : ViewGroup(context) {
     init {
         setBackgroundColor(night)
         addView(picture)
+        rows.onError = { if (status.text.isEmpty()) message(it) }
+        addView(rows)
         addView(mast)
         addView(footer)
         mast.setBackgroundColor(night)
@@ -120,11 +144,6 @@ class StudioScreen(context: Context) : ViewGroup(context) {
         mast.addView(card, lp(-1, -2).apply { topMargin = dp(8) })
 
         footer.gravity = Gravity.CENTER
-        toggles.background = badge(panel, 26)
-        toggles.pad(4, 4)
-        toggles.addView(before, LinearLayout.LayoutParams(0, -1, 1f))
-        toggles.addView(after, LinearLayout.LayoutParams(0, -1, 1f))
-        footer.addView(toggles, lp(220, 48).apply { bottomMargin = dp(10) })
         action.gravity = Gravity.CENTER
         action.addView(icon, lp(40, 40))
         actionName.gravity = Gravity.CENTER
@@ -150,15 +169,20 @@ class StudioScreen(context: Context) : ViewGroup(context) {
         val wrap = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         mast.measure(exact(rail), wrap)
         footer.measure(exact(rail), wrap)
-        // In portrait the center of the ready action is four fifths down the usable screen.
-        val bottom = h - footer.measuredHeight - dp(if (wide) 4 else 12)
-        footerTop = if (phase == Phase.IDLE && !wide)
-            ((h * .8f).roundToInt() - action.measuredHeight / 2).coerceAtMost(bottom) else bottom
-        chartLeft = if (wide) rail else if (phase == Phase.IDLE) 0 else dp(12)
-        chartTop = if (wide || phase == Phase.IDLE) 0 else mast.measuredHeight + dp(8)
-        val chartBottom = if (wide || phase == Phase.IDLE) h else footerTop - dp(8)
-        picture.measure(exact(w - chartLeft - if (!wide && phase != Phase.IDLE) dp(12) else 0),
-            exact(chartBottom - chartTop))
+        footerTop = h - footer.measuredHeight - dp(if (wide) 4 else 12)
+        chartLeft = if (wide) rail else dp(16)
+        chartTop = if (wide) dp(8) else mast.measuredHeight
+        val available = (if (wide) h else footerTop) - chartTop - dp(12)
+        val chartWidth = w - chartLeft - dp(16)
+        val rowHeight = when {
+            rows.visibility == GONE -> 0
+            phase == Phase.RESULT -> available
+            else -> (available / 2).coerceIn(dp(100), dp(190)).coerceAtMost(available)
+        }
+        rowsTop = chartTop + available - rowHeight
+        rows.measure(exact(chartWidth), exact(rowHeight))
+        val chartHeight = available - rowHeight - if (rowHeight > 0) dp(6) else 0
+        picture.measure(exact(chartWidth), exact(chartHeight))
         setMeasuredDimension(width, height)
     }
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -168,6 +192,7 @@ class StudioScreen(context: Context) : ViewGroup(context) {
             view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
         }
         place(picture, chartLeft, chartTop)
+        place(rows, chartLeft, rowsTop)
         place(mast, 0, 0)
         place(footer, 0, footerTop)
     }
@@ -177,27 +202,38 @@ class StudioScreen(context: Context) : ViewGroup(context) {
         sample.visibility = if (text.isNullOrEmpty()) GONE else VISIBLE
     }
     fun clearSource() {
+        selection++
         sourceName = ""
+        takeId = null
         inputSeconds = 0.0
         picture.source(null, 0.0)
         idle()
     }
-    fun showSource(name: String, image: Bitmap, seconds: Double) {
+    fun showSource(name: String, image: Bitmap?, id: UUID, seconds: Double, afterPreview: (() -> Unit)? = null) {
         sourceName = File(name).nameWithoutExtension.replace(Regex("[-_]+"), " ")
             .trim().replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        takeId = id
         inputSeconds = seconds
-        picture.source(image, seconds)
+        picture.source(image, inputSeconds)
         idle()
+        rows.afterPreview = afterPreview
     }
-    fun message(text: String) { status.text = text }
+    fun message(text: String) {
+        status.text = text
+        status.visibility = if (text.isEmpty()) GONE else VISIBLE
+    }
     fun availability(enabled: Boolean) {
+        rows.availability(enabled)
         action.isEnabled = enabled
-        action.alpha = if (enabled) 1f else .55f
+        action.isClickable = enabled
+        action.isFocusable = enabled
+        actionName.isEnabled = enabled
+        icon.isEnabled = enabled
+        action.background = badge(if (enabled) gold else disabled, 100)
     }
     private fun configureAction(name: String, ready: Boolean) {
         action.contentDescription = name
         actionName.text = name
-        action.background = badge(gold, 100)
         action.orientation = if (ready) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         action.layoutParams = if (ready) lp(164, 164) else lp(142, 48)
         icon.kind = if (ready) "wave" else "send"
@@ -208,7 +244,13 @@ class StudioScreen(context: Context) : ViewGroup(context) {
     fun idle() {
         removeCallbacks(timer)
         phase = Phase.IDLE
-        mast.setBackgroundColor(0xd9121017.toInt())
+        picture.visibility = VISIBLE
+        picture.reset()
+        rows.show(takeId)
+        rows.visibility = if (takeId == null) GONE else VISIBLE
+        card.background = badge(panel, 16)
+        card.pad(16, 12)
+        detail.visibility = VISIBLE
         card.animate().cancel()
         card.alpha = 1f
         title.visibility = VISIBLE
@@ -217,16 +259,19 @@ class StudioScreen(context: Context) : ViewGroup(context) {
         title.maxLines = 2
         title.ellipsize = TextUtils.TruncateAt.END
         detail.textSize = 16f
-        detail.text = "Before  ·  ${Spectrogram.timeLabel(inputSeconds)}"
+        detail.text = Spectrogram.timeLabel(inputSeconds)
         card.visibility = if (sourceName.isEmpty()) GONE else VISIBLE
-        toggles.visibility = GONE
         configureAction("Isolate voice", true)
+        availability(false)
         requestLayout()
     }
-    fun utilityAction(name: String) { configureAction(name, true) }
+    fun utilityAction(name: String) { selection++; configureAction(name, true) }
     fun working(start: Long, backend: String) {
         phase = Phase.WORKING
-        mast.setBackgroundColor(night)
+        picture.visibility = VISIBLE
+        card.background = badge(panel, 16)
+        card.pad(16, 12)
+        detail.visibility = VISIBLE
         startNs = start
         finalMs = null
         picture.reset()
@@ -236,7 +281,8 @@ class StudioScreen(context: Context) : ViewGroup(context) {
         detail.text = "Isolating voice"
         card.visibility = VISIBLE
         action.visibility = GONE
-        toggles.visibility = GONE
+        rows.show(null)
+        rows.visibility = GONE
         message(backend)
         timer.run()
         requestLayout()
@@ -247,37 +293,38 @@ class StudioScreen(context: Context) : ViewGroup(context) {
         timer.run()
     }
     private fun setResultText(ms: Double) {
+        val device = if (backend == "GPU") "on this phone's GPU" else "on the CPU"
         title.text = if (hideTiming) "Voice isolated · offline" else
-            String.format(Locale.US, "%.1f s of audio\ncleaned in %.1f s", inputSeconds, ms / 1000)
-        detail.text = if (hideTiming) "on this phone" else "offline · on this phone"
+            String.format(Locale.US, "%.1f s of audio in %.1f s · %s", inputSeconds, ms / 1000, device)
     }
     fun result(ms: Double, backend: String, animated: Boolean = true) {
         phase = Phase.RESULT
         removeCallbacks(timer)
+        picture.visibility = GONE
+        rows.show(requireNotNull(takeId), result = true)
+        rows.visibility = VISIBLE
+        card.background = null
+        card.pad(0, 4)
+        card.visibility = VISIBLE
         title.maxLines = Int.MAX_VALUE
-        title.textSize = 34f
+        title.textSize = 16f
         title.visibility = VISIBLE
-        detail.textSize = 20f
+        detail.visibility = GONE
         finalMs = ms
+        this.backend = backend
         setResultText(ms)
         if (animated) {
             card.alpha = 0f
             card.animate().alpha(1f).setDuration(250).start()
         }
-        toggles.visibility = VISIBLE
-        select(true)
         configureAction("Send", false)
-        message(backend)
+        message("")
         availability(true)
         requestLayout()
     }
-    fun select(afterSelected: Boolean) {
-        for ((v, active) in listOf(before to !afterSelected, after to afterSelected)) {
-            v.isSelected = active
-            v.setTextColor(if (active) night else muted)
-            v.background = badge(if (active) paper else Color.TRANSPARENT, 22)
-        }
-        picture.select(afterSelected)
+    fun playhead(track: Track?, fraction: Float?) {
+        rows.playhead(track, fraction)
+        if (phase == Phase.IDLE) picture.playhead(fraction)
     }
     override fun onDetachedFromWindow() {
         removeCallbacks(timer)
@@ -310,7 +357,11 @@ private class Mark(context: Context, var kind: String, private val color: Int): 
                 wave(c,4.3f)
             }
             else -> {
-                p.color=if (kind=="working") 0xff38303b.toInt() else StudioScreen.gold
+                p.color = when {
+                    !isEnabled -> StudioScreen.disabled
+                    kind == "working" -> 0xff38303b.toInt()
+                    else -> StudioScreen.gold
+                }
                 c.drawCircle(32f,32f,31f,p)
                 p.color=if (kind=="working") StudioScreen.gold else StudioScreen.night
                 if (kind=="send") {

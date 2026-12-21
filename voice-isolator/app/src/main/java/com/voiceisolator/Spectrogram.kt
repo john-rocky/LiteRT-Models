@@ -22,9 +22,6 @@ class Spectrogram(context: Context) : View(context) {
     private data class Slice(val column: Int, val image: Bitmap, val at: Long)
     private val slices = mutableListOf<Slice>()
     private var seconds = 0.0
-    private var blendStart = 1f
-    private var blendEnd = 1f
-    private var blendAt = 0L
     private var head: Float? = null
     private val sweepMs = 400L
     val revealEnd get() = slices.lastOrNull()?.let { it.at + sweepMs } ?: 0L
@@ -45,25 +42,11 @@ class Spectrogram(context: Context) : View(context) {
     }
     fun reset() {
         slices.clear()
-        blendStart = 1f
-        blendEnd = 1f
         head = null
         invalidate()
     }
     fun replace(start: Int, image: Bitmap) {
         slices.add(Slice(start, image, max(SystemClock.uptimeMillis(), revealEnd)))
-        invalidate()
-    }
-    private fun blend(now: Long): Float {
-        val t = ((now - blendAt)/200f).coerceIn(0f, 1f)
-        return blendStart + (blendEnd - blendStart)*t
-    }
-    fun select(after: Boolean) {
-        val now = SystemClock.uptimeMillis()
-        blendStart = blend(now)
-        blendEnd = if (after) 1f else 0f
-        blendAt = now
-        contentDescription = if (after) "Isolated voice spectrogram" else "Original recording spectrogram"
         invalidate()
     }
     fun playhead(fraction: Float?) {
@@ -78,7 +61,6 @@ class Spectrogram(context: Context) : View(context) {
     }
     override fun onDraw(canvas: Canvas) {
         val now = SystemClock.uptimeMillis()
-        val alpha = blend(now)
         val w = plot.width()
         val h = plot.height()
         canvas.save()
@@ -97,7 +79,6 @@ class Spectrogram(context: Context) : View(context) {
             canvas.clipRect(left,0f,edge,h)
             bounds.set(left,0f,right,h)
             ink.color = Color.WHITE
-            ink.alpha = (255*alpha).roundToInt()
             canvas.drawBitmap(slice.image,null,bounds,ink)
             canvas.restore()
             if (t < 1f) beam = edge
@@ -158,7 +139,7 @@ class Spectrogram(context: Context) : View(context) {
             val end = timeLabel(seconds)
             canvas.drawText(end,w-ink.measureText(end),h+d(27f),ink)
         }
-        if (now < revealEnd || (blendStart != blendEnd && now-blendAt < 200L)) postInvalidateOnAnimation()
+        if (now < revealEnd) postInvalidateOnAnimation()
     }
 
     companion object {

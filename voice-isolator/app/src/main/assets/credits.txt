@@ -1,3 +1,3 @@
 Voice isolation by Inworld AI (Apache 2.0). LiteRT conversion by litert-community.
 
-The three examples were made for this app. The speech is synthesized with Kokoro-82M (Apache 2.0) from a made-up script. The street noise is a public-domain recording from Wikimedia Commons (Sunday_in_the_city_street_noise1.ogg). The wind noise is generated.
+The four examples were made for this app. The speech is synthesized with Kokoro-82M (Apache 2.0) from a made-up script. Talking over music uses the same Kokoro-82M voice note as street-voice-note. A script generated the music for this app without using an existing song. The street noise is a public-domain recording from Wikimedia Commons (Sunday_in_the_city_street_noise1.ogg). The wind noise is generated.

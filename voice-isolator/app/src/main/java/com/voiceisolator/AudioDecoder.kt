@@ -20,6 +20,9 @@ object AudioDecoder {
             } ?: error("No audio track in recording")
             extractor.selectTrack(track)
             val format = extractor.getTrackFormat(track)
+            check(format.getLong(MediaFormat.KEY_DURATION, 0L) <= Audio.maxSeconds * 1_000_000L) {
+                Audio.durationError
+            }
             val mime = format.getString(MediaFormat.KEY_MIME)!!
             val codec = MediaCodec.createDecoderByType(mime)
             try {
@@ -29,6 +32,7 @@ object AudioDecoder {
                 var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                 var encoding = format.getInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
                 var inputEnded = false
+                var frames = 0L
                 val chunks = ArrayList<FloatArray>()
                 val info = MediaCodec.BufferInfo()
                 while (true) {
@@ -59,6 +63,8 @@ object AudioDecoder {
                                 AudioFormat.ENCODING_PCM_FLOAT, AudioFormat.ENCODING_PCM_32BIT -> 4
                                 else -> error("Unsupported decoded PCM encoding $encoding")
                             }
+                            frames += info.size / bytes / channels
+                            Audio.checkDuration(frames, rate)
                             val samples = FloatArray(info.size / bytes) {
                                 when (encoding) {
                                     AudioFormat.ENCODING_PCM_FLOAT -> b.float

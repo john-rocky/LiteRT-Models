@@ -1,11 +1,14 @@
 package com.voiceisolator
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import com.voiceisolator.host.Audio
@@ -16,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -24,16 +28,34 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Locale
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w412dp-h824dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StudioScreenTest {
+    private var id = UUID.randomUUID()
+    private fun wav(scene: StudioScreen, track: Track, samples: FloatArray): UUID {
+        if (track == Track.ORIGINAL) id = UUID.randomUUID()
+        val file = TakeFiles(scene.context.filesDir, id).file(track)
+        file.parentFile!!.mkdirs()
+        Audio.write(file, samples)
+        return id
+    }
+
     private fun frame(view: View, w: Int = 824, h: Int = 1648): Bitmap {
-        view.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY))
-        view.layout(0,0,w,h)
+        fun layout() {
+            view.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY))
+            view.layout(0,0,w,h)
+        }
+        layout()
+        // Layout requests exact-width envelopes from the production worker.
+        TrackRows.waveformWorker.submit {}.get(30, TimeUnit.SECONDS)
+        shadowOf(Looper.getMainLooper()).idle()
+        layout() // The activity may have laid itself out at its default size while idling.
         return Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
     }
     private fun advance(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
@@ -73,7 +95,7 @@ class StudioScreenTest {
         return Fixture(clean,(System.nanoTime()-start)/1e9,first)
     }
 
-    @Test fun rendersMeasuredStatesAndSwitchesLayers() {
+    @Test fun rendersMeasuredStatesAndSwitchesTracks() {
         val activity=Robolectric.buildActivity(Activity::class.java).setup().get()
         val scene=StudioScreen(activity)
         activity.setContentView(scene)
@@ -81,7 +103,7 @@ class StudioScreenTest {
         val seconds=x.size.toDouble()/Host.rate
         val data=fixture(x,File(requireNotNull(System.getenv("VOICE_GOLDEN"))))
         val source=Spectrogram.render(x)
-        scene.showSource("sample_14.wav",source,seconds)
+        scene.showSource("sample_14.wav", source, wav(scene, Track.ORIGINAL, x), seconds)
         scene.message("Ready · Linux CPU")
         scene.availability(true)
         frame(scene)
@@ -100,30 +122,36 @@ class StudioScreenTest {
         scene.picture.replace(split,Spectrogram.render(data.clean,split,Spectrogram.columns))
         advance(410)
         scene.finishTimer(data.elapsed*1000)
-        scene.result(data.elapsed*1000,"Linux CPU")
+        wav(scene, Track.VOICE, data.clean)
+        wav(scene, Track.REMOVED, Audio.removed(x, data.clean).mono)
+        scene.result(data.elapsed*1000, "CPU")
         advance(350)
-        val transport=Playback(scene,scene.picture::playhead) { fail(it) }
-        val wav=File(activity.filesDir,"sample_14_voice.wav")
-        transport.silent(wav,seconds)
-        advance((seconds*1000*.35).toLong())
+        val transport = Playback(scene, scene::playhead) { fail(it) }
+        val mode = TakeMode(autostart = true, silentPlay = true)
+        scene.onListen = { track ->
+            transport.toggle(mode, track, TakeFiles(activity.filesDir, id).file(track), seconds)
+        }
         frame(scene)
-        transport.stop()
-        assertTrue(visible(scene,"After").isSelected)
+        val voice = visible(scene, "Play Voice")
+        val removed = visible(scene, "Play Removed")
+        val original = visible(scene, "Play Original")
+        transport.silent(TakeFiles(activity.filesDir, id).voice, seconds)
+        advance((seconds*1000*.35).toLong())
+        assertTrue(voice.isSelected)
+        assertSame(voice, visible(scene, "Stop Voice"))
+        removed.performClick()
+        assertTrue(removed.isSelected)
+        assertFalse(voice.isSelected)
+        assertTrue(ShadowLog.getLogsForTag("VoiceIsolator").last().msg.endsWith("/removed.wav"))
+        original.performClick()
+        assertFalse(removed.isSelected)
+        assertTrue(original.isSelected)
+        original.performClick()
+        assertFalse(original.isSelected)
+        voice.performClick()
+        advance((seconds*1000).toLong() + 50)
+        assertFalse(voice.isSelected)
         assertTrue(visible(scene,"Send").isEnabled)
-
-        val clean=frame(scene.picture)
-        scene.onListen = { scene.select(it) }
-        visible(scene,"Before").performClick()
-        advance(100)
-        val mixed=frame(scene.picture)
-        advance(105)
-        val noisy=frame(scene.picture)
-        assertTrue(visible(scene,"Before").isSelected)
-        assertFalse(clean.sameAs(mixed))
-        assertFalse(mixed.sameAs(noisy))
-        visible(scene,"After").performClick()
-        advance(205)
-        assertTrue(clean.sameAs(frame(scene.picture)))
     }
 
     @Test
@@ -148,20 +176,38 @@ class StudioScreenTest {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val scene = StudioScreen(activity).apply { this.hideTiming = hideTiming }
         activity.setContentView(scene)
-        val label = "Sample: CC BY 4.0 recordings, mixed"
+        val label = "Sample: " + input.nameWithoutExtension
         scene.sampleLabel(label)
-        scene.showSource(input.name, Spectrogram.render(x.mono), seconds)
+        scene.setPadding(0, 84, 0, 72)
+        val sourceName = examples.find { it.name == input.nameWithoutExtension }?.label ?: input.name
+        scene.showSource(sourceName, Spectrogram.render(x.mono), wav(scene, Track.ORIGINAL, x.mono), seconds)
+        scene.message("Preparing the GPU…")
+        val preparing = frame(scene, 1080, 2400)
+        val waiting = visible(scene, "Isolate voice")
+        assertFalse(waiting.isEnabled || waiting.isClickable)
+        val buttonPos = IntArray(2)
+        waiting.getLocationInWindow(buttonPos)
+        val buttonX = buttonPos[0] + waiting.width / 2
+        val buttonY = buttonPos[1] + waiting.height / 8
+        assertEquals(StudioScreen.disabled, preparing.getPixel(buttonX, buttonY))
+        if (!hideTiming) save(preparing, "preparing")
         scene.message("Ready · Linux CPU")
-        val ready = frame(scene, 1080, 2340)
+        scene.availability(true)
+        val ready = frame(scene, 1080, 2400)
+        assertEquals(StudioScreen.gold, ready.getPixel(buttonX, buttonY))
         if (hideTiming) assertNoTimeAxis(scene.picture) else save(ready, "ready")
         assertTrue(visible(scene, label).isShown)
-        assertTrue(visible(scene, "Platform 5dB").isShown)
-        assertTrue(visible(scene, "Before  ·  0:07").isShown)
+        assertTrue(visible(scene, "Original").isShown)
+        assertTrue(visible(scene, Spectrogram.timeLabel(seconds)).isShown)
+        assertTrue(scene.findViewsWithTextGone("Play Voice", "Play Removed"))
         val action = visible(scene, "Isolate voice")
         assertTrue(action.height >= 160 * scene.resources.displayMetrics.density)
         val pos = IntArray(2)
         action.getLocationInWindow(pos)
-        println("Ready action center ${pos[0] + action.width / 2},${pos[1] + action.height / 2}")
+        val source = visible(scene, "Play Original")
+        val sourcePos = IntArray(2)
+        source.getLocationInWindow(sourcePos)
+        assertTrue(source.height > 0 && sourcePos[1] + source.height <= pos[1])
         scene.onAction = { scene.working(SystemClock.elapsedRealtimeNanos(), "Linux CPU") }
         action.performClick()
         advance(1200)
@@ -176,36 +222,55 @@ class StudioScreenTest {
         scene.finishTimer(ms)
         scene.picture.replace(0, Spectrogram.render(clean.mono))
         advance(200)
-        val running = frame(scene, 1080, 2340)
+        val running = frame(scene, 1080, 2400)
         if (hideTiming) {
             assertNoTimeAxis(scene.picture)
             assertTrue(scene.findViewsWithTextGone(String.format(Locale.US, "%.1f s", ms / 1000)))
         } else save(running, "running")
         assertTrue(visible(scene, label).isShown)
         advance(210)
-        scene.result(ms, "Linux CPU", animated = false)
-        save(frame(scene, 1080, 2340), if (hideTiming) "voice-isolator-done" else "done")
-        val measured = String.format(Locale.US, "%.1f s of audio\ncleaned in %.1f s", seconds, ms/1000)
-        if (hideTiming) {
-            assertTrue(scene.findViewsWithTextGone(measured, "cleaned in", "offline · on this phone"))
-            assertNoTimeAxis(scene.picture)
-        }
+        wav(scene, Track.VOICE, clean.mono)
+        wav(scene, Track.REMOVED, Audio.removed(x.mono, clean.mono).mono)
+        scene.result(ms, "CPU", animated = false)
+        val result = frame(scene, 1080, 2400)
+        save(result, if (hideTiming) "voice-isolator-done" else "done")
+        val measured = String.format(Locale.US, "%.1f s of audio in %.1f s · on the CPU", seconds, ms/1000)
+        if (hideTiming) assertTrue(scene.findViewsWithTextGone(measured, "s of audio"))
         val headline = visible(scene, if (hideTiming) "Voice isolated · offline" else measured) as TextView
-        assertTrue(headline.textSize >= 34 * scene.resources.displayMetrics.density)
-        if (!hideTiming) assertEquals(2, headline.lineCount)
         for (line in 0 until headline.lineCount) assertEquals(0, headline.layout.getEllipsisCount(line))
-        val offline = visible(scene, if (hideTiming) "on this phone" else "offline · on this phone") as TextView
-        assertTrue(offline.textSize >= 20 * scene.resources.displayMetrics.density)
-        assertTrue(visible(scene, "Send").isEnabled)
+        assertEquals(View.GONE, scene.picture.visibility)
+        val location = IntArray(2)
+        scene.getLocationInWindow(location)
+        val sceneTop = location[1]
+        headline.getLocationInWindow(location)
+        var bottom = location[1] + headline.height
+        for (track in Track.entries) {
+            val row = visible(scene, "Play ${track.label}")
+            row.getLocationInWindow(location)
+            assertTrue(row.isClickable && row.height >= 300 && row.width >= 960)
+            assertTrue(location[1] >= bottom)
+            bottom = location[1] + row.height
+            val name = visible(scene, track.label) as TextView
+            assertTrue(name.textSize >= 20 * scene.resources.displayMetrics.density)
+            // Inspect the entire graph below the play button. A single column can be silent.
+            val height = row.height - 160
+            val pixels = IntArray(result.width * height)
+            result.getPixels(pixels, 0, result.width, 0, bottom - sceneTop - height, result.width, height)
+            assertTrue("Missing ${track.label} waveform", pixels.count { it == track.color } > result.width)
+        }
+        val send = visible(scene, "Send")
+        send.getLocationInWindow(location)
+        assertTrue(send.isEnabled && location[1] >= bottom)
+        assertTrue(location[1] + send.height <= sceneTop + 2400 - scene.paddingBottom)
         scene.hideTiming = !hideTiming
         assertTrue(visible(scene, if (hideTiming) measured else "Voice isolated · offline").isShown)
         scene.clearSource()
         scene.sampleLabel(null)
-        scene.showSource("second_file-name.wav", Spectrogram.render(x.mono), seconds)
-        frame(scene, 1080, 2340)
+        scene.showSource("second_file-name.wav", Spectrogram.render(x.mono), wav(scene, Track.ORIGINAL, x.mono), seconds)
+        frame(scene, 1080, 2400)
         assertTrue(visible(scene, "Second file name").isShown)
         assertFalse(visible(scene, "Isolate voice").isSelected)
-        assertTrue(scene.findViewsWithTextGone(label, "Send", "After", "Platform 5dB"))
+        assertTrue(scene.findViewsWithTextGone(label, "Send", "Play Voice", "Play Removed"))
     }
 
     private fun assertNoTimeAxis(chart: Spectrogram) {
@@ -224,7 +289,86 @@ class StudioScreenTest {
         matches.none { view -> view.isShown }
     }
 
-    @Test fun chartAndControlsRemainVisibleAfterRotation() {
+    @Test fun layoutDefersWavReadsAndReductionToWorkerAtLatestWidth() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val rows = TrackRows(activity).apply { onError = { fail(it) } }
+        val source = TakeFiles(activity.filesDir, id).original
+        source.parentFile!!.mkdirs()
+        val gate = java.util.concurrent.CountDownLatch(1)
+        TrackRows.waveformWorker.execute { gate.await(10, TimeUnit.SECONDS) }
+        try {
+            rows.show(id)
+            for (width in listOf(400, 800)) {
+                rows.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY))
+                rows.layout(0, 0, width, 400)
+            }
+            // Layout must finish before the WAV even exists. Every column spans both extrema.
+            Audio.write(source, FloatArray(48000) { if (it % 2 == 0) .5f else -.5f })
+        } finally {
+            gate.countDown()
+        }
+        val bitmap = frame(rows, 800, 400)
+        for (x in 40 until 760) assertEquals(Track.ORIGINAL.color, bitmap.getPixel(x, 220))
+    }
+
+    @Test fun originalRendersWithTheModelWorkerBlocked() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val scene = StudioScreen(activity)
+        activity.setContentView(scene)
+        val samples = FloatArray(48000) { if (it % 2 == 0) .5f else -.5f }
+        val gate = java.util.concurrent.CountDownLatch(1)
+        Engine.worker.execute { gate.await(10, TimeUnit.SECONDS) }
+        try {
+            var ready = false
+            scene.showSource("Test", null, wav(scene, Track.ORIGINAL, samples), 1.0) { ready = true }
+            val bitmap = frame(scene)
+            advance(40)
+            assertTrue(ready)
+            val row = visible(scene, "Play Original")
+            val pos = IntArray(2)
+            row.getLocationInWindow(pos)
+            val origin = IntArray(2)
+            scene.getLocationInWindow(origin)
+            val y = pos[1] - origin[1] + row.height - 30
+            assertEquals(Track.ORIGINAL.color, bitmap.getPixel(bitmap.width / 2, y))
+        } finally {
+            gate.countDown()
+        }
+    }
+
+    @Test fun tapSpanningOriginalCreationFollowsOnlyTheSameSelection() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val scene = StudioScreen(activity)
+        activity.setContentView(scene)
+        scene.clearSource()
+        var requests = 0
+        scene.onAction = { requests++ }
+        val button = visible(scene, "Isolate voice")
+        val now = SystemClock.uptimeMillis()
+        fun touch(action: Int) {
+            val event = MotionEvent.obtain(now, now, action, 12f, 12f, 0)
+            button.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        touch(MotionEvent.ACTION_DOWN)
+        scene.showSource("first", null, UUID.randomUUID(), 1.0)
+        touch(MotionEvent.ACTION_UP)
+        assertEquals(1, requests)
+        touch(MotionEvent.ACTION_DOWN)
+        scene.clearSource()
+        scene.showSource("second", null, UUID.randomUUID(), 1.0)
+        touch(MotionEvent.ACTION_UP)
+        assertEquals(1, requests)
+    }
+
+    @Test fun mainActivityDeclaresPortrait() {
+        val app = RuntimeEnvironment.getApplication()
+        val info = app.packageManager.getActivityInfo(ComponentName(app, MainActivity::class.java), 0)
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, info.screenOrientation)
+    }
+
+    @Test fun chartAndControlsRemainVisibleAfterViewResize() {
         val activity=Robolectric.buildActivity(Activity::class.java).setup().get()
         val scene=StudioScreen(activity)
         activity.setContentView(scene)
@@ -238,6 +382,16 @@ class StudioScreenTest {
         frame(scene,824,1648)
         assertTrue(scene.picture.width > 740)
         assertTrue(scene.picture.height > 720)
+        val samples = FloatArray(100) { .5f }
+        scene.showSource("short.wav", Spectrogram.render(samples), wav(scene, Track.ORIGINAL, samples), samples.size.toDouble()/Host.rate)
+        wav(scene, Track.VOICE, samples)
+        wav(scene, Track.REMOVED, FloatArray(100))
+        scene.result(1234.0, "GPU", animated = false)
+        frame(scene, 1600, 720)
+        assertTrue(visible(scene, "0.0 s of audio in 1.2 s · on this phone's GPU").isShown)
+        assertTrue(visible(scene, "Play Removed").height > 0)
+        frame(scene, 824, 1648)
+        assertTrue(visible(scene, "Play Removed").height > 300)
     }
 
     @Test fun silentTakeLogsEpochAndWavAndEndsOnTheAudioClock() {
@@ -245,11 +399,11 @@ class StudioScreenTest {
         val view=View(activity)
         activity.setContentView(view)
         val positions=mutableListOf<Float?>()
-        val playback=Playback(view,positions::add) { fail(it) }
+        val playback=Playback(view,{ _, position -> positions.add(position) }) { fail(it) }
         val take=TakeMode.from(Intent().putExtra("autostart",true).putExtra("silent_play",true))
-        val wave=File(activity.filesDir,"voice.wav") // deliberately absent: the clock needs no decoder
+        val wave=TakeFiles(activity.filesDir, id).voice // deliberately absent: the clock needs no decoder
         val epoch=System.currentTimeMillis()
-        playback.toggle(take,wave,2.0)
+        playback.toggle(take,Track.REMOVED,wave,2.0)
         val marker=ShadowLog.getLogsForTag("VoiceIsolator").last().msg.split(" ",limit=3)
         assertEquals("PLAY_START",marker[0])
         assertTrue(marker[1].toLong() in epoch..System.currentTimeMillis())
@@ -261,7 +415,7 @@ class StudioScreenTest {
         assertTrue(TakeMode.from(Intent().putExtra("autostart",true)).blocksPlayer)
         assertFalse(TakeMode.from(Intent()).blocksPlayer)
         val count=ShadowLog.getLogsForTag("VoiceIsolator").size
-        playback.toggle(TakeMode(true,false),wave,2.0)
+        playback.toggle(TakeMode(true,false),Track.REMOVED,wave,2.0)
         assertEquals(count,ShadowLog.getLogsForTag("VoiceIsolator").size)
         assertNull(positions.last())
     }
