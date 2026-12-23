@@ -11,7 +11,7 @@ code; the converted graphs and the full model card live on Hugging Face.
 | Converted | [litert-community/sopro-v2-turbo](https://huggingface.co/litert-community/sopro-v2-turbo) |
 | Params | 121.6M core (AR LM + acoustic DiT) + 36M (speaker encoder, semantic encoder, vocoder) |
 | Pipeline | reference → speaker encoder + semantic encoder (16 kHz) + reference mel → 12-layer **semantic AR LM** (FSQ tokens, 1 token = 1024 samples) → 8-layer **flow-matching DiT** (2 Euler steps, sway grid) → **Vocos** vocoder (causal ConvNeXt → log-mag/phase → host iSTFT) |
-| Status | Mac CPU checks and Galaxy S26 Android measurements complete. Pixel 8a: pending |
+| Status | Mac CPU checks and Galaxy S26 Android measurements. Pixel 8a: not measured |
 
 ## Graphs
 
@@ -50,7 +50,7 @@ of the HF repo. Pins: torch 2.11.0 / torchaudio 2.11.0 / litert-torch 0.9.4 / ai
 ai-edge-quantizer 0.9.0 / sopro 2.2.0, Python 3.12. No reference audio is bundled: supply clips ≥ 10 s
 that you are allowed to clone.
 
-## Results (Mac M4 Max CPU, 4 threads, ai-edge-litert 2.2.0, contended)
+## Results (Mac M4 Max CPU, 4 threads, ai-edge-litert 2.2.0, other work running on the machine)
 
 Two private reference voices × 12 sentences (6 en / 2 pt / 2 fr / 2 de) + 4 long (16–18 s) utterances.
 
@@ -98,7 +98,7 @@ Two private reference voices × 12 sentences (6 en / 2 pt / 2 fr / 2 de) + 4 lon
 The standalone `com.sopro` app turns English, European Portuguese, French, or German text
 into 24 kHz speech using a reference voice. It supports the bundled CC0 demo voice, audio-file
 import, a ten-second recording, streaming playback, WAV saving, and sharing. Use a voice you
-are allowed to clone; do not impersonate people. **Pixel 8a: pending.**
+are allowed to clone; do not impersonate people.
 
 ### App structure and on-device host steps
 
@@ -127,11 +127,11 @@ TTFA-to-onset adds the saved waveform's lead-cut duration.
 
 [`scripts/assets.json`](scripts/assets.json) is the fixed runtime list: **20 files,
 447,323,510 bytes**, including 11 model files, three contracts, and six host/reference assets.
-It records SHA256 and byte count for every file. The app uses the R6 semantic/AR/acoustic
-rewrites, R9 fp32 style, the published speaker graph, and the original published streaming
-vocoder on CPU. The R9 rank-four vocoder probes and folded wfp16 style are excluded.
-The three contract files are resolved newest first; the shipment's `contract_r9.json` overrides
-only fp32 style. Gate fixtures use a separate optional manifest and are not distributed.
+It records SHA256 and byte count for every file. The app uses the rewritten semantic/AR/acoustic
+graphs (the `r6` files), the rewritten fp32 style graph (`r9`), the published speaker graph, and
+the original published streaming vocoder on CPU. The rank-four vocoder probes and folded wfp16
+style are excluded. The three contract files are resolved newest first; `contract_r9.json`
+overrides only fp32 style. Gate fixtures use a separate optional manifest and are not distributed.
 
 | Installed file | Bytes | HF asset path |
 |---|---:|---|
@@ -158,10 +158,9 @@ only fp32 style. Gate fixtures use a separate optional manifest and are not dist
 
 The asset paths point at
 [litert-community/sopro-v2-turbo](https://huggingface.co/litert-community/sopro-v2-turbo),
-except the CC0 voice's original repository. A null manifest revision means the file is staged
-for publication; use a matching local asset directory until that revision is available.
-For a published snapshot, `--download --revision COMMIT` fetches those new files; existing
-published dependencies retain their pinned revisions. At most four downloads run at once,
+except the CC0 voice's original repository. For a file whose manifest
+revision is null, use a matching local asset directory, or `--download --revision COMMIT`
+to fetch it at that commit; the other files keep their pinned revisions. At most four downloads run at once,
 and all file sizes and SHA256 values are verified before installation.
 
 No models, WAVs, test fixtures, local signing keys, or build outputs are in this source tree.
@@ -188,18 +187,18 @@ An app UID cannot copy output into `/data/local/tmp` on this Galaxy S26.
 JVM gates require external test data via `SOPRO_FIXTURES`; private recordings and their arrays
 are not part of the distribution. Conversion and exact re-export sources remain in `scripts/`.
 The default hybrid and all-CPU choices use exactly the runtime list above. Optional GPU-AR
-experiments need the additional R6 wfp16 AR artifact and are outside that install list.
+experiments need the additional wfp16 AR file and are outside that install list.
 
 ### Galaxy S26 placement and measurements
 
 The automatic Galaxy S26 map recognizes its SM8850 hardware/SoC identity. It uses GPU FP32
 for both encoders, default GPU precision for condition and velocity in both acoustic buckets,
 and CPU for native-int8 AR, fp32 style, and the streaming vocoder. Unknown devices fall back
-to all CPU; Pixel 8a tuning and measurements are pending. The selected map persists, and a
+to all CPU; Pixel 8a was not tuned or measured. The selected map persists, and a
 `placement` launch extra can override it with graph-to-`cpu`/`gpu`/`gpu32` JSON.
 
 **Measurement conditions:** Galaxy S26 (SM-S942Q / Adreno), LiteRT 2.2.0, release build,
-screen on and exclusively held for the device measurements. Hybrid-suite battery temperature
+screen on, with the phone used only for these measurements. Hybrid-suite battery temperature
 was **38.9–41.1 °C**; first-tap session endpoints were **39.2–39.9 °C**. Release APK SHA256:
 `171a98ff4d1f819cfa7718bf0f249d0743e457c54b26c6aef6ee2f7ad22ea9c5`.
 The correctness group probes used debug builds; latency rows below use release only.
@@ -222,15 +221,15 @@ Warm synchronized ms is median `run + read`, excluding the first call of each gr
 
 The short suite uses T2048; T4096 compiled at Ready but has no release warm-call or GPU
 long-chain measurement. Encoder warm medians have two calls each because references are cached.
-These R10 vocoder timings used the rank-four probe files on CPU. The shipped rank-three files
+The vocoder timings above used the rank-four probe files on CPU. The shipped rank-three files
 have exact Mac CPU feature/state parity (24 utterances, 251 calls per storage), but were not
-re-timed on the phone after the file selection. The numbers above remain the measured R10 data.
+re-timed on the phone after the file selection.
 
 The CPU placements follow measured limitations:
 
 - **AR:** GPU FP32 passed 2,920/2,920 greedy predictions, with small nonzero tensor error;
-  the R8 wfp16 GPU step took 22.221 ms synchronized versus 9.621 ms for CPU int8
-  (9.478 ms in the R10 hybrid). Packed KV buffers cross the CPU/GPU boundary each step,
+  in an earlier build the wfp16 GPU step took 22.221 ms synchronized versus 9.621 ms for CPU
+  int8 (9.478 ms in the shipped hybrid). Packed KV buffers cross the CPU/GPU boundary each step,
   so the shipped map keeps AR on CPU.
 - **Style:** fp32 and folded-wfp16 probes were rejected at both GPU precisions. The runtime
   reported `BATCH_MATMUL: Not supported batched mat mul case: non-constant tensor`.
@@ -243,12 +242,12 @@ The CPU placements follow measured limitations:
 
 | Galaxy S26 placement | Release APK prefix | TTFA ms, median [min, max] | RTF, median [min, max] | Quality | Battery °C, start → end |
 |---|---|---:|---:|---|---:|
-| All CPU (R8) | `0c977ebccda0` | 3344 [1766, 4064] | 0.641 [0.358, 0.778] | PASS, 36/36 | 40.0 → 42.9 |
-| All passing GPU groups (R8) | `0c977ebccda0` | 4546 [3978, 11142] | 0.887 [0.841, 2.167] | PASS, 36/36 | 42.7 → 41.7 |
-| Shipped hybrid (R10) | `171a98ff4d1f` | 2066 [1130, 3766] | 0.414 [0.247, 0.794] | PASS, 36/36 | 38.9 → 41.1 |
+| All CPU (earlier build) | `0c977ebccda0` | 3344 [1766, 4064] | 0.641 [0.358, 0.778] | PASS, 36/36 | 40.0 → 42.9 |
+| All passing GPU groups (earlier build) | `0c977ebccda0` | 4546 [3978, 11142] | 0.887 [0.841, 2.167] | PASS, 36/36 | 42.7 → 41.7 |
+| Shipped hybrid | `171a98ff4d1f` | 2066 [1130, 3766] | 0.414 [0.247, 0.794] | PASS, 36/36 | 38.9 → 41.1 |
 
-The R8 all-passing-GPU row includes GPU AR; style and vocoder stayed on CPU. The R8 rows
-were measured before the hybrid placement, with release APK
+The all-passing-GPU row includes GPU AR; style and vocoder stayed on CPU. The two
+earlier-build rows were measured before the hybrid placement, with release APK
 `0c977ebccda0408e09e82f341a9f865ad2141901e426403baffe1d50d4f4cc6b`.
 These are separate sessions and builds; the table makes no paired speedup claim.
 Hybrid TTFA-to-onset median was 2,096 ms; total synthesis median was 2,164 ms.
@@ -277,7 +276,7 @@ preparation. Tap time starts after Ready, not at app launch.
 | hybrid / 2 | 3563 | 2929 / 3045 | 1636 / 1709 |
 | cpu / 1 | 592 | 3056 / 3131 | 2390 / 2462 |
 
-**Pixel 8a: pending.** No Pixel 8a quality or latency result is claimed.
+No Pixel 8a quality or latency result is claimed.
 
 ### Default voice and licenses
 

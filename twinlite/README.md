@@ -57,5 +57,5 @@ build), so any checkpoint from the official TwinLiteNet trainer converts the sam
 TWINLITE_CKPT=/path/to/my_best.pth python scripts/build_twinlite.py
 ```
 
-The two heads stay 2-class (drivable area / lane line) at 360×640 — remember the
-same-shape-outputs-in-order verify trap: match outputs by ORDER, not by size.
+The two heads stay 2-class (drivable area / lane line) at 360×640. Both outputs have the same
+shape, so when you verify them, match outputs by ORDER, not by size.

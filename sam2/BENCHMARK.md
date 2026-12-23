@@ -1,13 +1,11 @@
-# SAM 2.1 (vision): LiteRT vs MLX on the same Apple GPU — the decode-gap thesis, reproduced outside LLMs
+# SAM 2.1 (vision): LiteRT vs MLX on the same Apple GPU
 
 Measured on an iPhone 17 Pro (A19 Pro) and a Mac Studio M4 Max. SAM 2.1 Hiera-Tiny, image path
 (encoder once + prompt mask decoder per point), fp16 on both sides, warm median.
 
 ## TL;DR
 
-- On the same Apple GPU, MLX beats LiteRT for SAM 2.1 — reproduced on a real iPhone 17 Pro and on the
-  M4 Max. The Apple-GPU gap we measured for LLM decode is not LLM-specific; it shows up in a pure
-  vision model.
+- On the same Apple GPU, MLX beats LiteRT for SAM 2.1, on a real iPhone 17 Pro and on the M4 Max.
 - Same-device iPhone 17 Pro, both fp16: MLX encoder **159.6 ms** / decoder **12.0 ms** vs LiteRT (Metal)
   **248.2 ms** / **16.3 ms** → MLX is **1.55×** faster on the encoder and **1.36×** on the decoder.
 - The gap is runtime **kernel efficiency** — not the model, the precision, or the conversion. Every graph
@@ -49,8 +47,7 @@ Pixel 8a row is the Android baseline, not part of the runtime comparison (differ
 
 - **Kernel layer (primary).** MLX ships native, hand-tuned Metal kernels for Apple GPUs (fused GEMM /
   conv / attention, simdgroup use). LiteRT's Apple-GPU path runs generic, portability-first delegate
-  kernels. This is the same conclusion as the Metal-level LLM decode decomposition — kernel efficiency,
-  not bit-width — now observed inside a vision graph.
+  kernels. The difference is kernel efficiency, not bit-width.
 - The **encoder is compute-bound** (~105 GMACs at 1024²): both runtimes are limited by raw GPU
   throughput, so the gap narrows to ~1.5–1.7×.
 - The **decoder** is a 2-layer two-way transformer on small tensors. On the M4 Max it is dominated by
@@ -83,26 +80,13 @@ only a numeric GPU-vs-CPU check on device catches this.
 
 ## 5. Findings
 
-- The Apple-GPU kernel-efficiency gap is **architecture-independent**: LLM decode and a vision
-  encoder/decoder both exhibit it.
 - The **magnitude** of the gap is set by whether the graph is dispatch-bound or compute-bound. Small
   graphs on strong GPUs expose LiteRT's per-op dispatch overhead most sharply.
 - **Coverage is not the problem here** — LiteRT converted and ran the entire SAM 2 image path fully on
   GPU on both Mali and Metal. Speed is. And **correctness needs a device check**: full delegation plus a
   clean op gate plus desktop parity can all pass while the GPU output is garbage.
 
-## 6. Ask
-
-- **Prioritise the Apple-GPU kernel layer** (native Metal kernels and fusion). It is the same ask as the
-  LLM decode work; SAM 2 shows the payoff extends beyond LLMs.
-- **Reduce per-op dispatch overhead for small graphs** — that is where the gap is largest (5.5× on the
-  decoder on M4 Max).
-- **Fix the rank-3 batched-attention miscompute in the ML Drift GPU delegate** (repro and bisect
-  available). Until then, a lint that warns when an attention / BMM chain is emitted at rank 3 would have
-  caught this at conversion time. The workaround (keep the batch dim) is already shipped in the
-  `litert-community` decoder and the interactive-segmentation sample.
-
-## 7. Reproduction
+## 6. Reproduction
 
 All three harnesses live in this repository. Models are **not** committed — the conversion script
 produces them, or fetch them from
@@ -154,10 +138,3 @@ FP32=1 ./gpu_test_bin dec.tflite 1 dec_in.bin dec_out.bin # forces fp32 GPU comp
 
 `FP32=1` is the discriminator: if the output is still wrong with fp32 compute, it is a delegate
 correctness bug, not an fp16 precision wall.
-
-## 8. Open follow-ups
-
-- The same-silicon Mac row was measured through the iOS simulator (M4 Max GPU); a native macOS LiteRT GPU
-  path for vision `.tflite` would tighten it (`litert-mac-verify` is LiteRT-LM / LLM-only).
-- Larger sizes (small / base+ / large) for the full curve.
-- The rank-3 attention miscompute deserves its own bug report against the ML Drift delegate.

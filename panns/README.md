@@ -37,7 +37,7 @@ cd scripts/
 #   github.com/qiuqiangkong/audioset_tagging_cnn
 # and the checkpoint Cnn14_mAP=0.431.pth from
 #   https://zenodo.org/record/3987831/files/Cnn14_mAP%3D0.431.pth   (CC-BY-4.0)
-~/clipconv/bin/python build_panns.py          # -> cnn14_audioset_fp16.tflite + mel_basis.bin + fixtures
+python build_panns.py                         # -> cnn14_audioset_fp16.tflite + mel_basis.bin + fixtures
 ./install_to_device.sh                        # adb push the tflite into com.panns/files/
 cd .. && ./gradlew :app:installDebug
 ```

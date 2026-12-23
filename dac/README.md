@@ -43,7 +43,7 @@ decoder.tflite (GPU) → audio`.
 
 ## Setup
 
-1. Get the two tflites — from Hugging Face **mlboydaisuke/DAC-16kHz-LiteRT** *(upload pending)*,
+1. Get the two tflites — from Hugging Face **mlboydaisuke/DAC-16kHz-LiteRT**,
    or build with `scripts/convert_dac_encoder.py` + `scripts/convert_dac_deconly.py`.
 2. Build/install the app, then push the models into its private storage:
    ```bash
@@ -59,5 +59,4 @@ decoder.tflite (GPU) → audio`.
 - `scripts/dac_rvq_validate_export.py` — validates the numpy RVQ vs torch (codes 100%, corr 1.0) and
   exports `dac_rvq.bin` for the app.
 
-> Note: `ZeroStuffConvT1d` is a model-op rewrite (a patch), so this is hosted on a personal HF
-> namespace, not as a patch-free "clean" sample. License: MIT (Descript DAC).
+> Note: `ZeroStuffConvT1d` is a model-op rewrite (a patch). License: MIT (Descript DAC).

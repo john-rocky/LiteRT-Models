@@ -3,15 +3,12 @@
 Practical, battle-tested recipe for restructuring (or building) a `google-ai-edge/litert-samples`
 Android sample into the canonical **Jetpack Compose + MVVM** shape.
 
-This is a **SECOND-pass guide**, by the project's explicit two-phase policy (see `CLAUDE.md`):
-while getting the model to run on device, scaffold the app however is fastest (one Activity,
-hardcoded strings, a custom `View`). Structure constraints during debugging regress
-problem-solving. **Then, before the PR, restructure to the shape below.** Everything here is
-distilled from converting all 32 open sample apps this way (2026-07) and device-verifying each on
-a Pixel 8a — including the traps that cost real rework.
+This is a **second-pass guide**: while getting the model to run on device, scaffold the app
+however is fastest (one Activity, hardcoded strings, a custom `View`). **Then, before the PR,
+restructure to the shape below.** The recipe and its traps come from converting sample apps this
+way and checking them on a Pixel 8a.
 
-Companion docs: `docs/LITERT_CONVERSION_GUIDE.md` (getting the model GPU-clean), `CLAUDE.md`
-(repo conventions + the canonical-template-by-output-type table).
+Companion doc: `docs/LITERT_CONVERSION_GUIDE.md` (getting the model GPU-clean).
 
 ---
 
@@ -104,7 +101,7 @@ root `build.gradle.kts` from a sibling sample **verbatim**; swap only `namespace
   `../../conversion`; `<module>/<variant>_kotlin_gpu/android` needs `../conversion`. **Resolve the
   relative path against the filesystem — never eyeball the `../` count.** (This broke 3 apps.)
 - ⭐ **Stale copyright.** `conversion/*.py` sometimes carry `Copyright 2025 The Google AI Edge
-  Authors` in a file that is new-in-PR — the gate hard-fails on it. Bump to the current year.
+  Authors` in a file that is new-in-PR. Bump to the current year.
   (This is distinct from `Copyright 2025 Google LLC` template files, which stay 2025.)
 - ⭐⭐ **Dropped dependency when copying build files.** Copying a sibling's `build.gradle.kts` /
   version catalog can silently drop a dependency the app needs (e.g. `onnxruntime-android` for a
@@ -112,13 +109,13 @@ root `build.gradle.kts` from a sibling sample **verbatim**; swap only `namespace
   any that the template lacks (add the alias to the catalog too).
 - **Scope traps.** Some PRs live inside a Google dir or beside a sibling app
   (`background_removal/ormbg_kotlin_gpu` next to `.../kotlin_cpu_gpu`; `image_classification/…`
-  next to Google's own). Pass the **deepest exclusive subtree** to the gate, and confirm
+  next to Google's own). Work from the **deepest exclusive subtree**, and confirm
   `git status` shows nothing changed outside your app's dir before committing.
 - **Two apps in one PR.** A PR can carry two Gradle projects (e.g. `pose_estimation/kotlin_cpu_gpu`
-  + `pose_estimation/rtmpose/…`). Judge and gate **per app**, not per PR.
+  + `pose_estimation/rtmpose/…`). Judge and check **per app**, not per PR.
 - ⭐ **Alpha masks.** An `ALPHA_8` bitmap drawn with `PorterDuff.Mode.DST_IN` is a silent no-op on
   current Android (Skia treats an alpha-only image as coverage): alpha stays 255 and the cutout shows
-  the full background while every numeric matte gate passes. Use an `ARGB_8888` mask (alpha = matte)
+  the full background while every numeric matte check passes. Use an `ARGB_8888` mask (alpha = matte)
   or combine pixels by hand, and assert the composite's alpha in the instrumented test. Worked
   example: `ormbg/app/src/main/java/com/ormbg/BgRemover.kt` (`Matte.cutout`), found 2026-09-05 by
   pulling the PNG off the device — the only check that catches it.
@@ -150,28 +147,22 @@ References: **matcha** `text_to_speech/MainViewModel.kt` (AudioTrack playback: `
 ## 6. Definition of done (per app)
 
 1. `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL, no new warnings.
-2. Pre-PR gate `pre_pr_check.sh <worktree> <module-subtree>` → **exit 0 / PASS**. (One accepted
-   exception: the gate's `expand_braces_kt` may brace-expand a helper's single-statement bodies —
-   verify the change is **brace-only** by comparing the token stream with braces/whitespace
-   stripped, then accept; it matches the repo's own style bar.)
+2. Pre-PR checks: formatting, banned patterns, 100 columns, build and scope all pass. (One accepted
+   exception: brace-expanding a helper's single-statement bodies. Verify the change is
+   **brace-only** by comparing the token stream with braces/whitespace stripped, then accept;
+   it matches the repo's own style bar.)
 3. **Device-verify on a real device:** push the model via `install_to_device.sh`, launch, confirm
    GPU residency in logcat (`Replacing N out of N node(s) with delegate (LITERT_CL)`, filtered by
    the app's **pid** — other apps emit the same line), zero crashes, and eyeball the render. Drive
    the actual interaction (paint a mask, record, play a stem) for anything you hand-wrote. Compare
    against the pre-change binary when output correctness is in doubt (no-regression check).
-4. Commit local, gate PASS, base == origin tip, **no model blobs in the commit**; push; then
+4. Commit locally with the checks passing, base == origin tip, **no model blobs in the commit**; push; then
    re-verify the remote SHA with `git ls-remote` (don't trust the push message).
 
 ---
 
-## 7. Reusable tooling (this session)
+## 7. Formatting
 
-- `~/Downloads/meeting/style-sweep-tools/pre_pr_check.sh` — the mandatory gate (format autofix +
-  banned-pattern greps + 100-col + build + scope guard).
-- Independent per-app checker (helper-untouched, no `setContentView`/material3, confined dispatcher,
-  no hardcoded strings, scope) and a device-verify driver were kept in the session scratchpad; the
-  patterns are described here so they can be re-created.
-- Full inventory + per-app device evidence: `~/Downloads/meeting/compose-mvvm-audit.md`.
 - `ktfmt --google-style`: Maven Central publishes no with-dependencies jar for recent versions
   (0.58 → 404); take the GitHub release asset `ktfmt-<v>-with-dependencies.jar` (0.64 used
   2026-09-05) and run `java -jar ktfmt.jar --google-style <files>`. Scope it to the files you

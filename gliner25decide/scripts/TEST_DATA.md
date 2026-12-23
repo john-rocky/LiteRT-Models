@@ -34,6 +34,6 @@ data/
 | `GateFixturesTest` | oracle, tokenizer | debug asset equals the oracle; every (fixture, window) input identical |
 | `TaskEditorTest` | tokenizer (last case) | editor format, validation, bundled example fits s128 |
 
-The test resources in `app/src/test/resources/` were written from Python by the conversion run's
-`scripts/r4_jvm_resources.py` (captured official batches, numpy upcast, gliner2's runtime
-tokenizer). The debug asset was written by `scripts/r4_gate_fixtures.py`.
+The test resources in `app/src/test/resources/` and the debug asset were written from Python by the
+conversion run (the test resources from captured official batches, numpy upcast and gliner2's runtime
+tokenizer).

@@ -102,7 +102,7 @@ zsh scripts/take.sh t1                             # the app with --scenes M, th
 
 On the Apple M4 Max the recorded take ran 10.2 s (305 frames at 30 frames per second, 1920 × 1080, no sound): the wish was typed in by 2.2 s, Decide was pressed at 3.3 s, and the answers appeared 833 ms later, after a request of 791.9 ms. The settings were Dimmed (0.928), Closed (0.757), On (0.943), Off (0.780) and Locked (0.961), within 1.6e-6 of the CPU run.
 
-On a Mac that runs other GPU work, three environment variables let the scripts wait for a quiet machine and time the scene inside a lock: `HOME_WAIT_CMD` and `HOME_HOLD_CMD` (command prefixes) and `HOME_LOCK_FILE`. Unset, the scripts wait for nothing.
+On a Mac that runs other GPU work, three optional environment variables let the scripts wait for a quiet machine and time the scene while your own lock is held: `HOME_WAIT_CMD` and `HOME_HOLD_CMD` (command prefixes) and `HOME_LOCK_FILE`. Unset, the scripts wait for nothing.
 
 `--tag <name>` runs the app for scripts: the window appears when the model is ready, ignores the mouse, and takes its input from `scripts/drive_editor.py` (the same handlers as your keys and clicks). Every Decide is written to `out/<name>_manual.run.json`.
 

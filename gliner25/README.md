@@ -204,7 +204,7 @@ confidence difference `7.152557373046875e-7` versus Python on the same bytes and
 
 ## Verified on
 
-First request after startup (2026-09-20, S26 SM-S942Q, LiteRT 2.2.0, GPU FP32, debug, screen on/unlocked, three cold app processes at 96% / 34.5 °C, s128 / 39 tokens / 12 startup passes): median tokenize+embed / graph-to-readback / decode **5.49 / 14.21 / 12.49 ms**; warm-up **0.507–0.586 s** (excludes compilation); **2/3** requests met both ≤6 ms tokenize+embed and ≤15 ms decode (one decode was 17.65 ms); a separate screen-off trial met 0/3.
+First request after startup (2026-09-20, S26 SM-S942Q, LiteRT 2.2.0, GPU FP32, debug, screen on/unlocked, three cold app processes at 96% / 34.5 °C, s128 / 39 tokens / 12 startup passes): median tokenize+embed / graph-to-readback / decode **5.49 / 14.21 / 12.49 ms**; warm-up **0.507–0.586 s** (excludes compilation); **2/3** requests had both tokenize+embed ≤6 ms and decode ≤15 ms (one decode was 17.65 ms); in a separate screen-off trial 0/3 did.
 
 **Samsung Galaxy S26 SM-S942Q, Android 16, LiteRT 2.2.0**, 2026-09-20. Explicit **GPU FP32**;
 CPU graph uses four threads. Debug session started at **99% battery / 33.5 °C**, USB connected,
@@ -234,7 +234,7 @@ Decode before → after the host optimization, same 70 texts and one warm-up + f
 | Non-debuggable, no minification, 33.5 → 33.8 °C | 15.611 → 10.070 | 19.110 → 12.306 | 19.384 → 12.845 |
 
 The non-debuggable variant removed about 72–73% of baseline decode time in this sequential
-comparison. After optimization, the debug build meets the 12 ms s128 / 20 ms s512 decode targets.
+comparison.
 Non-debuggable profiling ended at 36.1 °C / 99% battery. These are host-decode timings, not total
 application latency; CPU scheduling and temperature affect the other phases too.
 

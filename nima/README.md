@@ -28,7 +28,7 @@ computed host-side. The idealo Keras-2 weights load cleanly in Keras 3.
 ## Build & run
 
 ```bash
-python build_nima.py            # -> nima_{aesthetic,technical}_fp16.tflite  (needs ~/tfconv, TF 2.x)
+python build_nima.py            # -> nima_{aesthetic,technical}_fp16.tflite  (needs TF 2.x)
 # put the two .tflite in app/src/main/assets/  (bundled in the APK; also on Hugging Face)
 ./gradlew :app:installDebug
 ```

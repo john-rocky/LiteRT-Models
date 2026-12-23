@@ -59,8 +59,8 @@ Measured with LiteRT 2.1.6, decode included, app process warm:
 * Pixel 8a (Tensor G3, Mali-G715), shipped placement: **~1.0× real-time** (8.8 s of
   speech in 8.75 s; 12.5 s in 13.1 s over 3 chunks). The gap to Adreno is per-step
   overhead (25 MB of packed-KV upload plus ~500 kernel dispatches per 78-MMAC step), not
-  arithmetic. Pinning the flow-LM to CPU instead measures 1.24–1.60× here, but the LM
-  stays on the GPU by policy.
+  arithmetic. Pinning the flow-LM to CPU instead measures 1.24–1.60× here; the shipped
+  placement keeps the LM on the GPU.
 * Samsung SM-S942Q (Snapdragon SM8850, Adreno): **4.3–5.0× real-time** (8.2 s in 1.63 s;
   13.0 s in 3.05 s over 3 chunks) — measured with the all-GPU placement and the split
   step+head graphs before the placement change; the dec-tx-on-CPU delta measured ~2% on

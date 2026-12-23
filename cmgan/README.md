@@ -34,8 +34,8 @@ wav[1,32400] (2 s chunk, host reflect-pad) →[GPU: DFT-conv STFT → mag^0.3 �
 4. `mag^0.3` → `exp(0.3·ln(max(mag², 1e-6)))` (`POW` is banned; fp16-safe floor).
 5. `SPConvTranspose2d` 5-D view → `[b,r·c,H,W] → [b,r,c,H·W] → permute → [b,c,H,W·r]` (exact).
 6. InstanceNorm2d → Safe per-channel spatial norm; BatchNorm1d (eval) → constant scale/shift;
-   PReLU → `relu(x) − w·relu(−x)`; GLU → slices; **all norm eps ≥ 1e-4** (fp16 min-normal, C38)
-   and **no dim-1 broadcasts** (C39).
+   PReLU → `relu(x) − w·relu(−x)`; GLU → slices; **all norm eps ≥ 1e-4** (fp16 min-normal)
+   and **no dim-1 broadcasts**.
 
 fp32/fp16 tflite-vs-torch corr 0.999999; the remaining device gap (spec corr 0.991) is fp16
 precision compounding across the 8 conformer blocks (bisect: front-end 0.999997, encoder 0.99998,

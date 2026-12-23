@@ -168,7 +168,7 @@ It prints one line per step, `RESULT step=<name> ok=<true|false> model=<id> ...`
 shows; then it grants the permission. For each bundle on the phone: load, the three clips (text equal to
 the expected sentences after Unicode NFKC, lowercasing and removing punctuation and whitespace), the microphone (CER ≤ 0.15), release
 twice, and a second load. Then the three clips and the English one again, joined (35.1 s, cut to 30 s), a silent recording and a model file that is not
-on the phone. With two or more bundles it also switches models without releasing (not yet run on a phone: the shared Galaxy S26 had no room for two bundles and their caches). Add
+on the phone. With two or more bundles it also switches models without releasing (not yet run on a phone: the Galaxy S26 had no room for two bundles and their caches). Add
 `-e class com.asrlitertlm.AsrDeviceCheck#gpu -e gpu_model fun-asr-nano-2512` for the GPU run.
 
 ## Launch extras

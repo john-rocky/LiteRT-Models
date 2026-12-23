@@ -32,7 +32,7 @@ adb shell "run-as $app cp /data/local/tmp/$name files/$name"
 adb shell rm /data/local/tmp/$name
 ```
 
-## Hands-free take
+## Hands-free run
 
 ```sh
 app=io.github.johnrocky.litert.tablereader
@@ -51,11 +51,11 @@ adb shell am start -n "$app/.MainActivity" --es input page.png \
   --es crop 20,40,700,500 --ez autostart true --es backend cpu
 ```
 
-Auto mode tries GPU decoding with CPU vision. If engine or initial conversation creation fails, it retries both on CPU. The grey backend label reports the selection. A warm take runs an undisplayed read followed by a 1.5-second pause before the visible read. With `copy` enabled, the app presses **Copy table** one second after the grid finishes. The private JSON line and the `TableRead` logcat tag contain the input, oriented crop, backend, prompt, raw answer, parsed cells, table status, cell tag names and timings in milliseconds. The private file preserves the full line for long outputs.
+Auto mode tries GPU decoding with CPU vision. If engine or initial conversation creation fails, it retries both on CPU. The grey backend label reports the selection. With `warm`, the app does an undisplayed read, then pauses 1.5 seconds before the visible read. With `copy` enabled, the app presses **Copy table** one second after the grid finishes. The private JSON line and the `TableRead` logcat tag contain the input, oriented crop, backend, prompt, raw answer, parsed cells, table status, cell tag names and timings in milliseconds. The private file preserves the full line for long outputs.
 
 ## How it was made and checked
 
-The [Formula Reader sample](../paddleocr-formula/) in this repository supplied the crop view, photo picker, camera, download and verifier, engine lifecycle, Gradle project and take-mode code. The three example images were rendered with Pillow and DejaVu Sans by [`scripts/make_examples.py`](scripts/make_examples.py); [`scripts/make_references.py`](scripts/make_references.py) makes the references the JVM tests compare against (each picture centred on a white square, described below). Each read uses a fresh conversation, an image followed by exactly `<doclang>`, top-k 1 and up to 1,024 output tokens. LiteRT-LM Android 0.20.1 resizes the picture to one 512 × 512 tile.
+The [Formula Reader sample](../paddleocr-formula/) in this repository supplied the crop view, photo picker, camera, download and verifier, engine lifecycle, Gradle project and hands-free run code. The three example images were rendered with Pillow and DejaVu Sans by [`scripts/make_examples.py`](scripts/make_examples.py); [`scripts/make_references.py`](scripts/make_references.py) makes the references the JVM tests compare against (each picture centred on a white square, described below). Each read uses a fresh conversation, an image followed by exactly `<doclang>`, top-k 1 and up to 1,024 output tokens. LiteRT-LM Android 0.20.1 resizes the picture to one 512 × 512 tile.
 
 On Linux x86-64 CPU, both the original float32 model and the INT8 bundle reproduced the converter’s Month/North/South fixture exactly. We compared the original crop and the crop centred on a white square, with a border of the larger of 16 pixels or 4% of the longer side (rounded to nearest, ties to even). All 25 shift cells, 20 lab cells and 18 price cells matched the rendered text on both preparations and runtimes. The app uses the white square, which tied on the wide pictures. The cell comparison ignores location coordinates. [Converter fixture and reference implementation](https://github.com/john-rocky/hf-to-litertlm/tree/ac27e827836f87db912b717f4c845b60eee2e317/docling_v2_work)
 

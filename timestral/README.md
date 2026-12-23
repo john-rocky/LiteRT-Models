@@ -173,7 +173,7 @@ In the output names, `r2` is `--rows 2`, `l64` / `l256` and `h8` / `h32` are the
 
 The conversion run used Python 3.12.11 with torch 2.13.0, numpy 2.5.4, litert-torch 0.9.4, ai-edge-litert 2.2.0, ai-edge-quantizer 0.9.0 and the official `timestral` package at commit `a534bdb`, with the checkpoint's revision `9874d252` in the Hugging Face cache.
 
-The `a16w8` path of `scripts/r4_quant.py` (int16 activations, int8 weights) is an experiment that was not shipped; it needs a script that is not in this repository.
+The `a16w8` path of `scripts/r4_quant.py` (int16 activations, int8 weights) is an experiment that was not shipped and does not run from this repository alone.
 
 ## Files
 

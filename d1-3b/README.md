@@ -66,7 +66,7 @@ venv-demo/bin/python -B scripts/check_media.py t1
 - `check_frames.py`: the recording against the run. Only the app's window is in it, the typed text grows frame by frame before Decide, and the answers appear after Decide no sooner than the request time allows.
 - `check_media.py`: every frame of the videos is the frame of the recording it was cut from, and nothing is sped up, edited or captioned.
 
-On a Mac that runs other GPU work, three environment variables let the scripts wait for a quiet machine and time each scene inside a lock: `D1_WAIT_CMD` and `D1_HOLD_CMD` (command prefixes) and `D1_LOCK_FILE`. Unset, the scripts wait for nothing.
+On a Mac that runs other GPU work, three optional environment variables let the scripts wait until your machine is quiet and time each scene while your own lock is held: `D1_WAIT_CMD` and `D1_HOLD_CMD` (command prefixes that you supply) and `D1_LOCK_FILE` (your lock file). Unset, the scripts wait for nothing.
 
 `--tag <name>` runs the editor for scripts: the window appears when the model is ready, ignores the mouse, and takes its input from `scripts/drive_editor.py` (the same handlers as your keys and clicks). Every Decide is written to `out/<name>_manual.run.json`. `scripts/check_editor.py` checks the editor's rules without the model.
 

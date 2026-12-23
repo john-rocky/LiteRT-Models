@@ -79,7 +79,7 @@ Add `cutout/wevisone_decoder_b_fp16.tflite` to the list for `FORM=fp16` or `FORM
 
 Android Studio, or from this directory: `./gradlew :app:installDebug` (the install script needs the debug build: `run-as` copies the files into the app's private storage). `minSdk` 26, `arm64-v8a`, LiteRT 2.3.0 (`litert` and `litert-gpu`), Kotlin 2.2.21 with `-Xskip-metadata-version-check` (LiteRT 2.3.0's Kotlin API carries Kotlin 2.4 metadata).
 
-JVM tests: `./gradlew :app:testDebugUnitTest` runs the prompt and parsing checks on the committed public rows; with `-Pwevisone.golden=<dir>` (the conversion run's reference data, `scripts/TEST_DATA.md`) they also check the tokenizer on all 29 fixture rows, the resampler against Pillow 12.2.0 byte for byte, the box encoding against torch and the matte resize against torch.
+JVM tests: `./gradlew :app:testDebugUnitTest` runs the prompt and parsing checks on the committed public rows; with `-Pwevisone.golden=<dir>` (reference data described in `scripts/TEST_DATA.md`) they also check the tokenizer on all 29 fixture rows, the resampler against Pillow 12.2.0 byte for byte, the box encoding against torch and the matte resize against torch.
 
 ## Limits
 

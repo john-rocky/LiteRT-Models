@@ -6,8 +6,8 @@ converted to **LiteRT CPU/XNNPACK** graphs with a **dynamic sequence length**
 and **exact intra-sentence streaming**. Built for small-CPU targets
 (Raspberry Pi class).
 
-The HF repo ships a PyTorch checkpoint + runtime (the "ONNX only" impression is
-wrong — `onnx/` holds just a README). This port re-authors the VITS inference
+The HF repo ships a PyTorch checkpoint + runtime (`onnx/` holds just a README).
+This port re-authors the VITS inference
 graph in TF (weights loaded from `model.pth`) and converts with the official
 `TFLiteConverter`, keeping both sequence axes dynamic.
 
@@ -59,21 +59,19 @@ Pi 5 8 GB, Raspberry Pi OS 64-bit, Python 3.13.5, `ai-edge-litert` 2.1.6,
 | [2] | 269 | 7.19 s | 22.2 ms | 788.3 ms | 810.5 ms | 0.113 | 239.0 ms |
 
 Overall **RTF 0.111** (fp32), streaming exact (corr 1.000000) and full-waveform
-ref-corr **1.000000** — Piper-class speed (their Piper baseline: RTF 0.10,
-147 ms/phrase). ⚠ fp16 is speed-identical but showed a real quality break on
+ref-corr **1.000000**. ⚠ fp16 is speed-identical but showed a real quality break on
 one bench sentence (ref-corr 0.388) — the flow layers are fp16-sensitive;
 **deploy fp32**.
 
 ### GPU (v3dv WebGPU) status — measured on the Pi 5, 2026-08-06
 
-With Mesa built from git (blogpost Step 7; v3dv Vulkan 1.3, driver 26.2.99,
+With Mesa built from git (v3dv Vulkan 1.3, driver 26.2.99,
 `V3D_WEBGPU_OVERRIDE=1`): the static-chunk decoder
 (`out/inflect_decoder_static228.tflite`) **compiles and runs fully accelerated**
 (`is_fully_accelerated=True`) with output corr 0.9904 vs CPU (fp16-class
 divergence; the flow layers are precision-sensitive — listen before adopting).
 Dynamic graphs do not compile (static shapes required). The known gpu-backend
-OOM did not reproduce. CPU remains the recommended deployment (faster on this
-board per the blogpost's own guidance).
+OOM did not reproduce. CPU remains the recommended deployment.
 
 ### One-command benchmark (Raspberry Pi)
 

@@ -128,8 +128,7 @@ the same seed.
 - The engine also has a `P4` residency (compile the next graph while the current one runs). On the
   Galaxy S26 it made the first image 149.1 s (from thermal status 0), but the GPU
   driver ended the app during the third image in a row; the app ships `P1`.
-- `BenchActivity` is the measurement entry used during conversion (its driver scripts are not in this
-  folder); the app's launcher is `MainActivity`.
+- `BenchActivity` is the measurement entry used during conversion; the app's launcher is `MainActivity`.
 
 ## License
 

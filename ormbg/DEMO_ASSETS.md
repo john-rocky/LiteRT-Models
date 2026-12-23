@@ -15,7 +15,7 @@ prompt "A realistic photo of a young man in a plain grey sweater standing in a b
 holding a white coffee mug and talking, upper body, natural window light, sharp focus, smartphone
 photo". The person in it is not a real person.
 
-## ⚠ Screen recording distorts the GPU run — do not record a GPU-vs-NPU comparison
+## ⚠ Screen recording distorts the GPU run
 
 Measured on the S26, same app, same build, one variable changed:
 
@@ -28,6 +28,6 @@ The control was taken at thermal status 1 — *hotter* than the recorded run —
 returned 75 ms, so this is the recorder, not heat. The NPU is unaffected because it does
 not share the GPU with the encoder.
 
-Consequence: a screen-recorded side-by-side would show the GPU 2.6x slower than it is,
-in our own favour. Record the **NPU** demo only (its on-screen figures are accurate) and
-take GPU-vs-NPU numbers from the benchmark harness instead.
+Consequence: a screen-recorded side-by-side would show the GPU 2.6x slower than it is.
+The on-screen figures of an **NPU** recording are accurate. Take GPU-vs-NPU numbers from
+the benchmark harness, not from a recording.

@@ -13,10 +13,9 @@ Reports go to `app/build/reports/parity/`, never to the data directory.
 
 ```text
 data/
-  fixtures/requests.json   # the conversion run's 1,809 requests (author's public test files + examples)
+  fixtures/requests.json   # the 1,809 requests used at conversion (author's public test files + examples)
   fixtures/oracle.json     # the official implementation's ids, spans, logits and answers for them
-  tokenizer.json           # the source checkpoint's tokenizer.json (also found under hf_staging/ or
-                           #   src/open-jev-deberta-v3-large/ of the conversion run)
+  tokenizer.json           # the source checkpoint's tokenizer.json
 ```
 
 | Test | Needs | Checks |
@@ -25,5 +24,5 @@ data/
 | `TokenizerProbeTest` | tokenizer | edge strings (charsmap, stripping, added tokens, `[UNK]`, emoji, scripts) against the official fast tokenizer |
 | `DecoderAndTableTest` | (resources only) | oracle logits → the official answers; float16 widening against NumPy; the question editor |
 
-The resources in `app/src/test/resources/` were written by the conversion run's `scripts/jvm_resources.py`
-(the `tokenizers` library on `tokenizer.json`, NumPy's float16 → float32 cast, the oracle).
+The resources in `app/src/test/resources/` were made with the `tokenizers` library on
+`tokenizer.json`, NumPy's float16 → float32 cast and the oracle.

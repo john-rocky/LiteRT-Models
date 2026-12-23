@@ -86,6 +86,6 @@ debuggable package. Model files are external and are not needed to build the APK
 ## Debug extras
 
 `adb shell am start -n com.opendecision/.MainActivity --ez gate true --es accel GPU` runs the fixture gate
-(`files/gate_fixtures.json`, written by the conversion run's `scripts/app_gate_fixtures.py`) and writes
+(`files/gate_fixtures.json`) and writes
 `files/gate/gate_gpu.json`: ids and spans equal to the captured Python ones, same winning option per question,
 max probability difference, and the graph interval per request.

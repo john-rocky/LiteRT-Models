@@ -58,7 +58,7 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [Pocket TTS (Kyutai)](#pocket-tts-kyutai) | Text-to-speech (flow-matching LM, GPU) | Pixel 8a | RTF ~1.0 | [🤗 HF](https://huggingface.co/mlboydaisuke/Pocket-TTS-LiteRT) |
 | [KittenTTS nano 0.8](#kittentts-nano-08-dynamic-length) | Text-to-speech (dynamic length) |  |  | [scripts](kittentts/) |
 | [Inflect-Nano-v2](#inflect-nano-v2-dynamic-length-exact-streaming) | Text-to-speech (exact streaming) | Mac | 25–32 ms first chunk | [scripts](inflect/) |
-| [Sopro v2 turbo](#sopro-v2-turbo-zero-shot-voice-cloning) | Text-to-speech (zero-shot voice cloning, EN / PT / FR / DE) | Galaxy S26 GPU (acoustic + encoders) + CPU (AR, vocoder); Pixel 8a pending | TTFA 2.07 s, RTF 0.41 (S26, release) | [🤗 HF](https://huggingface.co/litert-community/sopro-v2-turbo) |
+| [Sopro v2 turbo](#sopro-v2-turbo-zero-shot-voice-cloning) | Text-to-speech (zero-shot voice cloning, EN / PT / FR / DE) | Galaxy S26 GPU (acoustic + encoders) + CPU (AR, vocoder) | TTFA 2.07 s, RTF 0.41 (S26, release) | [🤗 HF](https://huggingface.co/litert-community/sopro-v2-turbo) |
 | [Audio8-TTS-Preview-0.6b](audio8_tts/) | Text-to-speech (zero-shot voice cloning, 11 languages) | Galaxy S26 (CPU) | RTF 1.12 on screen, 1.42–1.50 in the device check (2026-10-10) | [🤗 HF](https://huggingface.co/litert-community/Audio8-TTS-Preview-0.6b) |
 | [Ming-3.0-tts-0.5B](ming3tts/) | Text-to-speech (7 languages, 44.1 kHz, built-in voices) | Galaxy S26 (GPU + NPU) | 8.9 s of speech in 9.6 s (0.93× real time), first audio after 1.87 s; 1.35× real time with every graph on the NPU, an option in the app (2026-10-27) | [🤗 HF](https://huggingface.co/litert-community/Ming-3.0-tts-0.5B) |
 | [tiny-voca](#tiny-voca) | Text-to-speech (English, two voices, 24 kHz) | Snapdragon Galaxy S26 (CPU) | 148.4 ms per call, which speaks up to 16.4 s (8 threads) | [🤗 HF](https://huggingface.co/litert-community/tiny-voca) |
@@ -256,7 +256,7 @@ is ~350 ms of GPU compute (GATHER-free tent-matmul), so ~615 ms/frame, not real-
 D-FINE (USTC 2024, `ustc-community/dfine-small-coco`) — the **SOTA real-time DETR** — running **fully on
 CompiledModel GPU**. HGNetV2 backbone + hybrid AIFI/CCFM encoder + an **FDR** (Fine-grained Distribution
 Refinement) decoder. Converted with **litert-torch** + the same **2-graph split** as RT-DETRv2 (host topk +
-per-token tail). D-FINE was previously **parked** as a "FDR decoder fp16 wall" — but that was a misdiagnosis:
+per-token tail). An early diagnosis of an fp16 limit in the D-FINE FDR decoder was wrong:
 the real cause was the same Mali 3D-token fan-out bug (the raw `memory` output was silently garbage), and
 with clean memory the FDR decoder is perfect. Device-verified on Pixel 8a: Graph A `511/511` + Graph B
 `850/850` LITERT_CL, real-image detections at IoU 0.99–1.00 (still-image; deformable decoder GPU-compute-bound).
@@ -273,7 +273,7 @@ with clean memory the FDR decoder is perfect. Device-verified on Pixel 8a: Graph
 
 ### SSDLite320 MobileNetV3
 
-Lightweight (**0.59 GMACs**) single-shot detector — torchvision's SSDLite320-MobileNetV3-Large. **BSD-3** (permissive, unlike the AGPL YOLO family) and converts **patch-free** through litert-torch, the clean path for official LiteRT samples.
+Lightweight (**0.59 GMACs**) single-shot detector — torchvision's SSDLite320-MobileNetV3-Large. **BSD-3** (permissive, unlike the AGPL YOLO family) and converts **patch-free** through litert-torch.
 
 The model's built-in postprocess (DefaultBoxGenerator + NMS) lowers to GPU-incompatible `GATHER_ND`/`TOPK`/`>4D`, so the export taps each feature level's **raw 4D head conv outputs** (NCHW) and moves anchor decode + multiclass NMS to Kotlin — no model-internal op rewrite (same technique as the YOLOX raw-head / U²-Net `d0` samples). Keeping **NCHW** I/O (no `to_channel_last_io`) also avoids the channel-last × MobileNetV3 SqueezeExcitation `GATHER_ND` blow-up, so it converts stock-clean.
 
@@ -826,7 +826,7 @@ Run the self-supervised [DINOv2](https://github.com/facebookresearch/dinov2) ViT
 
 **Preprocessing**: resize 448×448, ImageNet normalization, NCHW. **Decode (host-side)**: top-3 PCA of the 1024×384 token matrix (power iteration on the 384×384 covariance) → per-patch RGB → upscaled overlay.
 
-**Conversion** (`dinov2/scripts/build_dinov2.py`, litert-torch): the proven ViT recipes — fused-qkv attention decomposed to 4D `[1,heads,N,d]` (C12), **SafeLayerNorm** (deviation scaled by 1/64 before squaring so the fp16 variance doesn't overflow on DINOv2's massive activations), **LayerScale** (`ls1`/`ls2`) baked into the projections, and **tanh-GELU** (`0.5x(1+tanh(…))`) — the sigmoid-GELU approximation drifts to feature corr 0.968 over 12 blocks, tanh → 0.99999. The pos_embed is baked at a fixed 448 grid by timm at model creation, so there is no runtime interpolation (no `GATHER_ND`). Result: **864/864 nodes on the delegate, 1 partition**, ~8 ms; device fp16 patch features vs desktop fp32 corr 0.996.
+**Conversion** (`dinov2/scripts/build_dinov2.py`, litert-torch): the proven ViT recipes — fused-qkv attention decomposed to 4D `[1,heads,N,d]`, **SafeLayerNorm** (deviation scaled by 1/64 before squaring so the fp16 variance doesn't overflow on DINOv2's massive activations), **LayerScale** (`ls1`/`ls2`) baked into the projections, and **tanh-GELU** (`0.5x(1+tanh(…))`) — the sigmoid-GELU approximation drifts to feature corr 0.968 over 12 blocks, tanh → 0.99999. The pos_embed is baked at a fixed 448 grid by timm at model creation, so there is no runtime interpolation (no `GATHER_ND`). Result: **864/864 nodes on the delegate, 1 partition**, ~8 ms; device fp16 patch features vs desktop fp32 corr 0.996.
 
 **Sample app**: [dinov2/](dinov2/) — pick a photo → image and its DINOv2 feature-PCA side by side.
 
@@ -1066,14 +1066,14 @@ tiny-voca (n4ze3m, 4.5M params, English, two voices, 24 kHz, Apache-2.0) as thre
 
 ### Sopro v2 turbo (zero-shot voice cloning)
 
-Sopro v2 turbo (Samuel Vitorino, 121M core + 36M encoders/vocoder, Apache-2.0): **zero-shot voice cloning** for English, European Portuguese, French and German from a 10 s reference clip. Three neural stages follow the reference encoders: a 12-layer **semantic AR LM** (512-wide, QK-RMSNorm, RoPE, SwiGLU) samples FSQ speech tokens (1 token = 1024 samples); an 8-layer **flow-matching DiT** (AdaLN-Zero, 2 Euler steps on a sway grid) turns tokens + reference mel into a 100-band mel; a **Vocos** vocoder (causal ConvNeXt → log-magnitude/phase) feeds a host iSTFT. Spectral steps (three mel front-ends, iSTFT) stay on the host, as in Kokoro. **8 static graphs + a 3-graph streaming vocoder** (start 64→37, step 64→64, flush →27 frames; exact against the offline decode, max err 3.9e-4). On a Galaxy S26 (LiteRT 2.2.0, release build) the Android app streams with a 2.07 s median time-to-first-audio and RTF 0.41: acoustic DiT and both encoders on the GPU (encoders at FP32 precision), AR and vocoder on the CPU — see [sopro/README.md](sopro/README.md) for the placement table and its evidence; Pixel 8a pending. fp32: teacher-forced waveform corr ≥ 0.99999 vs PyTorch on 24 utterances, AR greedy replay 2920/2920, semantic tokens 235/235; free-running with the same sampler and seed reproduces the PyTorch token sequences 24/24. Ship set = every graph plain wfp16 + native-int8 AR: free-running WER **1.26 %** (Whisper turbo; PyTorch pipeline 1.11 %), speaker cosine **0.926** (PyTorch 0.926), HNR within 0.011 dB of the fp32 set, contended RTF 0.44 (fp32 set 0.34).
+Sopro v2 turbo (Samuel Vitorino, 121M core + 36M encoders/vocoder, Apache-2.0): **zero-shot voice cloning** for English, European Portuguese, French and German from a 10 s reference clip. Three neural stages follow the reference encoders: a 12-layer **semantic AR LM** (512-wide, QK-RMSNorm, RoPE, SwiGLU) samples FSQ speech tokens (1 token = 1024 samples); an 8-layer **flow-matching DiT** (AdaLN-Zero, 2 Euler steps on a sway grid) turns tokens + reference mel into a 100-band mel; a **Vocos** vocoder (causal ConvNeXt → log-magnitude/phase) feeds a host iSTFT. Spectral steps (three mel front-ends, iSTFT) stay on the host, as in Kokoro. **8 static graphs + a 3-graph streaming vocoder** (start 64→37, step 64→64, flush →27 frames; exact against the offline decode, max err 3.9e-4). On a Galaxy S26 (LiteRT 2.2.0, release build) the Android app streams with a 2.07 s median time-to-first-audio and RTF 0.41: acoustic DiT and both encoders on the GPU (encoders at FP32 precision), AR and vocoder on the CPU — see [sopro/README.md](sopro/README.md) for the placement table and its evidence. fp32: teacher-forced waveform corr ≥ 0.99999 vs PyTorch on 24 utterances, AR greedy replay 2920/2920, semantic tokens 235/235; free-running with the same sampler and seed reproduces the PyTorch token sequences 24/24. Ship set = every graph plain wfp16 + native-int8 AR: free-running WER **1.26 %** (Whisper turbo; PyTorch pipeline 1.11 %), speaker cosine **0.926** (PyTorch 0.926), HNR within 0.011 dB of the fp32 set, contended RTF 0.44 (fp32 set 0.34).
 
 | Model | Download Link | Size | Input | Output | API |
 | ----- | ------------- | ---- | ----- | ------ | --- |
-| Ship set (8 graphs + streaming vocoder, wfp16) | [sopro-v2-turbo](https://huggingface.co/litert-community/sopro-v2-turbo) | ≈ 470 MB wfp16 (fp32 set 1.5 GB also shipped) | reference log-mels + text tokens; see `contract.json` | 24 kHz waveform (host iSTFT) | Galaxy S26: CompiledModel GPU (acoustic, encoders) + CPU (AR, vocoder); Pixel 8a pending |
+| Ship set (8 graphs + streaming vocoder, wfp16) | [sopro-v2-turbo](https://huggingface.co/litert-community/sopro-v2-turbo) | ≈ 470 MB wfp16 (fp32 set 1.5 GB also shipped) | reference log-mels + text tokens; see `contract.json` | 24 kHz waveform (host iSTFT) | Galaxy S26: CompiledModel GPU (acoustic, encoders) + CPU (AR, vocoder) |
 | AR merged, native int8 | [sopro-v2-turbo](https://huggingface.co/litert-community/sopro-v2-turbo) | 55 MB | `prefill` / `step` signatures, packed KV [1,96,1024,64] on the host | logits [1,4377] + new k,v | CompiledModel CPU |
 
-**Conversion** (litert-torch, exact re-authoring only — no activation approximations): runtime additive masks (key-only bias `[1,1,1,T]`) and a runtime `frame_to_token` gather index make one static graph exact for any valid length; packed-KV AR step with the cache on the host (dia2 / Pocket TTS pattern) and a **2-signature merged AR file sharing weights** (223 MB instead of 421); the causal vocoder is padded exactly by multiplying the residual by the frame mask **after the embed LayerNorm and every ConvNeXt block** (fp64 difference 1e-13); every parameter is cloned contiguous before export (litert-torch #1061 alias probe 0). **Reduced-precision gates by domain**: acoustic graphs in mel space — fp16 DiT weights become phase differences through the 2-step ODE (one utterance: raw corr 0.977, log-mel corr 0.9999, WER/speaker unchanged) — and vocoders in waveform space (a 0.6 rad tensor error on the phase channel at a near-silent bin leaves the waveform at corr 0.99994). The host mel mirror must use an **fp32 FFT**: NumPy's default `rfft` runs in fp64 and drifts 1e-3 in quiet bands against torch. Toolchain facts: PT2E export needs `convert_pt2e(..., fold_quantize=False)` as litert-torch documents — with `fold_quantize=True` the converter fails for every module rank (`stablehlo.uniform_dequantize`), so the earlier "rank-3 Conv1d wall" was a misreading; and the macOS ai-edge-litert 2.2.0 wheel's GPU-only `CompiledModel` SIGSEGVs at creation on a trivial graph while the 2.1.6 wheel runs it on Metal. See [sopro/README.md](sopro/README.md).
+**Conversion** (litert-torch, exact re-authoring only — no activation approximations): runtime additive masks (key-only bias `[1,1,1,T]`) and a runtime `frame_to_token` gather index make one static graph exact for any valid length; packed-KV AR step with the cache on the host (dia2 / Pocket TTS pattern) and a **2-signature merged AR file sharing weights** (223 MB instead of 421); the causal vocoder is padded exactly by multiplying the residual by the frame mask **after the embed LayerNorm and every ConvNeXt block** (fp64 difference 1e-13); every parameter is cloned contiguous before export (litert-torch #1061 alias probe 0). **Reduced-precision gates by domain**: acoustic graphs in mel space — fp16 DiT weights become phase differences through the 2-step ODE (one utterance: raw corr 0.977, log-mel corr 0.9999, WER/speaker unchanged) — and vocoders in waveform space (a 0.6 rad tensor error on the phase channel at a near-silent bin leaves the waveform at corr 0.99994). The host mel mirror must use an **fp32 FFT**: NumPy's default `rfft` runs in fp64 and drifts 1e-3 in quiet bands against torch. Toolchain facts: PT2E export needs `convert_pt2e(..., fold_quantize=False)` as litert-torch documents — with `fold_quantize=True` the converter fails for every module rank (`stablehlo.uniform_dequantize`); and the macOS ai-edge-litert 2.2.0 wheel's GPU-only `CompiledModel` SIGSEGVs at creation on a trivial graph while the 2.1.6 wheel runs it on Metal. See [sopro/README.md](sopro/README.md).
 
 **Original project**: [samuel-vitorino/sopro](https://github.com/samuel-vitorino/sopro) | [Apache-2.0](https://huggingface.co/samuel-vitorino/sopro-v2-turbo)
 
@@ -1202,7 +1202,7 @@ mic ─► AudioRecord (VOICE_COMMUNICATION + AEC/NS/AGC)
 | deconly | (same) | 28 MB FP16 | conv_in [1,512,seq] → audio [1,1,L] | CompiledModel GPU |
 | RVQ weights | `mimi_rvq.bin` | 69 MB | codes ↔ emb (32 codebooks) | CPU |
 
-**Why hybrid (the C33 result)**: every op is GPU-clean and the convs are fp16-exact on Mali (decoder-only fed the exact transformer output = **48 dB**), but the decoder transformer's residual stream reaches **|x|=27** and the Mali fp16 compute loses precision there (full-GPU decode ~12 dB on real speech). It behaves **identically standalone and fused** on device, so this is fp16 **precision**, not a fusion collapse — **the Matcha "C33" transformer-fusion bug does NOT generalize** to Mimi's own transformer (it is diffusers-specific). Transformers → CPU (tiny, exact); convs → GPU. RVQ → CPU (Euclidean argmin + int64, Mali-rejected).
+**Why hybrid**: every op is GPU-clean and the convs are fp16-exact on Mali (decoder-only fed the exact transformer output = **48 dB**), but the decoder transformer's residual stream reaches **|x|=27** and the Mali fp16 compute loses precision there (full-GPU decode ~12 dB on real speech). It behaves **identically standalone and fused** on device, so this is fp16 **precision**, not a fusion collapse — **the Matcha transformer-fusion bug does NOT generalize** to Mimi's own transformer (it is diffusers-specific). Transformers → CPU (tiny, exact); convs → GPU. RVQ → CPU (Euclidean argmin + int64, Mali-rejected).
 
 **Re-authoring** (litert-torch): GELU→tanh-GELU, RoPE→baked cos/sin + rotate_half, causal mask→baked additive bias, `MimiLayerScale`→bake into Linear, depthwise `ConvTranspose1d`→grouped `ZeroStuffConvT1d`, `MimiConv1d` causal pad→baked `F.pad`, `nn.ELU`→`relu(x)−relu(1−exp(min(x,0)))`, replicate-pad→SLICE+CONCAT. Per-graph tflite-vs-torch corr 1.0; full round-trip corr 1.0. See [mimi/scripts/](mimi/scripts/) and [GPU Compatibility Notes](#gpu-compatibility-notes).
 
@@ -2164,7 +2164,7 @@ DeBERTa log-bucket relative positions and the 128-word boundary window baked as 
 **On-device (Galaxy S26, SM8850, LiteRT 2.2.0 — verified):** fully on the GPU delegate (one partition) with
 `GpuOptions(precision = FP32)` (default precision → NaN); **span micro-F1 1.000 vs the official fp32 gliner2
 implementation on 70 inputs** at every window; GPU median 12.5 / 27.5 / 121 ms (windows 128 / 256 / 512, fp16
-weights). Dynamic-range int8 does not compile on ML Drift (catalog D13); fp16 weight storage is the compact variant.
+weights). Dynamic-range int8 does not compile on ML Drift; fp16 weight storage is the compact variant.
 
 | Model | Download | Size | Input → Output | Placement |
 | ----- | -------- | ---- | -------------- | --------- |
@@ -2296,7 +2296,7 @@ Recipe notes: [docs/LITERT_CONVERSION_GUIDE.md](docs/LITERT_CONVERSION_GUIDE.md)
 
 **Sample app**: [phocinae/](phocinae/) — a fork of the Laya sample (pure-Kotlin BPE tokenizer, the laya prompt builder, memory-mapped float16 lookup, float64 softmax decoder with the publisher's temperatures) with an editor: type or paste a situation, pick one of four question sets (deploy run, support ticket, invoice, security alert; the questions live in `presets.json`), choose GPU FP32 / GPU FP16 / NPU / CPU and tap **Decide**; each question gets one big answer with its probability and the other options' probabilities in a line. The debug gate (`--ez gate true`) replays the 1,597 public test decisions of the 384-token window through the app's own tokenizer, builder and graphs and writes a report; the numbers above are its. The HF repo carries the standalone Python host (`host/phocinae_litert.py`, no torch), the conversion scripts and the card with every measured row.
 
-Recipe notes: the model card's conversion section (the hf-to-litertlm mirror holds the scripts).
+Recipe notes: the model card's conversion section.
 
 **Original project**: [Phocinae/Phocinae-Largha-150M-v1](https://huggingface.co/Phocinae/Phocinae-Largha-150M-v1) (Apache-2.0)
 
@@ -2401,7 +2401,7 @@ a pair, whichever it predicts to be quicker, and applies the pointer head (float
 
 **Conversion:** each graph is a state-free row prefill. One call computes one row, the state plus one question,
 from scratch: positions are constants, the mask is a constant causal mask plus `(1 − valid) × (−1e4)`, and no KV or
-Gated DeltaNet state goes in or out, so Kev, which never decodes, needs no cache-update ops. The conversion run
+Gated DeltaNet state goes in or out, so Kev, which never decodes, needs no cache-update ops. The conversion
 swaps three classes of the transformers 5.14.1 Qwen3.5 text model (the Gated DeltaNet chunk kernel at rank ≤ 4,
 1-D RoPE, the mask built from `valid`) and exports with litert-torch 0.9.4. The shipped V2 keeps the fully connected
 weights in fp16 and the embedding table in int8: on 392 questions at L1024 it keeps the argmax on 377/377 rows
@@ -2409,7 +2409,7 @@ outside near-ties (max |Δp| 0.0104, the same on the Mac CPU, the Mac GPU and th
 fully connected weights and table (V1) moved probabilities by up to
 0.0701 on the Mac GPU, and the GPU rejects an fp16 table (`EMBEDDING_LOOKUP: Empty quantization params`). GPU
 default precision (fp16 activations) gave non-finite read-out rows with the original kernel (18 of 392 questions
-on desktop Metal, 18 of 58 on the S26). The published graphs are the conversion run's final kernel: the Gated
+on desktop Metal, 18 of 58 on the S26). The published graphs are the conversion's final kernel: the Gated
 DeltaNet chunk is computed with an inverse instead of a step-by-step loop, and softplus and exp are written so that
 float16 storage stays finite. They stay finite at the default precision but miss the bar on desktop Metal (L128:
 max |Δp| 0.0332, mean 3.59e-3), hence an explicit precision: they run at `FP16_WITH_FP32_ACCUM` (float16 storage,
@@ -2438,7 +2438,7 @@ them). 3–8 s into back-to-back calls the ceiling falls and calls take 1.7–2.
 which runs on the CPU (`Replacing 2 out of 3 node(s) with delegate (DispatchDelegate)`). The sample app's gate
 passes on all three: max |Δp| 0.0105 at L64 (34 rows), 0.0134 at L128 (147) and 0.0134 at L256 (172), argmax kept
 on every row outside near-ties. From LiteRT's compile cache one question takes **45.1 ms at L64, 65.8 ms at L128
-and 121.9 ms at L256** (the median of all 60 calls of a leg), and the bundled ticket 298 ms on L256 + L128. The
+and 121.9 ms at L256** (the median of all 60 calls), and the bundled ticket 298 ms on L256 + L128. The
 graph is compiled on the phone when it is not cached: 81.6 s at L64, 150.1–179.0 s at L128 and 298.2 s at L256,
 then 1.27–1.28 GB per graph in the app's `cacheDir` and 0.8–2.5 s per later load. The shared-state pair's JIT
 compile was stopped by Android's low-memory killer twice, so the pairs and L512 and larger windows stay on the

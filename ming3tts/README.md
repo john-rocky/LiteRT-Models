@@ -70,7 +70,7 @@ The NPU computes in fp16. Whole sentences stay within the audio limits (10 of 10
 | the app's switch on the S26 | turned on from the screen, it compiled the new graphs one at a time and spoke; a new launch kept it on and spoke; turned off, the default placement loaded and spoke; an APK without the Qualcomm libraries showed no switch, ran on the GPU and said so; with one of its files missing, the switch named the file and stayed off |
 | the model card's Python example in a new environment | 8.7 s of audio in 9.7 s on an Apple M4 Max CPU; Whisper transcript = input text (WER 0.00) |
 | the Python example with PyTorch's noise | the same 110 latents; waveform corr 0.9994 with PyTorch |
-| the model card's Kotlin example on the S26 | E2, Z2 with the NPU: identical to the app, 2/2 within the limits; without the Qualcomm libraries: flow on the GPU, 2/2 within the limits; missing files: its install message |
+| the model card's Kotlin example on the S26 | with the NPU: identical to the app, 2/2 within the limits; without the Qualcomm libraries: flow on the GPU, 2/2 within the limits; missing files: its install message |
 | rebuilding the files from the checkpoint (REPRODUCE.md) | 14 of 14 files byte-identical; 204 s on an Apple M4 Max (macOS 27.0, Python 3.12.11) in a new environment (step 2 from a local copy of the same revision) |
 
 ## Conversion

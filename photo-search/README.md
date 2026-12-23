@@ -79,7 +79,7 @@ A build signed with your own debug key cannot replace the release APK: uninstall
 
 ## Tests
 
-`./gradlew :app:testDebugUnitTest` runs the JVM tests. Some of them need reference files that are not published, so from a fresh checkout those tests fail. On a Linux machine, `tools/compare.py` checked the vectors made from the app's Kotlin tokenizer and photo preprocessing against vectors saved from an earlier run of the model on the same photos and phrases: all 195 photo vectors and 40 phrase vectors matched, each with a cosine similarity of at least 0.99999.
+`./gradlew :app:testDebugUnitTest` runs the JVM tests. Some of them need reference files that are not in this repository, so from a fresh checkout those tests fail. On a Linux machine, `tools/compare.py` checked the vectors made from the app's Kotlin tokenizer and photo preprocessing against vectors saved from an earlier run of the model on the same photos and phrases: all 195 photo vectors and 40 phrase vectors matched, each with a cosine similarity of at least 0.99999.
 
 ## Photo credits
 

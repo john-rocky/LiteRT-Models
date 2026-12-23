@@ -96,12 +96,12 @@ graph files: with 1,000 MB, a compile burst outran its reclaim and lmkd killed t
 available. After closing a graph the app waits up to 1.5 s for its memory to show up (the Pixel 11 Pro returns GPU
 memory a few seconds late), and up to 8 s before it gives up with "Not enough memory". BiRefNet (930 MB, CPU) is
 compiled for each picture and closed right after the background removal, before the DINOv3 graphs run. Its call needs
-far more memory than its file: on the Galaxy S26 one call lowered `MemAvailable` by about 2,670 MB (a standalone runner
-leg, `device/g2/bir3`). The manifest carries that measured peak (`run_peak_bytes`; without it the app assumes 3 × the
+far more memory than its file: on the Galaxy S26 one call lowered `MemAvailable` by about 2,670 MB (measured in a standalone
+runner). The manifest carries that measured peak (`run_peak_bytes`; without it the app assumes 3 × the
 file size). Before compiling BiRefNet, the app closes graphs until `MemAvailable` covers the peak plus the reserve, or
 stops with "Not enough memory for background removal (bir) ... Close other apps and try again." The preload leaves the
-same room free, so the graphs compiled ahead stay resident through background removal (on the Galaxy S26 in the take
-below, about 5,190 MB free, that left no room to compile any graph ahead). During the call the app reads `MemAvailable`
+same room free, so the graphs compiled ahead stay resident through background removal (on the Galaxy S26, with
+about 5,190 MB free, that left no room to compile any graph ahead). During the call the app reads `MemAvailable`
 every 50 ms and logs the drop (`peak` events, tag `IdolGraphs`); a larger drop than the manifest's raises the estimate
 for later pictures while the app runs. With this check a photo ran through to the viewer on the Galaxy S26 (the call
 lowered `MemAvailable` by 1,911 MB) and on the Pixel 11 Pro (2,475 MB), and neither phone closed the app. The stop
@@ -154,7 +154,7 @@ other networks run on the GPU at FP16.
 | peak resident memory (VmHWM) | 5.42 GiB |
 | peak GPU memory (kgsl) | 5.73 GiB |
 
-| Galaxy S26 (SM-S942Q), the sample app, LiteRT 2.3.0; right after the cool photo's hold (thermal status 3 at the start) | first photo after start | photo 2 | photo 3 | photo 4 |
+| Galaxy S26 (SM-S942Q), the sample app, LiteRT 2.3.0; right after the cool-start photo (thermal status 3 at the start) | first photo after start | photo 2 | photo 3 | photo 4 |
 |---|---|---|---|---|
 | **photo → .ply written** | **351 s** | **351 s** | **341 s** | **329 s** |
 | background removal (BiRefNet, CPU) | 14.9 s | 18.9 s | 15.2 s | 15.4 s |

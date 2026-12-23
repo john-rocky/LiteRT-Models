@@ -28,7 +28,7 @@ CREPE bin → cents: `cents = 20·bin + 1997.3794…`; `Hz = 10·2^(cents/1200)`
 
 ```bash
 cd scripts/
-~/clipconv/bin/python build_crepe.py      # -> crepe_full_fp16.tflite (+ self-test 220/440/880 Hz)
+python build_crepe.py                    # -> crepe_full_fp16.tflite (+ self-test 220/440/880 Hz)
 cp crepe_full_fp16.tflite ../app/src/main/assets/
 cd .. && ./gradlew :app:installDebug
 ```

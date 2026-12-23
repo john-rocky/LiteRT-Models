@@ -192,7 +192,7 @@ The same phone and build; each picture decoded on the phone; the decision graphs
 
 ### The app on the Galaxy S26
 
-Galaxy S26 SM-S942Q, Android 16, LiteRT 2.2.0, this app's debug build, airplane mode on, the phone at its lock screen (the app shows over it); one Decide per input as a person makes it, the taps and typing sent with adb, the screen recorded (take r8t2, the clip of the model's announcement). The numbers are the run JSON's, which the screen shows; each answer was checked against the model repository's Python host on the same input (and, for the recording, the provider's own float32 code): same ids, same argmax, max |Δp| ≤ 0.02.
+Galaxy S26 SM-S942Q, Android 16, LiteRT 2.2.0, this app's debug build, airplane mode on, the phone at its lock screen (the app shows over it); one Decide per input as a person makes it, the taps and typing sent with adb, the screen recorded (the clip of the model's announcement). The numbers are the run JSON's, which the screen shows; each answer was checked against the model repository's Python host on the same input (and, for the recording, the provider's own float32 code): same ids, same argmax, max |Δp| ≤ 0.02.
 
 | Input | Source | Question | Answer on screen | Probability | ms on screen |
 |---|---|---|---|---:|---|
@@ -203,7 +203,7 @@ Galaxy S26 SM-S942Q, Android 16, LiteRT 2.2.0, this app's debug build, airplane 
 
 - The recording: 8.30 s of 16 kHz mono from the phone's microphone (VOICE_RECOGNITION) while the Mac's built-in speaker played the sample line in the same room (the distance was not measured); the phone's answer P(booking) 0.999558, the Python host on the same wav 0.999557.
 - Recent photos showed 4 pictures (img_dogs_01.png, img_03.png, img_02.png, img_bike_03.png), the four the harness had copied to the phone; the dogs' photo is 384 × 216, so the app used it unchanged.
-- Engine load (five graphs compiled on the GPU) 10,421 ms in the take's launch, then one untimed pass over the sample; MemAvailable at ready 4,275,556 kB. The three other takes of the same slot loaded in 9,809, 9,253, 10,459 ms (their run JSONs under demo/device/r8/).
+- Engine load (five graphs compiled on the GPU) 10,421 ms in the recorded launch, then one untimed pass over the sample; MemAvailable at ready 4,275,556 kB. Three other recorded launches loaded in 9,809, 9,253, 10,459 ms.
 - Each ms on screen is the input's whole work: from its samples, file bytes or text to the last answer (the mel and the audio graph, or the decoding and the vision graphs, then the encoding and one decision call per question).
 
 Not measured: FP32 with the text timing protocol, text rows over 256 positions, picture rows over 256 positions at FP32, the audio graphs other than T1001, recordings and photos other than the ones above, the app's steady state over many Decides, other phones.

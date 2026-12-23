@@ -15,7 +15,7 @@ Use JDK 17, Android SDK platform 36, Build Tools 35.0.0 and Android platform-too
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Gradle signs a debug build using the debug keystore in the Android user home. In the Linux build the APK is `apk/paddleocr-formula-debug.apk` and the keystore is `signing/debug.keystore`.
+Gradle signs a debug build using the debug keystore in the Android user home.
 
 ## First launch and offline use
 
@@ -38,7 +38,7 @@ adb shell -T "run-as $app sh -c 'cat > files/$name.usb-part'" < "$model"
 adb shell "run-as $app mv files/$name.usb-part files/$name"
 ```
 
-## Hands-free take
+## Hands-free run
 
 ```sh
 app=io.github.johnrocky.litert.formulareader
@@ -59,7 +59,7 @@ Autostart waits for READY and 1.5 seconds. With `--ez warm true`, a separate, un
 
 ## How it was made and checked
 
-The OvisOCR3 receipt sample supplied the Gradle setup, resumable store, verifier record logic and serialized engine pattern. The Kotlin core ports the supplied Pillow preparation. It applies EXIF orientation, takes the crop, converts the samples to grayscale, adds a white border of the larger of 40 pixels and 4% of the longer side (rounded to nearest, ties to even), and centers it on a white square. It streams an RGB PNG. The runtime resizes that square to 560 × 560.
+The OvisOCR3 receipt sample supplied the Gradle setup, resumable store, verifier record logic and serialized engine pattern. The Kotlin core ports the picture preparation from Pillow. It applies EXIF orientation, takes the crop, converts the samples to grayscale, adds a white border of the larger of 40 pixels and 4% of the longer side (rounded to nearest, ties to even), and centers it on a white square. It streams an RGB PNG. The runtime resizes that square to 560 × 560.
 
 LiteRT-LM Android 0.20.1 uses one fresh conversation per read. The first user message contains the PNG file attachment followed by exactly `Formula Recognition:`. There is no system prompt. Top-k is 1, the output limit is 1,024 tokens and the context budget is the model’s 4,096 tokens. The rendering page uses bundled KaTeX JavaScript, CSS and fonts. Network loads are disabled in its WebView.
 
@@ -72,6 +72,6 @@ The JVM tests decode the two shipped examples with Android's BitmapFactory under
 
 ## Credits
 
-Example pages: J. C. Maxwell, A Dynamical Theory of the Electromagnetic Field, Phil. Trans. R. Soc. 155 (1865), public domain, scan from the Internet Archive (jstor-108892). The bundled pages are the supplied, unmodified PNGs. [Internet Archive scan](https://archive.org/details/jstor-108892)
+Example pages: J. C. Maxwell, A Dynamical Theory of the Electromagnetic Field, Phil. Trans. R. Soc. 155 (1865), public domain, scan from the Internet Archive (jstor-108892). The bundled pages are unmodified PNGs. [Internet Archive scan](https://archive.org/details/jstor-108892)
 
 KaTeX 0.16.11 is distributed under the MIT license. Its license is included in `app/src/main/assets/katex/LICENSE`. [KaTeX](https://github.com/KaTeX/KaTeX/tree/v0.16.11)

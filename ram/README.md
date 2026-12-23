@@ -47,7 +47,7 @@ frozen tag bank **once** as fp16 with a runtime cast, keeping that graph at 229 
 ## Build & run
 
 ```bash
-python build_swin.py convert     # G-encoder pieces  (in ~/…/ramplus-work; needs the RAM++ checkpoint)
+python build_swin.py convert     # G-encoder pieces  (needs the RAM++ checkpoint)
 python build_hybrid.py           # -> ram_swin_s012_fp16.tflite + ram_stage3_tail_fp16.tflite
 python build_head.py convert     # -> ram_taghead_fp16.tflite
 python build_head.py reweight    # -> ram_reweight_fp16.tflite

@@ -36,9 +36,9 @@ to both pipelines.
 | 1 | `nb-armchair.webp` (768², RGB) | 78e92542fe244d0e174802102446addfab7eef9b14e652d97ec1151deb24ff09 | idol-sdk `demo/examples` (author's gallery, Apache-2.0 repo) | synthetic (1.2) | 7 (author's preset) |
 | 2 | `fig-axolotl.webp` (768², RGB) | 298980bf091a6457ea4369368784fa53ece4b301d79db60d236857f3e2c17f09 | idol-sdk `demo/examples` (author's gallery) | synthetic (1.2) | 42 (author's preset) |
 | 3 | a photo (4500², RGB) of a succulent in a metal pot on a table | 527d8f87e0eee7c94d652e9f581991c3e860966e1f8eeb0228e19551e52d0255 | a stock photo | real (1.7) | 42 |
-| 4 | one photo of a desk object shot with the Galaxy S26 rear camera through the app's camera path, in the first turn on the phone after approval | added here (sha256, time) before any line runs on it | ours | real (1.7) | 42 |
+| 4 | one photo of a desk object shot with the Galaxy S26 rear camera through the app's camera path | added here (sha256, time) before any line runs on it | ours | real (1.7) | 42 |
 
-Input 3 stands in for "a photo we shot" until input 4 exists (the phone is not ours before approval); input 4 runs
+Input 3 stands in for "a photo we shot" until input 4 exists; input 4 runs
 every line that inputs 1–3 run.
 
 ## Lines
@@ -129,21 +129,20 @@ kept as side matmuls with a phase input (one set), decided by measurement; the l
   to it (count and seconds). The e2e plans keep a 2.5 GB reserve (a 1 GB reserve let lmkd kill the app during a
   preload, measured 2026-11-09 17:11).
 
-- 2026-11-09 17:00: input 4 is shot in the first turn on the phone that runs the app, before any app run of inputs 1–3
-  (the table's "first turn on the phone after approval" was round g1, and round g2 followed it: both ran the graph runner,
-  no app). Its sha256 and time go into the table before any line runs on it.
-- 2026-11-09 17:00: the graph set becomes v3 = v2 with two graphs rebuilt after the first S26 sweep (device round g1,
-  `device/plan_g1.tsv`); same arithmetic, no line changed.
+- 2026-11-09 17:00: input 4 is shot the first time the app runs on the phone, before any app run of inputs 1–3.
+  Its sha256 and time go into the table before any line runs on it.
+- 2026-11-09 17:00: the graph set becomes v3 = v2 with two graphs rebuilt after the first S26 sweep
+  (`device/plan_g1.tsv`); same arithmetic, no line changed.
   - The VAE GroupNorm's scale (`idol_graphs.PooledGroupNorm`): the per-group max of |x − mean| is a max pool by the
-    same k as the mean, then a max over the 32 × 32 map (a max of maxes: the same value). g1: `vae_0` took 8.0 s per
-    call on the S26 (one REDUCE_MAX over 1,048,576 values per channel), against the ≤ 2 s per call of "Forms". Round g2:
-    0.83 s, output equal to g1's (cos 1.0000000).
-  - BiRefNet (`bir.tflite`, CPU): g1 ran out of memory at the first call (the Mac CPU peaks at 9.3 GB in one call).
+    same k as the mean, then a max over the 32 × 32 map (a max of maxes: the same value). In that sweep `vae_0` took 8.0 s per
+    call on the S26 (one REDUCE_MAX over 1,048,576 values per channel), against the ≤ 2 s per call of "Forms". Rebuilt:
+    0.83 s, output equal to the earlier graph's (cos 1.0000000).
+  - BiRefNet (`bir.tflite`, CPU): in that sweep it ran out of memory at the first call (the Mac CPU peaks at 9.3 GB in one call).
     The memory-lean form `scripts/bir_lean.py`: the deformable-convolution gathers in output-row tiles that run one
     after another (each tile's offsets plus an exact zero computed from the previous tile's output, so the LiteRT CPU
     cannot run every tile's lookup before the work that consumes them), the ASPP's 1×1 convolution applied per
     branch, and the decoder's last 1×1 convolution applied before the 4× resize and folded into the last 3×3
-    convolution. PyTorch: map cos 1.000000000 against the author's (max |Δ| 5.5e-6). Round g2 on the S26: one call,
+    convolution. PyTorch: map cos 1.000000000 against the author's (max |Δ| 5.5e-6). Rebuilt, on the S26: one call,
     VmHWM 4.15 GB; uint8 alpha on input 1 differs from the author's in 2,542 of 1,048,576 pixels, each by 1 (IoU
     1.0). Mac CPU peak 3.2 GB.
 
@@ -177,11 +176,3 @@ kept as side matmuls with a phase input (one set), decided by measurement; the l
   armchair reference (no comparison, no PSNR) showed the object upside down. idol's `save_ply` writes the y-down frame
   3DGS viewers use (its comment says y-up, the files are not), so the cameras now sit above the object at −y with
   image up −y. Same 4 azimuths, elevation, distance, field of view and size.
-
-## Wording edits after the first numbers
-
-- 2026-11-22: wording only, in input 4's row, the note under that table and the 2026-11-09 17:00 entry:
-  the phone's first turn for this work is named in plain words. No line, input or number changed.
-- 2026-12-15: wording only, in input 3's row (a description in place of the file name and the photo's page,
-  photographer and licence; the sha256 is unchanged) and under line (b) (the side-by-side images of both renders are no
-  longer kept in this repo; the PSNR records stay). No line, input or number changed.

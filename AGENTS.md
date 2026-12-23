@@ -26,7 +26,7 @@ MediaPipe. Independent, not affiliated with Google.
 | Convert a PyTorch model yourself | litert-torch for Vision Transformers and attention (NCHW preserved); onnx2tf only for pure CNNs; `litert_gpu_toolkit.convert_for_gpu(model, dummy_input, output_path)` applies the GPU patches | [docs/LITERT_CONVERSION_GUIDE.md](docs/LITERT_CONVERSION_GUIDE.md), `litert_gpu_toolkit/` |
 | The TensorFlow Lite name for something, or the LiteRT name | The mapping (Maven, pip, delegates, MediaPipe LLM → LiteRT-LM), verified 2026-11-11 | `docs/litert-names.md` |
 | What moving from the TensorFlow Lite C API (LiteRT 1.4.0 `Interpreter`) to `CompiledModel` (LiteRT 2.3.2) changes on a phone | A measured table on a Galaxy S26: three models (detection, pose, segmentation), the CPU, GPU and NNAPI rows of 1.4.0 and the CPU, GPU and NPU rows of 2.3.2, output agreement on five photos, and what a wrapper would have to change for each row; dated 2026-11-10 | [interpreter-vs-compiledmodel/README.md](interpreter-vs-compiledmodel/README.md) |
-| Restructure a sample into Compose + MVVM for a litert-samples PR | The second-pass guide | [docs/COMPOSE_MVVM_SAMPLE_GUIDE.md](docs/COMPOSE_MVVM_SAMPLE_GUIDE.md) |
+| Restructure a sample into Compose + MVVM | The Compose + MVVM guide | [docs/COMPOSE_MVVM_SAMPLE_GUIDE.md](docs/COMPOSE_MVVM_SAMPLE_GUIDE.md) |
 | Work on this repository itself | Module layout, build, how model files reach the device, conventions | [CLAUDE.md](CLAUDE.md) |
 
 ## Rules that fail on a real device when broken

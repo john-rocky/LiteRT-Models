@@ -79,14 +79,14 @@ measured at RTF 0.30 on this device class, so the LiteRT path is ~1.6× faster.
 
 ### GPU (v3dv WebGPU) status — measured on the Pi 5, 2026-08-06
 
-With Mesa built from git (blogpost Step 7; v3dv Vulkan 1.3, driver 26.2.99,
+With Mesa built from git (v3dv Vulkan 1.3, driver 26.2.99,
 `V3D_WEBGPU_OVERRIDE=1`): the static-chunk vocoder
 (`out/kitten_vocoder_static80.tflite`) **compiles and runs fully accelerated**
 (`is_fully_accelerated=True`) with output corr 0.9997 vs CPU (fp16-class
 divergence). The dynamic vocoder does not compile (the GPU delegate requires
 static shapes — same as the container pre-check), and the fused-LSTM
-predictor/prosody graphs are CPU-only. The known gpu-backend OOM did not
-reproduce on these graphs. Per the blogpost's own guidance the CPU is faster on
+predictor/prosody graphs are CPU-only. No gpu-backend out-of-memory
+error occurred on these graphs. The CPU is faster on
 this board; the all-CPU config above is the recommended deployment.
 
 ### One-command benchmark (Raspberry Pi)

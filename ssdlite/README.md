@@ -4,8 +4,7 @@ Real-time object detection using **SSDLite320-MobileNetV3-Large** (torchvision, 
 on LiteRT CompiledModel GPU.
 
 A lightweight (**0.59 GMACs**) detector that converts **patch-free** through
-litert-torch — the cleanest path for an official LiteRT sample — and fills the
-GPU detector slot with a model fast enough for live camera use.
+litert-torch and is fast enough for live camera use.
 
 ## Features
 

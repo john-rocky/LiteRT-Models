@@ -69,7 +69,7 @@ hf download Qwen/Qwen3-Embedding-0.6B --local-dir ./Qwen3-Embedding-0.6B
 python build_qwen3emb.py --L 128     # CPU parity + qwen3emb_gpu.tflite (fp32)
 python check_qwen3emb.py             # op-check (GPU-CLEAN) + cast to qwen3emb_gpu_fp16.tflite
 python make_fixture.py               # probe_input.bin + ref_out.npy for a device probe
-# device probe with litert-gpu-probe, then:
+# run the graph on the device with probe_input.bin and pull its output (probe_out_0.bin), then:
 python compare_probe.py probe_out_0.bin
 ```
 

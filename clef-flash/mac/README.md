@@ -196,7 +196,7 @@ zsh scripts/take.sh t1      # saves your Mac, sets the scene's opening, runs the
 
 On the Mac it was tested on, a take was 18.2 s at 1920 x 1080, 30 frames per second, with no sound, and both checks passed. Scene M answered "execute now" (0.515) in 2,981 ms; Calculator quit and both drafts closed, each read back (0.245 s in all), while the TV app and the music went on; all 15 questions got the expected answer. Scene D answered "ask a clarifying question" (0.815) in 2,947 ms, "Which Draft? draft_1 or draft_2", and nothing changed; 12 of its 15 questions got the expected answer, as on dev (both drafts answered as targets, draft_1 as closing). The CPU run of the take's two requests gave the same most likely option on all 30 questions, every probability within 5.8e-6. These two request times are one press each with the screen recorder running, not the medians of the speed table (2,800.4 and 2,796.2 ms for the same commands).
 
-On a Mac that runs other GPU work, three environment variables let the scripts wait for a quiet machine and time the scenes inside a lock: `MAC_WAIT_CMD` and `MAC_HOLD_CMD` (command prefixes) and `MAC_LOCK_FILE`. Unset, the scripts wait for nothing.
+On a Mac that runs other GPU work, three optional environment variables let the scripts wait until your machine is quiet and time the scenes while your own lock is held: `MAC_WAIT_CMD` and `MAC_HOLD_CMD` (command prefixes that you supply) and `MAC_LOCK_FILE` (your lock file). Unset, the scripts wait for nothing.
 
 `--tag <name>` runs the app for scripts: the window appears when the model is ready, ignores the mouse, and takes its input from `scripts/drive_editor.py` (the same handlers as your keys and clicks). Every Decide is written to `out/<name>_manual.run.json`.
 

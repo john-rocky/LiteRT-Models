@@ -32,9 +32,9 @@ and each one passes the parity bar at it on the Galaxy S26 (see Measured). The l
 `--es precision fp32` compiles every graph at FP32 instead. A graph file whose size is one the
 repository published before that rewrite (L512 1,264,068,368 B, L1024 1,269,023,216 B, L2048
 1,285,227,888 B) runs at FP32. The default GPU precision (float16 activations) is never used: with
-the conversion run's original kernel it gave non-finite outputs on the S26 GPU and on desktop
+the conversion's original kernel it gave non-finite outputs on the S26 GPU and on desktop
 Metal, and the published graphs stay finite at it but miss the parity bar on desktop Metal (L128:
-max |Δp| 0.0332, mean 3.59e-3; conversion run). **Run on** chooses the backend: GPU (the
+max |Δp| 0.0332, mean 3.59e-3; measured during conversion). **Run on** chooses the backend: GPU (the
 default), NPU (Qualcomm HTP, for the row graphs of up to 256 tokens; see [NPU](#npu-qualcomm-htp))
 or CPU (four threads). The app keeps that choice for the next launch. When a GPU graph cannot be
 compiled, the app runs on CPU and shows the GPU error; when a graph cannot be compiled for the NPU,
@@ -167,7 +167,7 @@ kB available right before the compile, with sharing below that; a compiled pair 
 | without sharing | 429.6 ms | 116.0 ms | 62.0 ms | 2.51 GB | 6.81 GB |
 | with sharing | 623.3 ms | 152.3 ms | 92.9 ms | 5.44 GB | 3.01 GB |
 
-Other apps' memory counts: in one demo take with background apps left open, Android reported less
+Other apps' memory counts: in one demo recording with background apps left open, Android reported less
 than 6,500,000 kB at startup, and the bundled ticket ran on the GPU rows (L256 + L128) in 475 ms
 instead of on the unshared pair.
 
@@ -343,7 +343,7 @@ MemAvailable and VmHWM the process's peak resident memory, in GB of 1,000,000 kB
   | L2048 | 1,803.5 ms | 1,789–1,821 | 8 | not logged |
 
   At FP32 the same rows take 137.8 ms on L128 and 272.1 ms on L256 (n 30 and 40), measured on
-  the conversion run's previous build of those two graphs; at `FP16_WITH_FP32_ACCUM` that build
+  a previous build of those two graphs; at `FP16_WITH_FP32_ACCUM` that build
   gives the published files' probabilities on every check row.
 - **When the GPU clock ceiling falls:** 3–8 s into back-to-back calls it fell from 1,300 MHz, in
   most legs to 578–902 MHz, and a call then took 1.7–2.1 times as long: L256 330.2 ms instead of
@@ -387,7 +387,7 @@ MemAvailable and VmHWM the process's peak resident memory, in GB of 1,000,000 kB
   | L256 on the NPU | 172 | 166/166 | 5/6 | 0.0134 | 1.35e-3 |
 
   The one near-tie that flips is `own_sensor_08/alert` (oracle gap 8e-5). The L64, L128 and L256
-  gates give the same probabilities on every row as the conversion run's previous build of those
+  gates give the same probabilities on every row as a previous build of those
   graphs. Every graph runs whole on the GPU delegate in one partition (L64 3,912 nodes, L128 4,759,
   L256 6,019, L512 8,515, L1024 13,555, L2048 23,635; the Ls128 pair 4,975 + 3,965, the Ls256 pair
   6,235 + 3,965). On the NPU the HTP takes 3,911 of L64's 3,912 ops, 4,758 of L128's 4,759 and
@@ -424,7 +424,7 @@ author's fp32 model on the same request gives billing 0.9256, refund 0.9459 and 
 
 JVM tests compare the Kotlin host with the author's fp32 oracle (request → rows, head, answers,
 and the whole pipeline with stand-in graphs for the rows and for the pair) and check the planner,
-window, sharing and default-install rules. They read the conversion run's reference data and skip
+window, sharing and default-install rules. They read reference data made at conversion and skip
 without it; see [scripts/TEST_DATA.md](scripts/TEST_DATA.md). On a desktop JVM 17 the rows, decide
 and option indices equal the oracle on 402/402 questions (`usage.input_tokens` 377/377), the head
 stays within max |Δp| 2.98e-7 of it, and `to_answers` gives the oracle's answers on 402/402. On the

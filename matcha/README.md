@@ -87,9 +87,9 @@ the up-path transformer (input |x|~60) collapses its residual (device output ±0
 **0.006**), giving a NaN/garbled mel. Critically, the **same transformer block converted as a
 standalone graph computes correctly on the GPU** (corr **0.984**) — so it is a *graph-fusion/scheduling*
 bug, not a bad op (every individual op — GroupNorm-4D, Mish, SnakeBeta, ZeroStuffConvT1d, the manual
-masked attention — verified correct on Mali via on-device tap dumps). It is **not** the row-147 fp16
-variance-overflow class (the `SafeLayerNorm` scale-before-square fix does not help) nor C29 (the first
-all-NaN mel *was* the multi-axis `mean((2,3))` → fixed with split `mean(3).mean(2)`).
+masked attention — verified correct on Mali via on-device tap dumps). It is **not** an fp16
+variance overflow (the `SafeLayerNorm` scale-before-square fix does not help), and not the multi-axis mean
+problem: the first all-NaN mel *was* the multi-axis `mean((2,3))`, fixed with split `mean(3).mean(2)`.
 
 The clean fix is host-side: the decoder on CPU is exact and keeps the whole pipeline **realtime
 (RTF ~0.8 on Pixel 8a)** since the GPU vocoder dominates wall time anyway. text encoder + vocoder

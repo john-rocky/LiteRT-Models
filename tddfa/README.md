@@ -33,7 +33,7 @@ width**. The BFM 68-keypoint bases + parameter mean/std are tiny (~42 KB, bundle
 ## Build & run
 
 ```bash
-python build_tddfa.py           # -> tddfa_mb1_fp16.tflite + recon-asset bins (needs ~/clipconv, litert-torch)
+python build_tddfa.py           # -> tddfa_mb1_fp16.tflite + recon-asset bins (needs litert-torch)
 # put the .tflite + tddfa_*.bin in app/src/main/assets/  (bundled in the APK; also on Hugging Face)
 ./gradlew :app:installDebug
 ```

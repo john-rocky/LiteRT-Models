@@ -118,7 +118,7 @@ The MainActivity auto-detects language from the selected voice prefix
   `KokoroSynthesizer.kt` for benchmarking — Pixel 8a may route to GPU/NPU.
 - StyleTTS2 has a transformer text encoder + duration predictor + HiFi-GAN style
   vocoder. The vocoder is CNN-heavy and would benefit from a TFLite GPU split if
-  CPU inference proves insufficient. See task tracker for the conversion plan.
+  CPU inference proves insufficient.
 - Voice `.bin` files contain a 3D array `[N_lengths, 1, 256]` where the first axis
   is indexed by token length — the model expects a length-conditioned style.
 

@@ -14,7 +14,7 @@ they share a color; the object "pops out" without any labels or segmentation.
 
 ## GPU re-authoring (proven ViT recipes)
 
-- **4D attention (C12)**: the fused-qkv attention is split into q/k/v and reshaped
+- **4D attention**: the fused-qkv attention is split into q/k/v and reshaped
   to `[1, heads, N, d]` (≤4D), then manual `softmax(qkᵀ/√d)·v` — the delegate
   rejects the native 5D head-split reshape.
 - **SafeLayerNorm**: the deviation is scaled by 1/64 before squaring so the

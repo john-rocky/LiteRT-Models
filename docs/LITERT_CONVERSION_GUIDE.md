@@ -153,7 +153,7 @@ repository dated before 2026-08 may be run()-only: ormbg's "~10 ms/frame on a Pi
 ISNet, ~320 GFLOPs) measured 246 ms with the readback on 2026-09-05 (`ormbg/INTEGRATION.md`); DIS
 quotes "~11 ms" for the same shape and has not been re-measured. DINOv2 ViT-S/14 has the same
 signature: "~8 ms" in its Pixel 8a conversion note against 53.58 ms on a Galaxy S26 GPU with the
-readback (`npubench`, 2026-08) — the S26 GPU is not 6× slower than a Pixel 8a, so the note is the
+readback ([`npubench`](../npubench/), 2026-08) — the S26 GPU is not 6× slower than a Pixel 8a, so the note is the
 enqueue. Not re-measured (2026-09-08).
 
 ## Three PyTorch → Android routes on one model (measured 2026-09-05)
@@ -174,7 +174,7 @@ One model (conv stem + `nn.MultiheadAttention` block + head, 1×3×224×224, ran
 | attention re-expressed in 4-D `(B, heads, N, head_dim)`, same weights | fully accelerated, default fp16 | 2.8e-3, argmax 9/9 |
 | same 4-D graph, `GpuOptions(enforce_f32=True)` | fully accelerated | 3.6e-7 |
 
-Android side: `org.pytorch:executorch-android:1.4.0` ships only `XnnpackBackend`; `onnxruntime-android` 1.29.0's NNAPI provider loads on an API 36 emulator but NNAPI is deprecated from Android 15; `com.google.ai.edge.litert:litert:2.2.0` gives GPU/NPU through `CompiledModel.Options`. Write-up with the emulator numbers: pending publication — until then see the naming table in [LiteRT or TensorFlow Lite? The names](litert-names.md) <!-- TODO: replace this in-repo anchor with the published article URL -->
+Android side: `org.pytorch:executorch-android:1.4.0` ships only `XnnpackBackend`; `onnxruntime-android` 1.29.0's NNAPI provider loads on an API 36 emulator but NNAPI is deprecated from Android 15; `com.google.ai.edge.litert:litert:2.2.0` gives GPU/NPU through `CompiledModel.Options`. See the naming table in [LiteRT or TensorFlow Lite? The names](litert-names.md).
 
 ## Model-Specific Notes
 
@@ -265,7 +265,7 @@ Converter: litert-torch. Most complex conversion in the repo — 9 patches requi
 
 ### Roboflow Soccer (YOLOv8x detect + YOLOv8x pose)
 
-Sister project: `~/Downloads/SoccerAIDemo`. Ports Roboflow's
+Ports Roboflow's
 [Soccer AI](https://github.com/roboflow/sports/tree/main/examples/soccer) end-to-end
 to Android (player detection + 32-keypoint pitch detection + ByteTrack + SigLIP
 team classification + radar via DLT homography).
@@ -348,7 +348,7 @@ Lessons worth keeping:
   the graph. Lets Kotlin use the proven `CompiledModel.writeFloat`/`readFloat` path (the int
   TensorBuffer path in litert 2.1.3 is fiddlier). Small ids are exact in fp32.
 - **CPU, not GPU.** Op-check shows `EQUAL`, `SELECT_V2`, `CAST`, and **>4D ×12** (MHA head-split 5D,
-  the same C12 fused-attention shape as DA3/MoGe). So `CompiledModel.Options(Accelerator.CPU)`. To
+  the same fused-attention shape as DA3/MoGe). So `CompiledModel.Options(Accelerator.CPU)`. To
   reach GPU you'd decompose attention to 4D + drop the eq/select — not worth it for a rare fallback.
 - **The I/O contract lives in two places** — keep the exporter and `NeuralG2p.kt` in sync:
   `char_repeats=3` input expansion (`[<lang>] + id×3 + [<end>]`) and the **CTC greedy decode**
@@ -367,7 +367,7 @@ CPU RVQ. Two walls (device-verified on Pixel 8a):
 1. **ConvTranspose1d.** The real DAC decoder (`upsampling_ratios [8,5,4,2]`, kernel = 2·ratio) does NOT
    convert: the odd **stride-5** transposed conv fails legalization (`mhlo.convolution` `lhs_dilation=5`,
    "explicitly marked illegal"); even strides emit `TRANSPOSE_CONV` which Mali rejects. **Fix =
-   `ZeroStuffConvT1d`** (the DA3 zero-stuff C20 trick generalized to 1D, kernel = 2·stride): nearest-upsample
+   `ZeroStuffConvT1d`** (the DA3 zero-stuff trick generalized to 1D, kernel = 2·stride): nearest-upsample
    ×S **in 2D** (`x.unsqueeze(2)` → `F.interpolate(size=(1,L·S),"nearest")` → squeeze — the **1D** interpolate
    lowers to `GATHER_ND`, 2D → clean `RESIZE_NEAREST_NEIGHBOR`) × a constant mask buffer (1 at `::S`) → `conv1d`
    with `weight.flip(2).transpose(0,1)`, `padding=K-1` → crop `[P : P+((L-1)·S+K-2P+out_pad)]`. Numerically
@@ -453,7 +453,7 @@ catalog:
   into the step graph and concatenating all outputs into ONE tensor (one invocation, one
   readback per frame) recovered ~8 ms/frame; Adreno runs the same graphs ~10× faster.
 
-### Mimi (Kyutai 2024 codec) — the C33 generalization test (and its negative result)
+### Mimi (Kyutai 2024 codec) — the fused-transformer collapse test (and its negative result)
 
 Converter: litert-torch. Mimi (Kyutai/Moshi streaming codec, 24 kHz/12.5 Hz, hidden 512) is structurally a
 codec with **two 8-layer LLM-style Transformers** in the path (`encoder_transformer`, `decoder_transformer`),
@@ -473,12 +473,12 @@ ELUs were a `SELECT×13` blocker; EXP is GPU-clean); downsample `replicate`-pad�
 (tflite PAD is constant-only, replicate emits `GATHER_ND`). RVQ (split: 1 semantic + 31 acoustic, Euclidean
 argmin)→**CPU** (int64 + EMBEDDING_LOOKUP, Mali-rejected; `MimiRvq.kt`, validated vs torch).
 
-**On-device result (Pixel 8a) — C33 does NOT generalize.** The decoder transformer's residual stream reaches
+**On-device result (Pixel 8a) — the Matcha collapse does NOT generalize.** The decoder transformer's residual stream reaches
 **|x|=27**. On device it computes to corr **0.70** vs CPU — but **identically standalone and fused**
 (standalone 0.6995 ≈ in-fused-graph tap 0.6987, same absmax 17.5), so this is **fp16 precision loss in the
 large-magnitude residual** (L7 damps 27→4.4 via near-cancellation the fp16 compute can't hold), **NOT** a
-fusion collapse. So the Matcha C33 bug is **diffusers-specific**, not a broad transformer-fusion bug. Key
-differences from Matcha's C33: (a) standalone == fused here (Matcha: standalone 0.984, fused 0.006);
+fusion collapse. So the Matcha bug is **diffusers-specific**, not a broad transformer-fusion bug. Key
+differences from the Matcha bug: (a) standalone == fused here (Matcha: standalone 0.984, fused 0.006);
 (b) **fp32 and fp16 models give identical device output** (the LITERT_CL delegate computes fp16 internally
 regardless of stored precision); (c) `SafeLayerNorm`/sigmoid-GELU/safe-bias **hardening does not help** (it is
 residual-accumulation cancellation, not a single op). The SEANet **convs are fp16-exact on GPU** (decoder-only
@@ -534,11 +534,11 @@ Pixel 8a: det 777/777 + rec 827/827 LITERT_CL, ~9ms each, a 3-line image read 3/
 
 **Two blockers, both re-authored (per-graph tflite-vs-torch corr 1.0):**
 1. **Detector DB head `ConvTranspose2d` (2× k2s2)** → **`ZeroStuffConvT2d`** = the 2D generalization of the
-   1D `ZeroStuffConvT1d` (DAC C20/C32): `F.interpolate` nearest ×s × a stride zero-stuff mask + flipped
+   1D `ZeroStuffConvT1d` (DAC): `F.interpolate` nearest ×s × a stride zero-stuff mask + flipped
    `conv2d(padding=k-1)` + crop. `TRANSPOSE_CONV` is Mali-rejected (#1061); this is RESIZE_NEAREST + MUL +
    CONV_2D, numerically exact (corr 1.0). Reusable for any deconv-upsample CNN head (seg/detection). Guard:
    skip the training-only DB `thresh` branch's ConvTranspose2d (not hit at inference).
-2. **Recognizer SVTR `Attention` fused-QKV 5D reshape** `(B,N,3,heads,hd)` [the C12 pattern] → split q/k/v
+2. **Recognizer SVTR `Attention` fused-QKV 5D reshape** `(B,N,3,heads,hd)` → split q/k/v
    to 4D `(B,heads,N,hd)` (numerically identical). The port already drops the NRTR autoregressive branch →
    pure CTC. char_num = dict(18383) + blank + space = 18385; CTC layout = ['blank'] + dict + [' '].
 
@@ -759,7 +759,7 @@ identity). `Token2Feature`'s `ConvTranspose2d` (2× upsample) → `ZeroStuffConv
 ### NAFNet (image restoration) — pure CNN, and the SafeLayerNorm fp16-overflow fix
 
 NAFNet (ECCV 2022, MIT) = a U-Net of NAFBlocks, **no activation functions** (SimpleGate = channel-split
-multiply). Pure CNN → Bucket-1. GoPro-width32 (deblur, 17M). Converts GPU-clean and runs fully on the GPU
+multiply). Pure CNN. GoPro-width32 (deblur, 17M). Converts GPU-clean and runs fully on the GPU
 (`2179/2179` LITERT_CL, Pixel 8a ~42 ms, fp16 38 MB), **device-vs-torch corr 1.0** — but only after the
 SafeLayerNorm fix. Three numerically-exact re-authorings: `AdaptiveAvgPool2d(1)` → `mean(3).mean(2)`;
 `Conv2d(1×1)+PixelShuffle(2)` → Conv2d + depth-to-space `ZeroStuffConvT2d`; and:
@@ -987,7 +987,7 @@ joint (channel×spatial/time) extent will lose fp16 precision on the Mali delega
 instance norms that reduce over a single small axis are safe.** (conv1 itself was corr 1.0 on device — isolate
 norm collapses with a per-stage device tap.) Moonshine encoder otherwise converted GPU-clean via the standard
 RoPE recipe: interleaved `rotate_half` → fixed `q @ P` matmul + baked cos/sin (kills the `x[...,0::2]` GATHER_ND
-+ the `stack` 5D), tanh-GELU, mask→None. `~/Downloads/meeting/asr-work/build_moonshine.py` (reusable RoPE recipe).
++ the `stack` 5D), tanh-GELU, mask→None.
 
 ### SSDLite320-MobileNetV3 (torchvision detector)
 
@@ -1034,7 +1034,7 @@ IoU 0.99**. FP16 recipe = `ai_edge_quantizer` `AlgorithmName.FLOAT_CASTING` +
 
 ## 2026-09-19 addendum — GLiNER2.5 Small (DeBERTa-v3-xsmall boundary extractor) on S26 GPU
 
-Shipped as `litert-community/GLiNER2.5-Small-LiteRT` (windows 128/256/512, fp32 + fp16-weight files, host contract). Run dir with every gate JSON: `<work>/2026-09-19/gliner25-small/`.
+Shipped as `litert-community/GLiNER2.5-Small-LiteRT` (windows 128/256/512, fp32 + fp16-weight files, host contract).
 
 **Graph cut.** Export the dense prefix only (DeBERTa encoder → routing → boundary encoder → boundary query head → per-token/per-query projections) and stop at the first data-dependent op (top-k / `unique` / `nonzero` in the upstream proposer). The host keeps the upstream sparse pool/scorer/decoder (16 tensors, 466 KB) and the word-embedding lookup (`inputs_embeds` input). Emit ONE packed rank-4 leaf `[1,1,1,1108*T+4574]` holding the 17 logical outputs (no `[1,N,C]` fan-out).
 
@@ -1044,9 +1044,9 @@ Shipped as `litert-community/GLiNER2.5-Small-LiteRT` (windows 128/256/512, fp32 
 
 **Precision.** Default GPU precision → NaN from the encoder output (`text_states`) onward; `GpuOptions(precision = FP32)` → exact spans (F1 1.000 on 70 inputs, confidence drift ≤ 3e-6 fp32 / ≤ 2.7e-3 fp16-weights). Same class as PP-OCRv6 above.
 
-**Weight storage.** Dynamic-range int8 (ai-edge-quantizer 0.8.0 `dynamic_wi8_afp32`) compiles nowhere on S26 2.2.0 GPU: full recipe and FULLY_CONNECTED-only recipe both fail with `Unable to parse bc coord for BATCH axis` (catalog D13), while an empty-recipe control compiles — the int8 FC constants themselves are the trigger, even with rank-4 inputs. `FLOAT_CASTING` float16 on the 96 FC weights (+ DEQUANTIZE) compiles fully, F1 unchanged, 54–84 MB vs 98–128 MB. CPU int8 F1 was 0.993–0.995 (evidence only).
+**Weight storage.** Dynamic-range int8 (ai-edge-quantizer 0.8.0 `dynamic_wi8_afp32`) compiles nowhere on S26 2.2.0 GPU: full recipe and FULLY_CONNECTED-only recipe both fail with `Unable to parse bc coord for BATCH axis`, while an empty-recipe control compiles — the int8 FC constants themselves are the trigger, even with rank-4 inputs. `FLOAT_CASTING` float16 on the 96 FC weights (+ DEQUANTIZE) compiles fully, F1 unchanged, 54–84 MB vs 98–128 MB. CPU int8 F1 was 0.993–0.995 (evidence only).
 
-**Android host port (Kotlin, `gliner25/`).** The tokenizer / input construction / sparse decoder were ported to pure Kotlin and checked two ways: JVM unit tests against captured Python inputs and the Python host decoder (195/195 window-input pairs, max confidence diff 4.2e-7), then an in-app gate on the S26 that also compares the ON-DEVICE tokenizer output with the captured Python inputs (70/70 on GPU FP32 and CPU). The second check is not optional: `Pattern.compile(..., Pattern.UNICODE_CHARACTER_CLASS)` passes every JVM test and throws `IllegalArgumentException: UNICODE_CHARACTER_CLASS flag not supported` at tokenizer init on Android — desktop-JVM parity does not prove Android parity for regex-based splitters; spell the Unicode classes out explicitly and use no flags. The upstream default word splitter is `WhitespaceTokenSplitter` (`DEFAULT_WORD_SPLITTER = "whitespace"`), not the `CharLevelSplitter` regex. Cost split on the S26 at s128 (debug build): graph to readback ~12 ms, Kotlin sparse decode ~10 ms after optimization (first port: ~47–58 ms). Two facts from that pass: ~70% of the first port's decode time came from the app being debuggable (non-debuggable build 15.6 ms vs 58 ms, same code) — time host code in a non-debuggable variant before optimizing it; the rest went with flat primitive buffers, cached tensor views, primitive stable sorts and a small persistent worker pool, with reduction order and top-k/tie semantics untouched (confidences bit-identical on device). A fast steady state is not what the user sees: the first request after launch still ran cold (decode 56.6 ms, tokenize+embed 21.6 ms vs ~7 ms / ~3 ms hot) because only the graph was warmed. Repeating the full pipeline 12 times before the UI reports Ready (0.5–0.6 s at startup) brought the first request to 25–38 ms total; measure it screen-on — with the screen off the S26 power-saves and the same first request is 1.5–2x slower. Evidence: `<work>/2026-09-19/gliner25-android/`.
+**Android host port (Kotlin, `gliner25/`).** The tokenizer / input construction / sparse decoder were ported to pure Kotlin and checked two ways: JVM unit tests against captured Python inputs and the Python host decoder (195/195 window-input pairs, max confidence diff 4.2e-7), then an in-app gate on the S26 that also compares the ON-DEVICE tokenizer output with the captured Python inputs (70/70 on GPU FP32 and CPU). The second check is not optional: `Pattern.compile(..., Pattern.UNICODE_CHARACTER_CLASS)` passes every JVM test and throws `IllegalArgumentException: UNICODE_CHARACTER_CLASS flag not supported` at tokenizer init on Android — desktop-JVM parity does not prove Android parity for regex-based splitters; spell the Unicode classes out explicitly and use no flags. The upstream default word splitter is `WhitespaceTokenSplitter` (`DEFAULT_WORD_SPLITTER = "whitespace"`), not the `CharLevelSplitter` regex. Cost split on the S26 at s128 (debug build): graph to readback ~12 ms, Kotlin sparse decode ~10 ms after optimization (first port: ~47–58 ms). Two facts from that pass: ~70% of the first port's decode time came from the app being debuggable (non-debuggable build 15.6 ms vs 58 ms, same code) — time host code in a non-debuggable variant before optimizing it; the rest went with flat primitive buffers, cached tensor views, primitive stable sorts and a small persistent worker pool, with reduction order and top-k/tie semantics untouched (confidences bit-identical on device). A fast steady state is not what the user sees: the first request after launch still ran cold (decode 56.6 ms, tokenize+embed 21.6 ms vs ~7 ms / ~3 ms hot) because only the graph was warmed. Repeating the full pipeline 12 times before the UI reports Ready (0.5–0.6 s at startup) brought the first request to 25–38 ms total; measure it screen-on — with the screen off the S26 power-saves and the same first request is 1.5–2x slower.
 
 ### Sopro v2 turbo (zero-shot voice-cloning TTS) — domain gates for reduced precision, exact right-padding of causal conv stacks, the fp32-FFT host trap
 
@@ -1061,7 +1061,7 @@ exactly 10 s (speaker mel [1,80,1001], Whisper mel [1,80,1002] → 235 tokens, r
 AR prefill P_MAX 256 + step CAP 1024 with the packed KV on the host (dia2 / Pocket TTS pattern; a 2-signature
 merged file shares the weights: 223 MB vs 421); acoustic buckets (T,N) = (2048,512) and (4096,1024) selected
 by the actual length; vocoder offline bucket 1024 frames or streaming 64-frame chunks (start 64→37, step
-64→64, flush →27, exact vs offline: max err 3.9e-4). Mac CPU checks only so far (device run pending):
+64→64, flush →27, exact vs offline: max err 3.9e-4). Mac CPU checks:
 fp32 teacher-forced waveform corr ≥ 0.99999 (24 utterances + 4 long), AR replay 2920/2920, semantic tokens
 235/235; the free-running LiteRT pipeline with the same NumPy sampler and seed reproduces the PyTorch token
 sequences 24/24.
@@ -1144,11 +1144,11 @@ Shipped as `litert-community/GLiFormer-Large-NER-LiteRT` (s128 single graph; s25
 
 **Graph cut for the NER path of a multi-head GLiFormer checkpoint.** `gliner_config.json`: `backbone_type deberta_2d`, `model_type gliformer-layout`, `use_layout true` — but `LayoutDebertaModel.forward(bbox=None, layout_input_mask=None, page_token_ids=None)` skips the spatial and page embeddings and the layout attention bias, and `predict_entities` on plain text passes none of them; export the text path only and assert those arguments are `None` in the source trace. NER = `NERHead(AnchoredSpanExtractionHead)`: parent anchor (`[SCHEMA]`, A = 1), `anchor_modeling linear` over the C `[ENTITY]` label embeddings, `AnchoredSpanScorer` → `(BN, L, C, 3)` start/end/inside logits; `represent_spans false`, so the decoder is `NERDecoder.decode → SpanDecoder.decode_bio_spans_batch → map_results` (pairing + overlap removal on the host, no top-k in the graph). **Do not drop the BiLSTM:** `num_rnn_layers = 1` is an active one-layer bidirectional LSTM over the pooled words (its input projection is already hoisted upstream); the graph unrolls it for the fixed word capacity T with float validity masks (h/c carried through padding, outputs zeroed, the reverse direction starts at the last real word). Inputs: `inputs_embeds [1,N,1024]` (host lookup, embedding LayerNorm stays in the graph, `position_biased_input false`), float `attention_mask [1,N]`, one-hot `text_routing [1,T,N]`, `parent_routing [1,1,N]`, `label_routing [1,5,N]`, `text_mask [1,T]`; one packed leaf `[1,1,T,15]`. DeBERTa relative positions: exact upstream `make_log_bucket_position` (`position_buckets 256`, linear only within ±128) baked as two projected signed-distance tables per layer, `[1,16,2N,64]` each, selected by a rank-4 matmul + skew/reshape/slice — O(N) constants, so s512 fp32 stays at 1.52 GB (< 2 GB flatbuffer wall). CPU parity vs the official fp32 forward: logits max |Δ| 6.3e-5 (s128), 1.3e-4 (s256/s512); 70/70 identical span sets, micro-F1 1.000, fp32 and fp16-weight.
 
-**The unrolled-BiLSTM head is a compile wall on ML Drift (S26, LiteRT 2.2.0), independent of memory.** Full s128 (T = 48, 4,149 ops) compiles: 1 partition, 82 ms, 10/10. Full s256 (14,341 ops) → SIGSEGV during `Initializing OpenCL-based API from graph` (exit 139, `fault addr 0x100000000000000f`). Isolation: encoder-only s256 (1,773 ops) compiles (peak 3.6 GB); head-only s256 (12,558 ops) crashes; the same head with the input projection hoisted (already the case upstream) crashes identically; head with the two recurrent matrices supplied as runtime inputs (14,086 ops) crashes at **570 MB** RSS — so it is not an out-of-memory; head at T = 128 (6,286 ops) crashes too. A synthetic chain of 4,000 or 8,000 elementwise ops fails differently (`status 3`, `Failed to build program executable - Out of host memory`, 53 s / 444 s of compile), so no universal op-count threshold is established; the trigger is the topology of a long unrolled recurrence. Issue candidate with two reproducer graphs (`exports/probes_round5/P2_s256_wfp16.tflite`, `probes_round6`). Escape used: **encoder graph on GPU + head graph on CPU** (routing matmuls inside the head, the host passes hidden states): s256 encoder 176 ms + head 167 ms (one process 410 ms, 4.57 GB resident), s512 encoder 931 ms (battery 41 °C) + head 349 ms. A chunked-LSTM all-GPU route (48-word chunk graph with h/c state I/O, ≈ 14 ms per chunk per direction from the s128 residual) was costed, not built.
+**The unrolled-BiLSTM head is a compile wall on ML Drift (S26, LiteRT 2.2.0), independent of memory.** Full s128 (T = 48, 4,149 ops) compiles: 1 partition, 82 ms, 10/10. Full s256 (14,341 ops) → SIGSEGV during `Initializing OpenCL-based API from graph` (exit 139, `fault addr 0x100000000000000f`). Isolation: encoder-only s256 (1,773 ops) compiles (peak 3.6 GB); head-only s256 (12,558 ops) crashes; the same head with the input projection hoisted (already the case upstream) crashes identically; head with the two recurrent matrices supplied as runtime inputs (14,086 ops) crashes at **570 MB** RSS — so it is not an out-of-memory; head at T = 128 (6,286 ops) crashes too. A synthetic chain of 4,000 or 8,000 elementwise ops fails differently (`status 3`, `Failed to build program executable - Out of host memory`, 53 s / 444 s of compile), so no universal op-count threshold is established; the trigger is the topology of a long unrolled recurrence. Escape used: **encoder graph on GPU + head graph on CPU** (routing matmuls inside the head, the host passes hidden states): s256 encoder 176 ms + head 167 ms (one process 410 ms, 4.57 GB resident), s512 encoder 931 ms (battery 41 °C) + head 349 ms. A chunked-LSTM all-GPU route (48-word chunk graph with h/c state I/O, ≈ 14 ms per chunk per direction from the s128 residual) was costed, not built.
 
 **Memory facts a port must plan for.** A 707 MB fp16-weight s128 graph loads to **2.59 GB resident** on the S26 (fp32 file: 3.24 GB) and peaks at **4.54 GB during compile** (fp32: 5.17 GB); the phone has 11.4 GB total / ~7 GB available. Process cold start to first result 5.0 s (compile 4.7 s), 80 ms afterwards. The CPU head is worse per byte: the 53–56 MB fp16-weight heads load to 2.4 GB (s256) / 4.7 GB (s512), and **fp32 heads do not help** (4.73 GB vs 4.68 GB at s512, 8 % faster) — the per-node materialization of the unrolled recurrence, not fp16 DEQUANTIZE copies, is the cost on both backends. Consequence: s256 is the practical top window in an app; s512 ships for completeness with that caveat.
 
-**Precision.** GPU default precision compiles and returns finite logits but **zero entities** (packed-logit |Δ| 26.8, norm ratio 0.003–0.006); `GpuOptions(precision = FP32)` is exact (score |Δ| ≤ 1.3e-6 fp32, ≤ 2.4e-4 fp16-weight). Same class as GLiNER2.5 (NaN there). No int8 attempted (catalog D13).
+**Precision.** GPU default precision compiles and returns finite logits but **zero entities** (packed-logit |Δ| 26.8, norm ratio 0.003–0.006); `GpuOptions(precision = FP32)` is exact (score |Δ| ≤ 1.3e-6 fp32, ≤ 2.4e-4 fp16-weight). Same class as GLiNER2.5 (NaN there). No int8 attempted.
 
 **Toolchain.** `pytorch_model.bin` (2.30 GB, 506 fp32 tensors) loads under torch 2.12's default `weights_only=True`; `gliformer` 0.1.2 (PyPI, GitHub `b5c0a0fd`) + `gliner` 0.2.29 (pins transformers < 5.17; 5.16.1 used) + litert-torch 0.9.3 / ai-edge-litert 2.1.6 / ai-edge-quantizer 0.8.0 `FLOAT_CASTING` (FC weights only; BATCH_MATMUL relative tables stay fp32). The base encoder card `knowledgator/DeBERTa-large-joint-3000` is not readable (HTTP 401); only the model's Apache-2.0 is asserted.
 
@@ -1172,7 +1172,6 @@ Shipped as `litert-community/GLiNER2.5-Decide-LiteRT` (windows 128/256/512, fp16
 
 ## 2026-09-29 addendum — Laya Multilingual on fp16: the NPU passes after three fp32-exact rewrites, GPU fp16 does not
 
-Evidence: `<work>/2026-09-29/laya-fp16-gate/` (`STATUS.md`, `device/`, `device_zoo/`, `emulation/`).
 Galaxy S26 SM-S942Q, LiteRT 2.2.0, S256 WFP16 graph, 201 fixture rows, thermal status none before each run.
 
 **The shipped graph returns no finite row in fp16.** On the S26 GPU at `Precision.FP16`, on the Hexagon NPU (which
@@ -1237,9 +1236,7 @@ kept in float. Weight-only int8 / int4 does not change NPU speed anyway.
 ## 2026-09-30 addendum — Julia-1 (mmBERT-small decision model) on the S26 GPU: an F32 checkpoint pays for fp16 storage, and fp16 arithmetic changes its answers
 
 Shipped as `litert-community/Julia-1-LiteRT` (S512 and S1024 fp32 graphs, float16 token table, the source
-`tokenizer.json`, Python host, conversion scripts). Evidence: `<work>/2026-09-30/julia1-litert/`
-(`scripts/julia_graph.py`, `scripts/safe_v*.json`, `results/`, `device/`; `card/README.facts.md` names the source file
-of every number). Galaxy S26 SM-S942Q, LiteRT 2.2.0, a debug gate app in the Laya English pattern (captured ids +
+`tokenizer.json`, Python host, conversion scripts). Galaxy S26 SM-S942Q, LiteRT 2.2.0, a debug gate app in the Laya English pattern (captured ids +
 markers from `/data/local/tmp`, raw marker logits back to the Mac). Reference = the author's runtime raw logits on CPU
 FP32; the S512 device rows are all 306 boundary rows (reference top-1 < 0.9) + 400 others = 706.
 
@@ -1285,7 +1282,7 @@ then returned finite rows and different answers:
 
 | Path | Graph + table | Rows | Same argmax | Max Δp | Rows > 0.01 | Warm median ms |
 |---|---|---:|---:|---:|---:|---:|
-| S26 GPU FP32 (session 1) | s512 fp32 + f32 table | 706 | 706 | 0.00005 | 0 | 80.7 |
+| S26 GPU FP32 (run 1) | s512 fp32 + f32 table | 706 | 706 | 0.00005 | 0 | 80.7 |
 | S26 NPU, JIT 34 s, one DispatchDelegate node (1803/1803) | s512 wfp16 + f32 table | 706 | 684 | 0.425 | 296 | 27.7 |
 | S26 NPU, JIT 41 s (1704/1704) | s512 fp32 + f32 table | 706 | 685 | 0.418 | 286 | 29.3 |
 | Mac Metal, `enforce_f32` | s512 fp32 + f32 table | 400 | 400 | 0.00007 | 0 | 11.4 (informational) |
@@ -1314,20 +1311,20 @@ row-scaled graph gave the same wrong answers (374/400, max Δp 0.45, against 375
 emulation to locate an underflow, not to predict a kernel; when the fp16-safe graph is finite on Metal and still wrong,
 the wall is sensitivity and no LayerNorm rewrite moves it.
 
-**S26 GPU timing moves by session on the same graph; report the minimum with the median.** Three S512 GPU FP32 runs
+**S26 GPU timing moves between runs on the same graph; report the minimum with the median.** Three S512 GPU FP32 runs
 of the same file (compile 0.88–0.92 s, 1704/1704 LITERT_CL, median over 701 warm rows):
 
 | Run | Start thermal status / battery | Warm median ms | Min | Max | First call |
 |---|---|---:|---:|---:|---:|
-| session 1, f32 table | 0 / 34.2 °C | 80.7 | 56.3 | 104.1 | 62.9 |
-| session 2 run 1, fp16 table | 0 / 35.7 °C | 111.8 | 56.0 | 134.9 | 57.5 |
-| session 2 run 2, fp16 table, 60 s later | 1 / 38.2 °C | 112.1 | 56.7 | 134.2 | 78.4 |
+| run 1, f32 table | 0 / 34.2 °C | 80.7 | 56.3 | 104.1 | 62.9 |
+| run 2, fp16 table | 0 / 35.7 °C | 111.8 | 56.0 | 134.9 | 57.5 |
+| run 3, fp16 table, 60 s after run 2 | 1 / 38.2 °C | 112.1 | 56.7 | 134.2 | 78.4 |
 
-The start thermal status and battery temperature did not separate the sessions (both started at status 0, 1.5 °C
-apart); the phone had run other work before session 2. The minimum agreed within 0.7 ms across the three runs and the
+The start thermal status and battery temperature did not separate run 1 from run 2 (both started at status 0, 1.5 °C
+apart); the phone had run other work before run 2. The minimum agreed within 0.7 ms across the three runs and the
 first call was fast in all three, so the medians reflect the phone's state during the run (GPU clock and kgsl
 temperature were not captured), not warm-up and not the table file (the host lookup is outside the timed interval: Kotlin loop median 19.0 ms over the f32 table, 23.6 ms with
-`Half.toFloat` over the fp16 table, debug build). S1024 in the same warm session: 100 rows (the 35 typed-decisions
+`Half.toFloat` over the fp16 table, debug build). S1024 on the same warm phone: 100 rows (the 35 typed-decisions
 questions over 512 tokens + 65 others, 18 boundary), 100/100, max Δp 0.0077, median 298.5 ms [155.6, 305.2] at thermal
 status 2. Publish the minimum and the start state next to the median, as the GLiNER2.5-Decide section says; a median
 alone does not reproduce.
@@ -1335,9 +1332,7 @@ alone does not reproduce.
 ## 2026-10-01 addendum — Open Decision (DeBERTa-v3-large typed decisions, com-kotobalabs/open-jev-deberta-v3-large) on the S26 GPU: the GLiNER2.5 shaped-DeBERTa layer reuses as is, the mask constant is the fp16 NaN but not the fp16 wall, and the NPU prepare runs out of memory at S512
 
 Shipped as `litert-community/Open-Decision-DeBERTa-v3-Large-LiteRT` (S256 and S512 fp16-weight graphs, float16
-word table, the source `tokenizer.json`, Python host, Kotlin snippet, conversion scripts). Evidence:
-`<work>/2026-10-01/openjev-deberta-litert/` (`scripts/graph.py`, `results/`, `device/`;
-`card/README.facts.md` names the source file of every number). Reference = the checkpoint's own
+word table, the source `tokenizer.json`, Python host, Kotlin snippet, conversion scripts). Reference = the checkpoint's own
 `typed_decisions` package (CPU fp32, transformers 4.57.6) on the author's public test files
 (`kotoba-lang/typed-decisions`: 1,809 requests / 4,327 questions, 1,830 of them boundary = top-1 < 0.9).
 
@@ -1401,10 +1396,9 @@ exotic characters (an IPA "ꜜ" → `[UNK]` vs byte pieces), so a port must foll
 
 ## 2026-10-02 addendum — ModernBERT-Ja-310M Decision (argos1111/modernbert-ja-310m-jev, Japanese cross-encoder) on the S26 GPU and NPU: the Laya ModernBERT cut as a one-logit pair scorer, the NPU keeps every answer but one probability by 0.0113, and fp16 computation still moves answers after the exact rewrites
 
-Shipped as `mlboydaisuke/ModernBERT-Ja-310M-Decision-LiteRT` (CC BY-SA 4.0, the source weights' license, so not litert-community;
+Shipped as `mlboydaisuke/ModernBERT-Ja-310M-Decision-LiteRT` (CC BY-SA 4.0, the source weights' license;
 S256 and S512 fp16-weight graphs, float16 token table, the source `tokenizer.json`, Python host, Kotlin block, the debug gate app,
-conversion scripts). Evidence: `<work>/2026-10-02/modernbert-ja-decision-litert/` (`scripts/graph.py`,
-`results/`, `device/`; `card/README.facts.md` names the source file of every number). Galaxy S26 SM-S942Q, LiteRT 2.2.0, a debug
+conversion scripts). Galaxy S26 SM-S942Q, LiteRT 2.2.0, a debug
 gate app in the Laya English pattern. Reference = the card's own transformers snippet with transformers 5.17.0 (the author's
 version) on CPU FP32: 547 requests / 621 questions / 2,357 pairs (JGLUE v1.3 test 250 JNLI + 250 JCommonsenseQA, the author's
 16 hand-written items and 12-question example, 30 invented Japanese requests; 123 boundary questions with top-1 < 0.9).
@@ -1487,8 +1481,7 @@ transformers version (the author trained and ran with bf16 autocast).
 ## 2026-10-02 addendum — GLiClass-Edge v3.0 (ModernBERT ettin-encoder-32m zero-shot classifier) on the S26 GPU and NPU: the label read-out is one routing matmul, `torch.matmul` lowers below rank 4, and a LayerNorm pre-scale makes fp16 close but not exact
 
 Shipped as `litert-community/GLiClass-Edge-v3.0-LiteRT` (S128 / S256 graphs, fp32 and fp16-weight, float16 token
-table, Python host, Kotlin snippet, conversion scripts, the Android sample). Evidence:
-`<work>/2026-10-02/gliclass-edge-litert/` (`card/README.facts.md` names the source of every number).
+table, Python host, Kotlin snippet, conversion scripts, the Android sample).
 Reference = pip `gliclass` 0.1.20 on CPU fp32 (it needs transformers ≥ 5): 552 requests (SemIf authored144, ag_news
 test 200, banking77 test 200 as 25-label own subsets, the card's 2, invented 6), 482 fit 128 tokens.
 
@@ -1529,7 +1522,7 @@ The Kotlin host matches Python `tokenizers` on 552/552 oracle strings and 261/26
 
 ## 2026-10-02 addendum — GLiNER2.5 Multi (mDeBERTa-v3-base boundary extractor) on S26 GPU + NPU
 
-Shipped as `litert-community/GLiNER2.5-Multi-LiteRT` (windows 128/256/512, fp16-weight + fp32 graphs, fp16 + fp32 host tables, host contract, Python host). Run dir with every gate JSON: `<work>/2026-09-19/gliner25-multi/` (runs on 2026-09-19 and 2026-10-02).
+Shipped as `litert-community/GLiNER2.5-Multi-LiteRT` (windows 128/256/512, fp16-weight + fp32 graphs, fp16 + fp32 host tables, host contract, Python host). Measured on 2026-09-19 and 2026-10-02.
 
 **Recipe reuse.** The GLiNER2.5 Small graph type (dense prefix, rank-4 attention, baked log-bucket relative positions, one packed output) exported mDeBERTa-v3-base (hidden 768, 12 layers, vocab 250,112) on the first attempt at all three windows; packed length `1492·T+6494`, 1,148–1,149 ops after fp16 weight casting, no ML Drift rejection. Only the hard-coded dimensions and the sparse-decoder parameter list (traced, 16 tensors, 860,676 B) changed.
 
@@ -1541,7 +1534,7 @@ Shipped as `litert-community/GLiNER2.5-Multi-LiteRT` (windows 128/256/512, fp16-
 
 **Tensor-gate tolerance for prefix sums.** `content_prefix` (cumulative sum, |ref| up to 418) tripped an absolute 1e-3 gate with a 2.5e-6 relative difference (one of 1,360 input × output pairs at s512). Rule adopted: pass when max|diff| ≤ max(1e-3, 1e-4 · max|ref| of that output); spans and confidences remain the primary gate.
 
-**Process traps measured this run.** (1) A workspace-write sandbox blocks Metal device creation (`SIGSEGV` in `ml_drift::metal::CreateGpuInfoFromMetalDevice` before any inference); run Metal predictor checks outside the sandbox. (2) Under the S26 secure keyguard an `am start` check activity needs `setShowWhenLocked(true)` + `setTurnScreenOn(true)` to be top-resumed. (3) s256 / s512 GPU medians rise 1.5–2.1× within one 75–80-input job (63.5 → 93.0 ms, 200.9 → 422.5 ms, thermal status 0 → 1–2); publish the cool opening value and the sustained median with their conditions.
+**Process traps measured this run.** (1) A sandbox that blocks Metal device creation causes a `SIGSEGV` in `ml_drift::metal::CreateGpuInfoFromMetalDevice` before any inference; run Metal predictor checks outside the sandbox. (2) Under the S26 secure keyguard an `am start` check activity needs `setShowWhenLocked(true)` + `setTurnScreenOn(true)` to be top-resumed. (3) s256 / s512 GPU medians rise 1.5–2.1× within one 75–80-input job (63.5 → 93.0 ms, 200.9 → 422.5 ms, thermal status 0 → 1–2); publish the cool opening value and the sustained median with their conditions.
 
 **Japanese.** The official `word_splitter="char"` is the caller's choice (no detector); the processor appends `.` after `。`, so a 48-slot window holds 47 Japanese characters. Upstream organization recall on ten early Japanese sentences was 4/10 — upstream behaviour, preserved by the conversion (the gate is agreement with the official implementation, not accuracy).
 
@@ -1612,9 +1605,7 @@ nodes in one partition, then lmkd reclaimed memory ("min2x watermark is breached
 process before the compile finished. The process's VmHWM reached 5,579,828 kB; the lmkd line shows 1,742,792 kB
 resident and 6,996,624 kB swapped, with MemAvailable 6.6 GB just before. lmkd reclaimed 68 other processes in the
 same window. On the Mac the 4B needs desktop-class memory: 20.1–21.1 GB after compiling on the GPU at FP32
-precision (peak 37.1–38.8 GB) and 14.9–16.7 GB on the CPU. Evidence (conversion run): `results/litert_{gpu_f32,cpu}_rows_L1024_v*.json`,
-`results/quant_recipes.json`, `results/litert_gpu_f16_rows_L1024_v*.json`, `results/timing_mac_r7_4b.json`,
-`device/r6/kev_s26_r6_E_4b.kill_lines.txt`.
+precision (peak 37.1–38.8 GB) and 14.9–16.7 GB on the CPU.
 
 **The tokenizer is the checkpoint's own `tokenizer.json`, not the base model's.** The author's oracle tokenizes with
 transformers 5.17.0 `Qwen2Tokenizer`, which builds its pre-tokenizer in code: the Qwen2 split regex without `\p{M}`,
@@ -1625,7 +1616,7 @@ and merges but a regex with `\p{M}` and 22 added tokens; raw `tokenizers` on it 
 probe strings (Devanagari, `<think>`, `<tool_response>`, `<tts_pad>`). The fixture's 2,038 user strings give
 identical IDs with either file, so a 402/402 row parity cannot tell them apart; only the probes do. The Kotlin host
 reads the Kev file as it is (regex, added tokens, vocabulary, merges) and matches `AutoTokenizer` on 54/54 probes on
-the JVM and on the S26. Evidence: `r1_evidence/probe_three.py`, `r1_evidence/probe_added.py`.
+the JVM and on the S26.
 
 **The split regex follows different Unicode rules in onig, java.util.regex and ICU.** onig's case-insensitive
 contractions fold `ſ` (U+017F): `'ſtuff` splits as `'ſ` + `tuff`. Java's `(?i)` folds ASCII only, so the port spells
@@ -1633,8 +1624,7 @@ the class out (`'[sSſ]`, written `ſ` in the source). `\s` becomes onig's White
 because Java's `\s` is ASCII-only and Android rejects `UNICODE_CHARACTER_CLASS`. Java 17's regex classes follow
 Unicode 13 and onig (tokenizers 0.23.2) Unicode 16: 9,787 letters and 130 digits exist only in onig's `\p{L}` /
 `\p{N}`. On the JVM 6,000 random strings still gave identical IDs, 2,254 of them with code points Java 17 does not
-define; on the S26 the 54 probes pass under Android's ICU. Evidence: `r1_evidence/probe_fold.py`,
-`r1_evidence/Fold.java`, `r1_evidence/onig_classes.json`, `r1_evidence/ClassDiff.java`.
+define; on the S26 the 54 probes pass under Android's ICU.
 
 **The response is bit-identical only with CPython's float semantics.** `to_answers` normalizes and takes
 expectations with Python 3.12's built-in `sum`, which adds floats with Neumaier compensation, and rounds with
@@ -1650,12 +1640,9 @@ the app times each question from the input writes through `run()` to `readFloat(
 cards and in the README is that span. The graph computes every position of its window, so the time follows the
 window, not the row. From thermal status 0, three rows of 73–97 tokens take a median 175.8 ms at L128 and 323.3 ms
 at L256, a 300-token row 615.1 ms at L512, and a 1,000-token row 1,333.4 ms at L1024; the five-question rows of
-128–142 tokens took 617–630 ms at L512 and 317–325 ms at L256 at the start of their legs. The sample therefore asks,
+128–142 tokens took 617–630 ms at L512 and 317–325 ms at L256 at the start of their runs. The sample therefore asks,
 per question, for the smallest installed window that holds its row. The bundled ticket (rows of 131, 101 and 93
-tokens) runs on L256 in 1,046 ms with the default install, against 1,967 ms on L512 before. Evidence:
-`device/r3_timing_gpu_T300.json`, `device/r3_timing_gpu_L512.json`, `device/r3b_timing_gpu_T1000.json`,
-`device/r5_timing_gpu_L128_S80.json`, `device/r5_timing_gpu_L256_S80.json`, `device/r5_timing_gpu_L256_fiveq.json`,
-`device/r5_autoplay_ticket_kev-demo-1791058996833.json`.
+tokens) runs on L256 in 1,046 ms with the default install, against 1,967 ms on L512 before.
 
 **Two graphs in memory only for the small windows.** Running short questions on L128 and longer ones on L256 in the
 same request means two compiled graphs, and three runs on the 12 GB S26 measured what that costs. Compiling L256
@@ -1665,9 +1652,7 @@ next to the resident L128 left the app running twice: MemAvailable fell from 4,7
 graph only for L128 + L256 and only with at least 4,500,000 kB available (`ActivityManager.MemoryInfo.availMem`),
 and runs L512 and larger windows alone, after closing the others. On the phone, a long request after the ticket
 closed L256 and compiled L2048 alone (low point 2,217,164 kB, no kill), and the next short request compiled L256
-again; its answers started about 12 s after the request. Evidence: `device/r5_autoplay_ticket_l128.mem.txt`,
-`device/r5_autoplay_long.logcat_all_grep.txt`, `device/r5_autoplay_long.mem.txt`, `device/s30_mem.txt`,
-`device/s30_smoke.log`.
+again; its answers started about 12 s after the request.
 
 **FP16_WITH_FP32_ACCUM on the final graphs (2026-10-05).** The published graphs are the conversion run's final
 kernel: the Gated DeltaNet chunk goes through an inverse instead of a step-by-step loop, and softplus and exp are
@@ -1682,9 +1667,6 @@ questions 0.0110, and the 9 L2048 rows 0.0093 with mean 1.84e-3 (0.0015 and 4.3e
 so the README gives it and the FP32 switch). On the same file it takes about a quarter less time than FP32: L128
 102.0 against 137.8 ms, L256 196.0 against 272.1 ms. The precision is a per-graph default in the app: a file of a
 size the repository published before the rewrite runs at FP32, and `--es precision fp32` forces FP32 everywhere.
-Evidence: `r7.facts.md`, `device/r7_G1_gate_L128_C7_fp16acc.json`,
-`device/r7_G4_gate_pair256_fp16acc_noshare.json`, `device/r7_T1_timing_L128_fp16acc.json`,
-`device/r7_F3_timing_L128_fp32.json`, `device/r7_T2_timing_L256_fp16acc.json`, `device/r7_F4_timing_L256_fp32.json`.
 
 **A shared-state pair: two signatures in one file, the state handed over as buffers (2026-10-05).** Every row of a
 request starts with the same `[state]` + state tokens, so the conversion run also exports a pair per state length.
@@ -1699,9 +1681,7 @@ come from the conversion run's contract and the compile checks each one's type a
 path gives the row path's answers on all 312 questions (304 requests) that fit the Ls128 pair. On the S26 the
 five-question request takes 429.6 ms on the pair against 972.1–984.6 ms as five rows on L256, and a
 three-question email with a 167-token state 409.1 ms on the Ls256 pair against 585.0–593.8 ms. Evidence:
-`kev/app/src/main/java/com/kev/KevPairDecider.kt`, `KevPipelineTest`, `device/r7_F1_timing_pair128_fiveq_noshare.json`,
-`device/r7_T6_timing_L256_fiveq_fp16acc.json`, `device/r7_F2_timing_pair256_email3_noshare.json`,
-`device/r7_T8_timing_L256_email3_fp16acc.json`.
+`kev/app/src/main/java/com/kev/KevPairDecider.kt`, `KevPipelineTest`.
 
 **`constantTensorSharing` trades memory for time; the answers stay the same.** With
 `GpuOptions(constantTensorSharing = true)` the two signatures share one copy of the weights on the GPU; without it
@@ -1710,9 +1690,7 @@ each holds its own. On the S26 the unshared pair is quicker: the five-question r
 more memory: VmHWM 6.15–6.81 GB against 3.01–3.05 GB, MemAvailable low points 2.21–3.04 GB against 5.29–5.88 GB,
 kgsl page allocation 3.1–3.2 GB against 1.7–1.8 GB. The probabilities are identical: the 132-question check gives
 the same numbers both ways. The app decides when it compiles the pair: unshared when Android reports at least
-6,500,000 kB available right before the compile, shared below that, and a compiled pair keeps its mode. Evidence:
-`device/r7_T5_timing_pair128_fiveq_fp16acc.json`, `device/r7_F1_timing_pair128_fiveq_noshare.json`,
-`device/r7_G3_gate_pair128_fp16acc.json`, `device/r7_G6_gate_pair128_fp16acc_noshare.json`.
+6,500,000 kB available right before the compile, shared below that, and a compiled pair keeps its mode.
 
 **The plan predicts both forms from measured times.** `KevCosts` holds this app's S26 medians: one question on each
 window, and the state call and one step of each pair, shared and unshared. `KevPlanner` sums them over the request
@@ -1722,29 +1700,26 @@ they could stay compiled (at least 4,500,000 kB available, or both already compi
 its compile would see at least 6,500,000 kB, and a compiled pair as it was compiled. The bundled ticket was
 predicted at 302 ms on the pair against about 400 ms on L256 + L128 and took 367 ms on the pair; with `--es graph
 rows` it took 463 ms. A single question whose row fits L128 stays on L128 (102.2 ms against 178 ms for the pair),
-while one whose row needs L256 goes to an unshared pair (178 ms against 196.3 ms). Evidence: `KevPlannerTest`,
-`device/r7_A1_autoplay_ticket_auto_kev-demo-1791138907893.json`,
-`device/r7_A2_autoplay_ticket_rows_kev-demo-1791139223945.json`.
+while one whose row needs L256 goes to an unshared pair (178 ms against 196.3 ms). Evidence: `KevPlannerTest`.
 
 **Split the timings by the GPU clock ceiling, call by call.** On the S26 the GPU clock ceiling
-(`/sys/class/kgsl/kgsl-3d0/max_clock_mhz`) fell from 1,300 MHz 3–8 s into back-to-back calls, in most legs to
+(`/sys/class/kgsl/kgsl-3d0/max_clock_mhz`) fell from 1,300 MHz 3–8 s into back-to-back calls, in most runs to
 578–902 MHz, while the thermal status stayed at 0 or 1, and calls then took 1.7–2.1 times as long (L256 196.3 →
-330.2 ms; the five-question request on the pair 429.6 → 727.6 ms). A median over a whole leg mixes the two speeds,
-and its value depends on the leg's length. The timing runner therefore reads the ceiling before each call, outside
+330.2 ms; the five-question request on the pair 429.6 → 727.6 ms). A median over a whole run mixes the two speeds,
+and its value depends on the run's length. The timing runner therefore reads the ceiling before each call, outside
 the timed span, and records it next to the call's time; the representative value is the median of the calls made
 at 1,300 MHz, and the others are given apart. In the conversion run a compile alone warmed the GPU (41.1 → 59.7 °C
 during a 7.6 s compile, the ceiling at 1,050–1,100 MHz at the opening call), so the runner also waits after the
 compile and before each set until the ceiling and the temperature are back to their values before the compile
-(`--ei cool_ms`); in this app's legs that wait took 0 s. Evidence: `kev/app/src/main/java/com/kev/KevTimingCore.kt`,
-`KevCool.kt`, `device/r7_chain1_table.md`, `device/r7_chain3_table.md`.
+(`--ei cool_ms`); in this app's runs that wait took 0 s. Evidence: `kev/app/src/main/java/com/kev/KevTimingCore.kt`,
+`KevCool.kt`.
 
 **A 360 dp screen sets the demo layout.** The S26 reports density 3.0, a 360 × 780 dp screen; a layout planned at
 density 2.625 cut the ticket's last line even at its 16 sp floor. Compose Material 1 `Text` inherits body1's 24 sp
 line height, which cut a three-line footer until each line height was explicit. The presentation now measures every
 fitted text with `rememberTextMeasurer` inside the layout pass and draws it once, at the size that fits, instead of
 shrinking it frame by frame. The editing screen's footer wrapped inside "GPU FP32" at 360 dp; it now puts one group
-per line and joins the words of an item with non-breaking spaces. Evidence:
-`device/s4_autoplay_done.png`, `device/u10_answers.png`.
+per line and joins the words of an item with non-breaking spaces.
 
 **Heat decides which timed runs count.** About 2.5 minutes of GPU FP32 at L512 (the 172-row check) took the S26
 from thermal status 0 to 3 (skin 37.9 → 45.0 °C, GPU clock ceiling down to 726 MHz). A launch that timed every set
@@ -1752,12 +1727,11 @@ back to back met the protocol only for its opening set (five-question calls drif
 now gets a launch of its own (`--es sets`, `--ez request_path`). Two cooling traps. When the app is not in the
 foreground the screen dozes, and a watcher that sends `KEYCODE_WAKEUP` every 17 s starts face unlock; that held the
 phone at status 1 for 11 minutes. Cool with the screen off and the watcher idle, then wake the screen 5 s before the
-leg. And `am force-stop` right after a leg briefly caps the prime cluster during the keyguard transition, so read
-the caps when the next leg starts. Thermal status 0 does not hold the GPU clock either: in a five-question leg at
+run. And `am force-stop` right after a run briefly caps the prime cluster during the keyguard transition, so read
+the caps when the next run starts. Thermal status 0 does not hold the GPU clock either: in a five-question run at
 L256 that started and ended at status 0, the GPU clock ceiling fell from 1,300 to 646 MHz, and the requests went
 from 1,596–1,626 ms to 2,390–2,412 ms. Record the ceiling (`/sys/class/kgsl/kgsl-3d0/max_clock_mhz`) before and
-after each leg. Evidence: `device/wake_keeper.log`, `device/legs_status.txt`,
-`device/r3b_chain.sh`, `device/r5_timing_gpu_L256_fiveq.state_after.txt`.
+after each run.
 
 **The NPU backend: NPU + CPU, BURST on every graph, a compile cache keyed by the file's content (2026-10-05).**
 The row graphs L64, L128 and L256 run on the S26's Qualcomm HTP (V81) through LiteRT 2.2.0's JIT with
@@ -1785,7 +1759,7 @@ on the 12 GB S26: lmkd stopped the app in its JIT compile twice, about 5 minutes
 kB swapped; 1,220,640 + 5,249,876 kB), after MemAvailable had held 2.69–2.79 GB for two minutes and fell to 0.60 /
 1.22 GB; no cache file was written, so the app keeps the pairs on the GPU. From the cache, one question takes 45.1
 ms at L64, 65.8 ms at L128 and 121.9 ms at L256 (the median of all 60 calls; the CPU frequency caps that set in
-during a leg do not slow the NPU call), next to 56.6 / 102.2 / 196.3 ms on the GPU at `FP16_WITH_FP32_ACCUM`, and the
+during a run do not slow the NPU call), next to 56.6 / 102.2 / 196.3 ms on the GPU at `FP16_WITH_FP32_ACCUM`, and the
 bundled ticket 298 ms (367 ms on the GPU pair). The gates pass at max |Δp| 0.0105 / 0.0134 / 0.0134. LiteRT's default
 optimization level for the plugin is already HTP_OPTIMIZE_FOR_INFERENCE_O3 (`OptimizationLevel :
 HtpOptimizeForInferenceO3(2)` with no level set, QNN `optimization_level=3`); HTP_OPTIMIZE_FOR_PREPARE compiles L64
@@ -1794,11 +1768,7 @@ performance mode L64 takes 157.4 ms (122.5–240.8) against 47.6 ms with BURST. 
 NPU number against logcat: `Partitioned subgraph<0>, selected N ops, from a total of M ops. resulted in 2
 partitions.` for a JIT compile, `Flatbuffer model initialized from cached model.` for a cache load, and `Replacing 2
 out of 3 node(s) with delegate (DispatchDelegate)` for the NPU; `with delegate (TfLiteXNNPackDelegate)` or `Failed to
-apply compiler plugins` mean the CPU, without an error. Evidence: `r8.facts.md`,
-`device/r8_N1_gate_L64_npu.json`, `device/r8_N2_gate_L128_npu.json`, `device/r8_N3_gate_L256_npu.json`,
-`device/r8_T1_timing_L64_npu.json`, `device/r8_T2_timing_L128_npu.json`, `device/r8_T3_timing_L256_npu.json`,
-`device/r8_M1.l64_modify.txt`, `device/r8_P1_gate_pair128_npu.logcat_all_grep.txt`,
-`device/r8_P1_gate_pair128_npu_again.logcat_all_grep.txt`, `device/r8_U1b_select_npu_first.npu_evidence.txt`.
+apply compiler plugins` mean the CPU, without an error.
 
 **Process traps.** (1) The repository's root `.gitignore` has `*.bin`, which silently dropped `head_fixture.bin`
 from `git add kev/`; the fixture is `.f32` now. Check new data with `git status --short --ignored <dir>`, and give
@@ -1808,8 +1778,7 @@ JVM has the method, so run `:app:lintDebug` after host changes. (3) Gradle repor
 change as UP-TO-DATE and prints no results; evidence logs need `--rerun` or `--rerun-tasks`. (4) Samsung's lmkd
 writes a kill as `Reclaim '<package>' (<pid>) … oom_score_adj …`, followed by ActivityManager's `Process <package>
 (pid N) has died`; a check that looks only for `lowmemorykiller` or `Kill '<package>'` misses it and reports a
-timeout instead. Evidence:
-`device/r5_autoplay_long.logcat_all_grep.txt`.
+timeout instead.
 
 ## 2026-11-03 addendum — NVIDIA NemotronLabs RE-USE (universal speech enhancement, 30 bidirectional Mamba blocks) on phone GPUs and the Galaxy S26 NPU
 

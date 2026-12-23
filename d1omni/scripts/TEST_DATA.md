@@ -7,7 +7,7 @@ The JVM tests compare the Kotlin host (tokenizer, request → rows, read-out, an
 # Equivalently: -Dd1omni.repo=… -Dd1omni.demo=…
 ```
 
-`d1omni.repo` is the model repository directory: `contract.json`, `tokenizer.json` and `fixtures/public_{text,image,audio}.json` (the public check set: 242 + 5 + 6 requests, 303 questions, each with the provider's encoded row and its float32 probabilities). `d1omni.demo` holds the conversion run's test data:
+`d1omni.repo` is the model repository directory: `contract.json`, `tokenizer.json` and `fixtures/public_{text,image,audio}.json` (the public check set: 242 + 5 + 6 requests, 303 questions, each with the provider's encoded row and its float32 probabilities). `d1omni.demo` holds the test data made at conversion time:
 
 ```text
 demo/
@@ -38,7 +38,7 @@ Reports go to `app/build/reports/parity/`, never to the data directories.
 | `D1RowsTest` | repo | `build_inputs` (text and media rows), buckets, request-kind rules |
 | `D1ResidencyTest` | nothing external | at most two graphs compiled, the memory rule for a second graph |
 | `D1JsonTest`, `D1LaunchTest` | nothing external | JSON reading and writing with Python semantics; the launch extras |
-| `D1AudioTest` | repo, audio dumps, device r2 rows | the Hann window and the Slaney filter bank bit for bit; per clip the waveform and preemphasis bit for bit, every float64 stage of the mel, the mel against the host's float64 form (bit for bit) and float32 form, frames / T / T_b / L1-3 / T1-3 / P, the mask inputs bit for bit; the 18 audio rows after the app's own P (ids and markers); the device rows file and the gate's checks; `precision_audio` |
+| `D1AudioTest` | repo, audio dumps, the `device/r2` rows | the Hann window and the Slaney filter bank bit for bit; per clip the waveform and preemphasis bit for bit, every float64 stage of the mel, the mel against the host's float64 form (bit for bit) and float32 form, frames / T / T_b / L1-3 / T1-3 / P, the mask inputs bit for bit; the 18 audio rows after the app's own P (ids and markers); the device rows file and the gate's checks; `precision_audio` |
 | `D1WavTest` | repo, audio dumps | the six public wavs give `read_audio`'s int16 samples; other rates, channel counts and formats refused, extra chunks, WAVE_FORMAT_EXTENSIBLE |
 | `D1GraphTest` | repo | the one-signature graph wrapper's checks (declarations, tensor types, feeds) and the audio graphs' declarations against contract.json |
 
@@ -78,7 +78,7 @@ adb shell am start -n com.d1omni/.MainActivity --ez timing true --es rows timing
 <!-- vision -->
 ## The picture path
 
-The picture tests read the Python host's dumps under `d1omni.demo` (made by the conversion run's `demo/scripts/vision_dump_v.py` from the repository's `host/d1_vision_host.py`, the five check-set PNGs, the vision tower and the projector on a desktop CPU) and the picture rows files:
+The picture tests read the Python host's dumps under `d1omni.demo` (made from the model repository's `host/d1_vision_host.py`, the five check-set PNGs, the vision tower and the projector on a desktop CPU) and the picture rows files:
 
 ```text
 demo/
@@ -121,19 +121,19 @@ A picture record's `reference` names `files/` copies of the Python host's RGB an
 <!-- the app -->
 ## The app: your own input, the bundled sample
 
-The app's tests read the conversion run's sample and expected file under `d1omni.demo` (made by `demo/scripts/kokoro_story_r7.py` = the Kokoro voice-note candidates, `demo/scripts/provider_story_r7.py` = the provider's own float32 code on the candidate requests, `demo/scripts/mac_host_story_r7.py` = the model repository's Python host on the desktop CPU, `demo/scripts/voice_robustness_r7.py` = the clips through simulated room paths, and `demo/scripts/expected_story_r7.py` = the adopted questions and the sample file):
+The app's tests read a sample file and an expected file under `d1omni.demo`. The sample's voice note was made with Kokoro; the expected values come from the provider's own float32 code and the model repository's Python host on a desktop CPU:
 
 ```text
 demo/
   fixtures/story/sample_r7.json   # the sample (equal to res/raw/sample.json byte for byte)
   fixtures/story/voice_c.wav      # the sample's voice note (equal to res/raw/sample_voice_note.wav)
-  oracle/expected_story.json      # per adopted question: the provider's probabilities (natural call and alone), the
+  oracle/expected_story.json      # per question: the provider's probabilities (natural call and alone), the
                                   # host's ids / markers / P / bucket / probabilities / answer(), the screen's strings
 ```
 
 | Test | Needs | Checks |
 |---|---|---|
-| `D1SampleTest` | repo, demo | the bundled sample = the run's, its media = the files the oracle scored (sha256, bytes, the clip's 117,600 samples); this app's ids, markers, P, bucket and int32 sha256 of the four questions = the host's; the screen strings of the provider's and the host's probabilities = Python's; `answer()` = Python's; samples it refuses |
+| `D1SampleTest` | repo, demo | the bundled sample = the one under `d1omni.demo`, its media = the files the oracle scored (sha256, bytes, the clip's 117,600 samples); this app's ids, markers, P, bucket and int32 sha256 of the four questions = the host's; the screen strings of the provider's and the host's probabilities = Python's; `answer()` = Python's; samples it refuses |
 | `D1DraftsTest` | nothing external | the questions editor: the sample's questions survive it unchanged; option lines become the provider's criteria (choice, score, noul); every refusal and its message |
 | `D1RunTest` | nothing external | the run JSON's keys (run, question, layout), the ms on screen = the work rounded once, the shown strings, the palette, a round trip through the JSON writer; a message's text is its state |
 | `D1ManifestTest` | nothing external | the app's own permissions: RECORD_AUDIO, READ_MEDIA_IMAGES, READ_EXTERNAL_STORAGE up to API 32; no network |
@@ -146,6 +146,5 @@ adb shell am start -n com.d1omni/.MainActivity                       # ENGINE_RE
 # by hand: Record / Pick WAV, Pick photo, type a message, Decide on each screen -> DECIDE_DONE item= ms= json=
 adb shell am start -n com.d1omni/.MainActivity --ez autoplay true --ei gap_ms 1500   # AUTOPLAY_DONE json=a,b,c
 adb exec-out run-as com.d1omni cat files/d1omni-run-<ms>.json > run.json
-python3 demo/check_take.py run.json --logcat app_logcat.txt        # in the conversion run's directory
 ```
 <!-- end the app -->

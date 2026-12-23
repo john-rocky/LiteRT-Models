@@ -91,7 +91,7 @@ zsh scripts/take.sh t1                             # the app with --scenes P, th
 
 On the Apple M4 Max the recorded take ran 10.6 s (319 frames at 30 frames per second, 1080 × 1920, no sound): the photo was in place 2.1 s after the first frame, Decide was pressed at 3.0 s, and the answers appeared 1,568 ms later, after a request of 1,539.8 ms. The answers were coffee (0.974) and no (0.994), within 1.8e-7 of the CPU run.
 
-On a Mac that runs other GPU work, three environment variables let the scripts wait for a quiet machine and time the scene inside a lock: `CLEF_WAIT_CMD` and `CLEF_HOLD_CMD` (command prefixes) and `CLEF_LOCK_FILE`. Unset, the scripts wait for nothing.
+On a Mac that runs other GPU work, three optional environment variables let the scripts wait for a quiet machine and time the scene while your own lock is held: `CLEF_WAIT_CMD` and `CLEF_HOLD_CMD` (command prefixes) and `CLEF_LOCK_FILE`. Unset, the scripts wait for nothing.
 
 `--tag <name>` runs the editor for scripts: the window appears when the model is ready, ignores the mouse, and takes its input from `scripts/drive_editor.py` (the same handlers as your keys and clicks). Every Decide is written to `out/<name>_manual.run.json`.
 

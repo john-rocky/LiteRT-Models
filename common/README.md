@@ -28,10 +28,10 @@ Rules:
 | File | What it provides | Copies |
 |---|---|---|
 | `kotlin/RealtimeCameraPipeline.kt` | CameraX two-thread capture loop, RGBA `ImageProxy` → pooled `Bitmap` (incl. rotation), FPS counter | ~22 modules |
-| `kotlin/CompiledModelRunner.kt` | CompiledModel GPU lifecycle (create from assets/file, buffers, run, close-all incl. `TensorBuffer`s); KDoc captures the undocumented gotchas (async `run`, no CPU fallback, buffer ping-pong) | new — adopt in next module |
-| `kotlin/ImageTensor.kt` | Bitmap → NCHW/NHWC float tensor, parameterized mean/std / RGB-BGR / 0-1 vs 0-255, stretch + letterbox with coordinate `Mapping` back to source | new — adopt in next module |
-| `kotlin/AudioCapture.kt` | 16 kHz mono `AudioRecord` daemon loop delivering normalized float chunks | new — adopt in next module |
-| `kotlin/MathOps.kt` | sigmoid, in-place softmax, argmax, IoU, greedy NMS on flat xyxy arrays | new — adopt in next module |
+| `kotlin/CompiledModelRunner.kt` | CompiledModel GPU lifecycle (create from assets/file, buffers, run, close-all incl. `TensorBuffer`s); KDoc captures the undocumented gotchas (async `run`, no CPU fallback, buffer ping-pong) | none yet |
+| `kotlin/ImageTensor.kt` | Bitmap → NCHW/NHWC float tensor, parameterized mean/std / RGB-BGR / 0-1 vs 0-255, stretch + letterbox with coordinate `Mapping` back to source | none yet |
+| `kotlin/AudioCapture.kt` | 16 kHz mono `AudioRecord` daemon loop delivering normalized float chunks | none yet |
+| `kotlin/MathOps.kt` | sigmoid, in-place softmax, argmax, IoU, greedy NMS on flat xyxy arrays | none yet |
 
 Known divergence: `yolox/` carries a trimmed 238-line `RealtimeCameraPipeline`
 variant that predates the canonical. Re-unify it only together with an on-device
@@ -39,11 +39,5 @@ re-verification of the yolox sample.
 
 New canonical files (`CompiledModelRunner`, `ImageTensor`, `AudioCapture`,
 `MathOps`) are extracted from the recurring per-module patterns but have not been
-vendored anywhere yet — the first module that adopts them is their compile +
-device verification. Existing modules migrate opportunistically, never in bulk.
-
-## Planned (extract next)
-
-- `MelSpectrogram.kt` — unify the 4 diverged copies (whisper / parakeet /
-  voiceassistant / panns) behind explicit mel parameters; requires per-module
-  device re-verification before switching.
+vendored anywhere yet, so they have not been compiled or verified on a device as
+part of a module.

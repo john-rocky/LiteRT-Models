@@ -139,8 +139,8 @@ p10-p90, load and first-call times, CPU threads used and every agreement number:
   B rows), `bench_common.h` and `build.sh` (NDK clang; no LiteRT library is linked; headers from the 1.4.0 AARs and
   `litert_cc_sdk.zip` listed in `manifest.json`).
 - `tools/`: model inputs from the photos (`make_fixtures.py`), the Mac reference outputs (`mac_ref.py`), the scorer
-  (`score.py`) and the table (`table.py`). The scorer also reads a record of each run (`<model>_<row>.leg.json`)
-  that the phone-side script writes; that script is not included.
+  (`score.py`) and the table (`table.py`). The scorer also reads a record of each run (`<model>_<row>.leg.json`);
+  nothing in this directory writes it.
 - `manifest.json`: the models, the Maven artifacts, the header zip and the photos, each with its URL and sha256; none
   of them is in this directory. The QAIRT libraries (2.50.0.260828, from Qualcomm) are not included.
 - `forms.tsv`: the runner flags of each row. `TABLE.md`, `TABLE.json`: the table and every number in it.
