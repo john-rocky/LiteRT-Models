@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
 
 /**
  * EdgeTAM tap-to-segment: pick any image, then tap an object to segment it on-device (GPU).
- * Encoder runs once per image (~100 ms GPU); each tap runs the decoder (~45 ms GPU).
+ * The GPU runs the encoder once per image and the decoder once per tap.
  */
 class MainActivity : AppCompatActivity() {
 

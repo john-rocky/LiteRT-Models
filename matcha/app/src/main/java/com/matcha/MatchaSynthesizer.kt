@@ -60,7 +60,7 @@ class MatchaSynthesizer(private val context: Context) : Closeable {
     // decoder on CPU: the diffusers transformer blocks are mis-fused on the Mali ML Drift
     // delegate (residual collapses to corr 0.006 in the full graph, though the SAME
     // transformer is corr 0.98 as a standalone graph -> a fusion bug, not the ops). On CPU
-    // the decoder is exact; RTF stays realtime (~0.93). textenc + vocoder run on GPU.
+    // the decoder is exact. The text encoder and vocoder run on the GPU.
     private val decoder = load(DECODER, Accelerator.CPU)
     private val vocoder = load(VOCODER)
     private val teIn = textenc.createInputBuffers();  private val teOut = textenc.createOutputBuffers()

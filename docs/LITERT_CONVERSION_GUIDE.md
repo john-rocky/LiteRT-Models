@@ -414,8 +414,8 @@ precision/overflow bug) and it is NOT the "global-pool multi-axis mean → NaN" 
 first bug here, fixed with the `mean(3).mean(2)` split) nor the deep-ViT fp16 variance-overflow class — the
 `SafeLayerNorm` scale-before-square fix does **not** help (it NaNs: the variance itself exceeds fp16 max and
 the scaled eps underflows in the zero-variance pad). **Workaround:** load the decoder with
-`CompiledModel.Options(Accelerator.CPU)` — it is exact on CPU, and the pipeline stays realtime on
-Pixel 8a because the GPU HiFi-GAN vocoder dominates wall time. Text encoder + vocoder stay on the GPU.
+`CompiledModel.Options(Accelerator.CPU)` on the Pixel 8a. The decoder is exact on the CPU.
+The text encoder and vocoder stay on the GPU.
 Minimal repro: `matcha/scripts/probe_tx_standalone.py` (standalone 0.984 vs fused 0.006). Localize fusion bugs
 like this by emitting intermediates as extra graph outputs and comparing each stage device-vs-CPU on the same
 inputs (`probe_decoder_taps.py`).

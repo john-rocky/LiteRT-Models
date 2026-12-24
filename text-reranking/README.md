@@ -8,7 +8,9 @@ relevance and reorder them — running the 2025 SOTA
 This is the reranking half of the on-device RAG stack — the retrieval half is
 [`text-embedding/`](../text-embedding) (Qwen3-Embedding-0.6B). Embed → retrieve top-k → **rerank**.
 
-![On-device RAG reranking on a Pixel 8a](hero.png)
+![The sentences reranked by the app on a Pixel 8a](hero.png)
+
+*Reranking on a Pixel 8a for "What is the capital of China?", best match first.*
 
 Like the embedder, it is a **single forward pass** (no generation, no KV cache), so it is a plain
 `.tflite` on the standard GPU path. It shares the exact same graph re-authoring — only the head

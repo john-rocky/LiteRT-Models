@@ -16,7 +16,7 @@ import com.google.ai.edge.litert.TensorBuffer
  * Input : [1, 3, 80, 80]  NCHW, raw 0-255 BGR floats (a face crop).
  * Output: [1, 3]          softmax — class 1 = live/real, 0 & 2 = spoof (print / replay).
  *
- * MiniFASNetV2 — pure CNN, fully GPU (PReLU lowers to relu ops, zero patches). ~5 ms, 1.85 MB.
+ * MiniFASNetV2 — pure CNN, fully GPU (PReLU lowers to relu ops, zero patches). Model size is 1.85 MB.
  */
 class LivenessDetector(context: Context, modelFileName: String = "silentface.tflite") : AutoCloseable {
 

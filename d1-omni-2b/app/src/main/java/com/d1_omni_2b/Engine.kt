@@ -149,7 +149,7 @@ object Memory {
 
   /**
    * What a picture request takes beside a loaded decision graph (the tower's first compile and its
-   * buffers), rounded up: MemAvailable 1.46 -> 0.71 GB on a Pixel 11 Pro with the d1-2B tower of the same shape.
+   * buffers), rounded up from a run on a Pixel 11 Pro with the d1-2B tower of the same shape.
    */
   const val TOWER_NEED_MB = 800L
 
@@ -168,9 +168,9 @@ object Memory {
   /**
    * The graphs this app keeps compiled for later requests (the audio files used last, the picture tower), by name:
    * each entry closes what it keeps and says whether anything was open. A check that falls short closes them before it
-   * refuses: on a Pixel 11 Pro the eight-signature decision file left 1.2 to 1.7 GB, and after clips of several
-   * lengths and a photo the kept audio files and the tower had taken it down to 0.3 GB, under a 3,000-frame audio
-   * file's need (the same request in a fresh start left 1.3 GB).
+   * refuses. On a Pixel 11 Pro with the eight-signature decision file, the kept audio files and tower left too
+   * little room for a 3,000-frame audio file after clips of several lengths and a photo.
+   * The same request fit after a fresh start.
    */
   private val kept = LinkedHashMap<String, () -> Boolean>()
 
@@ -335,9 +335,9 @@ class LiteRtDecide(private val dir: File, private val maxTokens: Int, private va
 
   companion object {
     /**
-     * What the load took from MemAvailable (before the load -> the lowest reading after it), rounded up: this app's
-     * load of the eight-signature file on a Pixel 11 Pro (the tokenizer, the table and the file, up to the first
-     * request) took 8,631, 8,758 and 8,660 MiB in three loads; one per-length file 5.5 GB on a Galaxy S26 with the
+     * The app loaded the tokenizer, table and eight-signature file up to the first request in three runs on a
+     * Pixel 11 Pro. What the load took from MemAvailable (before the load -> the lowest reading after it),
+     * rounded up: one per-length file 5.5 GB on a Galaxy S26 with the
      * d1-2B files of the same graphs (7.19 -> 1.70 GB for the 256-token file with the picture tower and a picture
      * request), and 5,414 MiB for the 1,024-token file in this app on the same phone.
      */

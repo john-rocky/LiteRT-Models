@@ -21,7 +21,7 @@ data class HeadPose(val yaw: Float, val pitch: Float, val roll: Float)
  * Input : [1, 3, 224, 224]  NCHW, RGB, ImageNet-normalized (a face crop).
  * Output: [1, 6]            continuous 6D rotation -> Gram-Schmidt -> yaw/pitch/roll (host-side).
  *
- * RepVGG-B1g2 (deploy) — pure CNN, fully GPU (zero patches). ~21 ms/frame.
+ * RepVGG-B1g2 (deploy) — pure CNN, fully GPU (zero patches).
  * Feed a face crop; this demo uses a centered square crop of the frame.
  */
 class HeadPoseEstimator(context: Context, modelFileName: String = "6drepnet.tflite") : AutoCloseable {

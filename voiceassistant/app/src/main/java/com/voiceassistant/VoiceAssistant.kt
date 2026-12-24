@@ -58,7 +58,7 @@ class VoiceAssistant(context: Context) : AutoCloseable {
      * detected, phonemized, synthesized, and emitted via [onAudioChunk] for
      * immediate playback. This drops the time-to-first-audio from
      * "LM_full_time + TTS_full_time" down to roughly
-     * "LM_first_sentence + TTS_first_sentence" (~600 ms for short replies).
+     * "LM_first_sentence + TTS_first_sentence".
      *
      * If [cancelled] returns true at any of the checkpoints (after STT,
      * between LM tokens, between TTS sentences) the pipeline aborts and
@@ -83,8 +83,7 @@ class VoiceAssistant(context: Context) : AutoCloseable {
         onResponse: (String) -> Unit,
         onAudioChunk: (FloatArray) -> Unit,
     ): Result {
-        // Stage 1: Whisper STT (not internally cancellable — runs to completion,
-        // ~700 ms; the cancellation check just below skips LM/TTS if needed)
+        // Stage 1: Whisper STT runs to completion. The next cancellation check can skip LM/TTS.
         val transcript = whisper.transcribe(samples, "en")
         lastWhisperMs = whisper.lastEncodeMs + whisper.lastDecodeMs
         Log.i(TAG, "STT: '$transcript' (${lastWhisperMs}ms)")

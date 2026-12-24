@@ -16,7 +16,7 @@ import java.util.concurrent.Executors
 
 /**
  * XFeat two-image matching, fully on-device GPU: pick two photos of the same scene (different
- * angles) and see the matched keypoints. ~0.4 ms/image on the GPU; decode + matching on the host.
+ * angles) and see the matched keypoints. The model runs on the GPU, with decoding and matching on the host.
  */
 class MainActivity : Activity() {
 

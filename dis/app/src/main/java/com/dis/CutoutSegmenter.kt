@@ -16,7 +16,7 @@ import com.google.ai.edge.litert.TensorBuffer
  * Input : [1, 3, 1024, 1024]  NCHW, RGB, x/255 - 0.5.
  * Output: [1, 1, 1024, 1024]  sigmoid alpha (0..1).
  *
- * IS-Net (RSU blocks) — pure CNN, fully GPU (defensive align_corners=False). ~11 ms/frame.
+ * IS-Net (RSU blocks) — pure CNN, fully GPU (defensive align_corners=False).
  */
 class CutoutSegmenter(context: Context, modelFileName: String = "dis.tflite") : AutoCloseable {
 

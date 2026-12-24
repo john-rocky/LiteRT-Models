@@ -17,7 +17,7 @@ import com.google.ai.edge.litert.TensorBuffer
  * Output: [1, 3, 512, 512]  NCHW, RGB in 0..1 (clamp, ×255).
  *
  * EDSR-baseline (pure CNN). The PixelShuffle upsampler is re-authored as a fixed
- * ConvTranspose2d → ZeroStuffConvT2d to run on the GPU. ~23 ms/frame, 7.7 MB.
+ * ConvTranspose2d → ZeroStuffConvT2d to run on the GPU. Model size is 7.7 MB.
  */
 class Upscaler(context: Context, modelFileName: String = "edsr.tflite") : AutoCloseable {
 

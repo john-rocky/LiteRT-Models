@@ -11,7 +11,9 @@ generative LLMs on the LiteRT-LM runtime (`.litertlm`); this one runs a single-f
 model on the plain `CompiledModel` GPU path (`.tflite`), because last-token pooling needs no
 generation loop and no KV cache.
 
-![On-device semantic search on a Pixel 8a](hero.png)
+![The sentences ranked by the app on a Pixel 8a](hero.png)
+
+*Semantic search on a Pixel 8a for "What is the capital of China?", best match first.*
 
 ## Model
 

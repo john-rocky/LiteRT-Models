@@ -71,7 +71,7 @@ mis-computes that form**: the graph compiles, delegates 358/358 nodes, passes th
 PyTorch on the host, yet returns masks at correlation **0.265** against CPU (**0.473** with fp32 GPU
 compute forced, so it is a correctness bug, not a precision limit). Keeping the leading batch dim
 (`[1, heads, N, d]`) is numerically identical on the host and restores correlation **0.9998** /
-binary-IoU **0.999** on the GPU while running faster. The fixed
+binary-IoU **0.999** on the GPU. The fixed
 model is a drop-in replacement: it is published as `sam2_tiny_mask_decoder_v2_fp16.tflite` and the sample
 now runs **both graphs on the GPU** (encoder 867/867, decoder 425/425 LITERT_CL nodes). Note the image
 encoder's rank-3 SDPA *is* GPU-correct on the same device, so a healthy sibling graph proves nothing —

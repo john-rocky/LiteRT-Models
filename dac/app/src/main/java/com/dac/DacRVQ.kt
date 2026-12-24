@@ -7,7 +7,7 @@ import kotlin.math.sqrt
 
 /**
  * Residual Vector Quantizer for DAC — the only non-GPU part of the codec (it has an argmin/argmax
- * over the codebook + int indices, which the GPU delegate rejects). Pure-CPU, ~1 ms.
+ * over the codebook + int indices, which the GPU delegate rejects). Runs on the CPU.
  *
  * encode: continuous latent z[1,HID,T] -> codes[NQ,T] (per codebook: in_proj 1x1 -> L2-normalize ->
  *         cosine-argmax -> codebook lookup -> out_proj 1x1, subtract from residual).

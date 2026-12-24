@@ -18,7 +18,7 @@ import java.util.concurrent.Executors
 
 /**
  * Basic Pitch on-device: play an instrument (or sing / pick a clip) and see the transcribed
- * notes on a piano roll. Fully-GPU model incl. the conv-CQT front-end (~4 ms per 2 s window).
+ * notes on a piano roll. The model runs on the GPU, including the conv-CQT front-end, with 2 s windows.
  */
 class MainActivity : Activity() {
 

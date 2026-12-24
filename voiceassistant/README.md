@@ -135,7 +135,7 @@ Pushed by `scripts/install_to_device.sh`:
 - **Barge-in needs decent echo cancellation** to avoid the assistant interrupting itself with its own TTS bleed-through. We use `MediaRecorder.AudioSource.VOICE_COMMUNICATION` plus `AcousticEchoCanceler` / `NoiseSuppressor` / `AutomaticGainControl` effects on the mic session. Quality is device-dependent — Pixel-class devices work well; lower-end devices may need a longer warmup or higher VAD threshold during playback.
 - **English-only chat for MVP.** Whisper transcribes in English, the LM responds in English, the English phonemizer produces phonemes. Adding Japanese would require detecting input language from Whisper, swapping the LM prompt template (or chat instructions), and routing to `JapanesePhonemizer` and a Japanese voice.
 - **Response quality**: SmolLM2-135M-Instruct is a tiny LM. Expect short, sometimes inaccurate responses. The pipeline architecture is what matters for the demo — swap to a larger LM (Qwen 0.5B, Phi-3 mini) for better answers.
-- On Pixel 8a, sentence-chunked TTS streaming reduces time to first audio.
+- On Pixel 8a, the app streams TTS one sentence at a time.
 - **Models stored in app private dir**: ~1 GB total. Pixel 8a has plenty of storage but be aware of the disk footprint.
 
 ## Why bundled instead of cross-module references

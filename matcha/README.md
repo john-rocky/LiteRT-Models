@@ -91,17 +91,16 @@ masked attention — verified correct on Mali via on-device tap dumps). It is **
 variance overflow (the `SafeLayerNorm` scale-before-square fix does not help), and not the multi-axis mean
 problem: the first all-NaN mel *was* the multi-axis `mean((2,3))`, fixed with split `mean(3).mean(2)`.
 
-The clean fix is host-side: the decoder on CPU is exact and keeps the whole pipeline **realtime on Pixel 8a**
-since the GPU vocoder dominates wall time anyway. text encoder + vocoder
-stay on the GPU. (Alternative, not shipped: split the decoder into per-transformer CompiledModel
+On the Pixel 8a, the decoder is exact on the CPU. The text encoder and vocoder stay on the GPU.
+
+(Alternative, not shipped: split the decoder into per-transformer CompiledModel
 sub-graphs to dodge the fusion — feasible since standalone = corr 0.984, but more complex and not
 numerically exact.)
 
 ## Notes
 
-- RTF lever is the **vocoder** (runs once at `MAX_MEL`, dominates wall time); the ODE step count
-  is cheap (N=2→10 barely changes latency), so keep N=10 for quality. Bucket the vocoder by length
-  to cut padding waste if needed.
+- The **vocoder** (runs once at `MAX_MEL`) dominates wall time; the ODE step count is cheap, so keep
+  N=10 for quality. Bucket the vocoder by length to cut padding waste if needed.
 - `MatchaG2P` normalizes text host-side before phonemizing: **ALL-CAPS acronyms are spelled
   letter-by-letter** ("GPU" → "gee pee you", via an espeak letter-name IPA table) and **numbers are
   read as words** ("4090" → "four thousand ninety"; decimals → "point").

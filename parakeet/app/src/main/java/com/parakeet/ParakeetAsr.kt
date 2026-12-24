@@ -19,8 +19,8 @@ import java.nio.ByteOrder
  * window and decoded over its real frames only.
  *
  * Device-verified (Pixel 8a): real-frame logits corr 0.99997 vs PyTorch, transcript exact, 3105/3105 ops
- * on LITERT_CL (1 partition). ~330 ms GPU + ~70 ms host mel ≈ 0.4 s per 16 s window (the async run()
- * enqueue returns in ~40 ms; the GPU compute completes at output readback).
+ * on LITERT_CL (1 partition). For each 16 s window, run() enqueues GPU work asynchronously.
+ * GPU compute completes at output readback.
  */
 class ParakeetAsr(private val ctx: Context) : Closeable {
 

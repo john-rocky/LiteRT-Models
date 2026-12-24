@@ -52,9 +52,8 @@ class MemoryWatch(val guardKb: Long) : Closeable {
 
     companion object {
         /**
-         * The default guard. On a Pixel 8a (8 GB) the FP32 compile of each 0.9 GB DiT graph takes
-         * MemAvailable from about 4.0 GB down to 0.3-0.5 GB; the measurement harness ran those graphs
-         * at this floor.
+         * The default guard. This floor was used when each 0.9 GB DiT graph was compiled and run at FP32
+         * on an 8 GB Pixel 8a.
          */
         const val DEFAULT_GUARD_KB = 200_000L
         const val PERIOD_MS = 200L

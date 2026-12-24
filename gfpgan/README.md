@@ -43,7 +43,7 @@ Everything else in the clean arch is already GPU-friendly: upsampling is `RESIZE
 ## Face alignment (required for quality)
 
 GFPGAN's StyleGAN prior mangles the mouth on off-template crops, so the app aligns first:
-[YuNet](https://github.com/ShiqiYu/libfacedetection) (`yunet_fp16.tflite`, GPU ~4 ms) gives 5
+[YuNet](https://github.com/ShiqiYu/libfacedetection) (`yunet_fp16.tflite`, GPU) gives 5
 landmarks, then a least-squares similarity transform warps the face to facexlib's 512 template
 (`FaceAligner.kt`). Falls back to a center crop if no face is found. Push both `gfpgan_fp16.tflite`
 and `yunet_fp16.tflite` (the install script handles both).

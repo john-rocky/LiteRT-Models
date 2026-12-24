@@ -16,7 +16,7 @@ import com.google.ai.edge.litert.TensorBuffer
  * Input : [1, 3, 512, 512]  NCHW, RGB, x/255 then ImageNet-normalized.
  * Output: [1, 1, 512, 512]  in [0,1]. Min-max normalize, then invert (1-x) = dark strokes on white.
  *
- * U²-Net (RSU blocks) — pure CNN, fully GPU (defensive align_corners=False). ~12 ms/frame.
+ * U²-Net (RSU blocks) — pure CNN, fully GPU (defensive align_corners=False).
  */
 class PortraitSketcher(context: Context, modelFileName: String = "portrait.tflite") : AutoCloseable {
 

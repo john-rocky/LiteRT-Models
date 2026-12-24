@@ -29,7 +29,7 @@ import java.nio.ByteOrder
  *
  * Both graphs run 100% on the GPU on a Pixel 8a; device output matches PyTorch (real-image detections at
  * IoU 0.99-1.00). This is a still-image demo — the deformable decoder over the full 8400 tokens / 80×80
- * levels is GPU-compute-bound, not real-time on this device.
+ * levels is GPU-compute-bound.
  */
 class DFine(private val ctx: Context) : Closeable {
 

@@ -150,7 +150,7 @@ class WeVisOneEngine(
         require(promptIds.size + 1 < CACHE) { "the prompt is ${promptIds.size} tokens; the cache holds $CACHE" }
 
         // Nothing loaded yet: the stages run one after another at the least, so the largest one must fit before the
-        // first graph is built (on an 8 GB Pixel 8a the vision graphs alone took MemAvailable from 3.1 to 0.3 GB).
+        // first graph is built (on an 8 GB Pixel 8a the vision graphs alone leave little free memory).
         if (memoryCheck && vision == null && decoder == null && mask == null) {
             val largest = listOf("vision encoder" to VISION_NEED_MB, "language model" to form.needMb, "mask decoder" to MASK_NEED_MB)
                 .maxBy { it.second }

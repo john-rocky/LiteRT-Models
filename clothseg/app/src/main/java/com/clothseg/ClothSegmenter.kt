@@ -16,7 +16,7 @@ import com.google.ai.edge.litert.TensorBuffer
  * Input : [1, 3, 768, 768]  NCHW, RGB, (x/255 - 0.5)/0.5.
  * Output: [1, 4, 768, 768]  logits — argmax over 4 classes: 0 bg, 1 upper, 2 lower, 3 full body.
  *
- * U²-Net (RSU blocks) — pure CNN, fully GPU (defensive align_corners=False). ~88 ms/frame.
+ * U²-Net (RSU blocks) — pure CNN, fully GPU (defensive align_corners=False).
  */
 class ClothSegmenter(context: Context, modelFileName: String = "clothseg.tflite") : AutoCloseable {
 

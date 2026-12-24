@@ -93,7 +93,7 @@ object Memory {
 
   /**
    * What a picture request takes beside a loaded decision graph (the tower's first compile and its
-   * buffers), rounded up: MemAvailable 1.46 -> 0.71 GB on a Pixel 11 Pro.
+   * buffers), rounded up from a run on a Pixel 11 Pro.
    */
   const val TOWER_NEED_MB = 800L
 
@@ -215,8 +215,8 @@ class LiteRtDecide(private val dir: File, private val maxTokens: Int) : DecideBa
 
   companion object {
     /**
-     * What the load took from MemAvailable on the tested phones (before the load -> the lowest reading
-     * after it), rounded up: the eight-signature file 8.5 GB on a Pixel 11 Pro (9.93 -> 1.44 GB); one per-length
+     * The eight-signature file loaded on a Pixel 11 Pro. What the load took from MemAvailable on a Galaxy S26
+     * (before the load -> the lowest reading after it), rounded up: one per-length
      * file 5.5 GB on a Galaxy S26 (7.19 -> 1.70 GB for the 256-token file with the picture tower and a
      * picture request).
      */
