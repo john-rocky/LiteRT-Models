@@ -15,7 +15,7 @@ the whole detector runs on the GPU with no CPU/ONNX fallback. The demo runs **li
 | **Graph A** — backbone + encoder + proposal heads | `1381/1381` LITERT_CL |
 | **Graph B** — two-stage combine + decoder + heads | `404/404` LITERT_CL |
 
-Both graphs fully GPU-resident; the **live camera runs at ~9 fps (~110 ms/frame end-to-end)** — a
+Both graphs fully GPU-resident; the **detector runs on the live camera feed** — a
 transformer detector entirely on the GPU. On a real image the device chain reproduces the PyTorch
 detections at **IoU 0.98–0.99, same class, matching scores**.
 
@@ -83,7 +83,7 @@ input magnitude. → memory corr **0.9999**, and real detections match PyTorch.
    ./scripts/install_to_device.sh scripts/output
    ```
    (`test_image.jpg` + `coco_labels.txt` are bundled.)
-3. Launch **RF-DETR** — it compiles the GPU shaders (~1 s/graph first launch), then detects objects.
+3. Launch **RF-DETR** — it compiles the GPU shaders on first launch, then detects objects.
 
 ## Conversion
 

@@ -10,7 +10,7 @@ device-verified end-to-end on a Pixel 8a.
 | | |
 |---|---|
 | nodes on GPU | **256 / 256** LITERT_CL (full residency) |
-| inference | **~4 ms** (256×192) |
+| input | 256×192 |
 | fp16 size | 11.1 MB |
 | accuracy | device-vs-PyTorch SimCC corr **0.999**, keypoints within **0.3 px** (max 1 px) |
 

@@ -10,7 +10,7 @@ ControlNet/animation pipelines want, device-verified end-to-end on a Pixel 8a.
 | | |
 |---|---|
 | nodes on GPU | **531 / 531** LITERT_CL (full residency) |
-| inference | **~6 ms** (256×192) |
+| input | 256×192 |
 | fp16 size | 66 MB |
 | accuracy | device-vs-PyTorch SimCC corr **0.999**, keypoints within **0.2 px** |
 

@@ -96,9 +96,8 @@ The first launch fails with "Model not found" until `install_to_device.sh` has b
 ## Notes
 
 - **Stochastic, autoregressive**: each frame draws fresh diffusion noise, so two runs differ.
-  Quality is judged by ear on-device; a short sentence generates in ~30 s on a Pixel 8a (the two
-  fp32 LMs and the fp32 decoder are the cost — this is a correctness-first placement, not a
-  real-time one, given the ML Drift decoder bug forces CPU).
+  Quality is judged by ear on-device. The Pixel 8a generated a short sentence with the two
+  fp32 LMs and the fp32 decoder. The decoder runs on the CPU because of the ML Drift bug.
 - **Voice presets** are the reference model's precomputed prompt KV caches; this app ships the
   `en-Emma_woman` voice. The realtime checkpoint is decoder-only (no acoustic encoder), so voices
   cannot be cloned on-device — they are exported offline.

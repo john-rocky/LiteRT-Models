@@ -1,11 +1,10 @@
 # ormbg — Open background removal (LiteRT GPU)
 
-Real-time **background removal** running fully on the LiteRT `CompiledModel` GPU.
+**Background removal** running fully on the LiteRT `CompiledModel` GPU.
 [ormbg](https://huggingface.co/schirrmacher/ormbg) is a fully **open, Apache-2.0**
 foreground/alpha matte model (an ISNet trained for photorealistic subject cut-out) —
-the permissively-licensed alternative to the non-commercial RMBG-1.4. 246 ms/frame on a
-Pixel 8a (2026-09-05, run + readback — see [INTEGRATION.md](INTEGRATION.md); the “~10 ms”
-quoted here earlier timed only the asynchronous `run()`).
+the permissively-licensed alternative to the non-commercial RMBG-1.4. Verified on a
+Pixel 8a with output readback on 2026-09-05. See [INTEGRATION.md](INTEGRATION.md).
 
 - **Model:** [schirrmacher/ormbg](https://huggingface.co/schirrmacher/ormbg) · Apache-2.0 · ISNet (RSU / U²-Net-style)
 - **HF:** [litert-community/ormbg-LiteRT](https://huggingface.co/litert-community/ormbg-LiteRT)

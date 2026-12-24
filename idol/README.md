@@ -93,8 +93,10 @@ app compiles the graphs in the order a run uses them, until `MemAvailable` would
 When the next graph does not fit, the app closes the resident graph whose next use is farthest away in the run's order,
 so the graphs used next stay resident. The reserve is large because `MemAvailable` counts the page cache of the mapped
 graph files: with 1,000 MB, a compile burst outran its reclaim and lmkd killed the app on the Galaxy S26 at about 1.9 GB
-available. After closing a graph the app waits up to 1.5 s for its memory to show up (the Pixel 11 Pro returns GPU
-memory a few seconds late), and up to 8 s before it gives up with "Not enough memory". BiRefNet (930 MB, CPU) is
+available. After closing a graph the app waits up to 1.5 s for its memory to show up,
+and up to 8 s before it gives up with "Not enough memory". On the Pixel 11 Pro’s PowerVR GPU, memory from a
+closed graph can become available after a delay. Without the wait, the eviction loop closed every resident graph.
+BiRefNet (930 MB, CPU) is
 compiled for each picture and closed right after the background removal, before the DINOv3 graphs run. Its call needs
 far more memory than its file: on the Galaxy S26 one call lowered `MemAvailable` by about 2,670 MB (measured in a standalone
 runner). The manifest carries that measured peak (`run_peak_bytes`; without it the app assumes 3 × the
@@ -104,7 +106,7 @@ same room free, so the graphs compiled ahead stay resident through background re
 about 5,190 MB free, that left no room to compile any graph ahead). During the call the app reads `MemAvailable`
 every 50 ms and logs the drop (`peak` events, tag `IdolGraphs`); a larger drop than the manifest's raises the estimate
 for later pictures while the app runs. With this check a photo ran through to the viewer on the Galaxy S26 (the call
-lowered `MemAvailable` by 1,911 MB) and on the Pixel 11 Pro (2,475 MB), and neither phone closed the app. The stop
+lowered `MemAvailable` by 1,911 MB) and on the Pixel 11 Pro, and neither phone closed the app. The stop
 itself was run on the Pixel 11 Pro with a reserve no phone can meet (`plans/fail_bir_memory.json`): the message above,
 the app still running.
 
@@ -126,8 +128,9 @@ The default form (the Hub repo's root) is the fastest of the forms measured on a
 | Denoiser blocks 1–22 and Gaussian decoder graphs 1–6 | one shared graph per chain; the app copies each block's weights in before the call | a graph per block |
 | Galaxy S26: the first photo after start, cool phone (thermal status 0 at the start) | **158 s** | 267 s |
 | Galaxy S26: photos on a phone already warm | 329–351 s (4 photos of the armchair, thermal status 3) | 339–449 s (5 photos of 3 inputs, thermal status 2) |
-| Pixel 11 Pro: the first photo after start | 343 s | not measured |
 | 4-view render PSNR against the author's default on the Galaxy S26 (threshold 25 dB) | 32.3–34.4 dB | 41.4–46.6 dB |
+
+On the Pixel 11 Pro, the default form completed its first photo after start with 5 denoiser steps.
 
 Thermal status is Android's: 0 none, 1 light, 2 moderate, 3 severe. Both forms run with this app (`IDOL_DIR` = the downloaded folder or its `262k/`) and the Hub repo's Python runner (`--models`, the same folders).
 
@@ -169,19 +172,12 @@ other networks run on the GPU at FP16.
 | peak resident memory (VmHWM) | 5.30 GiB | 4.58 GiB | 5.10 GiB | 4.63 GiB |
 | peak GPU memory (kgsl) | 5.73 GiB | 5.12 GiB | 5.13 GiB | 5.04 GiB |
 
-| Pixel 11 Pro, the sample app, LiteRT 2.3.0; thermal status 0 at the start | first photo after start |
+The Pixel check covered the default form.
+
+| Pixel 11 Pro, the sample app, LiteRT 2.3.0 | first photo after start |
 |---|---|
-| **photo → .ply written** | **343 s** |
-| background removal (BiRefNet, CPU) | 17.4 s |
-| DINOv3 encoder | 8.5 s |
-| VAE encoder | 36.1 s |
-| denoiser, 5 steps | 242.3 s |
-| octree decoder | 12.9 s |
-| Gaussian decoder | 23.7 s |
-| PLY writer | 0.2 s |
-| graphs compiled at app start, before the first photo | 6 (60 s) |
-| graphs compiled during the photo | 15 (75 s) |
-| peak resident memory (VmHWM) | 5.96 GiB |
+| graphs compiled at app start, before the first photo | 6 |
+| graphs compiled during the photo | 15 |
 
 ## AutoRun (debug builds)
 

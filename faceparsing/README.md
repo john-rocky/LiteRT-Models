@@ -3,7 +3,7 @@
 Real-time **face parsing** running fully on the LiteRT `CompiledModel` GPU.
 [BiSeNet](https://arxiv.org/abs/1808.00897) (zllrunning/face-parsing.PyTorch) segments
 a face into the **19 CelebAMask-HQ classes** (skin, brows, eyes, nose, lips, ears,
-hair, hat, glasses, neck, cloth, …) — for AR / beauty / makeup. ~22 ms/frame on a Pixel 8a.
+hair, hat, glasses, neck, cloth, …) — for AR / beauty / makeup. Runs on a Pixel 8a.
 
 - **Model:** [zllrunning/face-parsing.PyTorch](https://github.com/zllrunning/face-parsing.PyTorch) · MIT · ResNet18 backbone
 - **Input:** `[1, 3, 512, 512]` NCHW, RGB, ImageNet-normalized

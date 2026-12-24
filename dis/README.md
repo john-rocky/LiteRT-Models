@@ -3,7 +3,7 @@
 Real-time **dichotomous image segmentation** running fully on the LiteRT `CompiledModel`
 GPU. [DIS](https://github.com/xuebinqin/DIS) (ECCV 2022) is a high-accuracy IS-Net that cuts
 out the main object with **fine structure detail** (thin stems, petals, wires, handles) —
-for e-commerce product photos and graphics. ~11 ms/frame on a Pixel 8a.
+for e-commerce product photos and graphics.
 
 - **Model:** [xuebinqin/DIS](https://github.com/xuebinqin/DIS) `isnet-general-use` · Apache-2.0 · IS-Net
 - **HF:** [litert-community/DIS-ISNet-LiteRT](https://huggingface.co/litert-community/DIS-ISNet-LiteRT)
@@ -14,7 +14,7 @@ for e-commerce product photos and graphics. ~11 ms/frame on a Pixel 8a.
 ## GPU conversion
 
 DIS is a pure CNN (IS-Net RSU blocks) → fully GPU-compatible (**247/247 nodes on the
-delegate, 1 partition**; device max|diff| 0.00034, ~11 ms) with **one defensive patch**:
+delegate, 1 partition**; device max|diff| 0.00034, Pixel 8a) with **one defensive patch**:
 `align_corners=True` → `False`. CPU-exact vs PyTorch (max|diff| 0.0).
 
 ## Build & run

@@ -9,7 +9,7 @@ keypoints** (wrist + 4 joints × 5 fingers) for a single centered hand — usefu
 | | |
 |---|---|
 | nodes on GPU | **333 / 333** LITERT_CL (full residency) |
-| inference | **~4 ms** (256×256) |
+| input | 256×256 |
 | fp16 size | 28 MB |
 | accuracy | device-vs-PyTorch SimCC corr **0.999**, 21/21 keypoints |
 

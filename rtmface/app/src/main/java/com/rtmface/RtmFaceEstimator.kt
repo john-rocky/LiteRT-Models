@@ -11,7 +11,7 @@ import java.io.File
  *   face[1,3,256,256] (mmpose mean/std) -> simcc_x[1,98,512], simcc_y[1,98,512]
  *
  * 98 dense WFLW landmarks (contour, eyebrows, eyes, nose, mouth, pupils), decoded by argmax over each 1D x/y
- * SimCC (bins = pixels × split=2). ~4 ms on a Pixel 8a, fully GPU. output[0]=simcc_x, output[1]=simcc_y.
+ * SimCC (bins = pixels × split=2). Runs fully on the Pixel 8a GPU. output[0]=simcc_x, output[1]=simcc_y.
  */
 class RtmFaceEstimator(ctx: Context, accelerator: Accelerator = Accelerator.GPU) : Closeable {
 

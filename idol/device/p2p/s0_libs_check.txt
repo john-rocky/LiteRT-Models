@@ -1,2 +1,0 @@
-libLiteRt.so: OK
-libLiteRtClGlAccelerator.so: OK

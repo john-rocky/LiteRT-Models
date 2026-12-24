@@ -1,3 +1,0 @@
-com.android.settings +3s
-surfaceflinger +2s
-system_server +2s

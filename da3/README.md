@@ -5,7 +5,7 @@ On-device **monocular depth** with [Depth Anything 3 — Small](https://huggingf
 
 - DINOv2 ViT-S + RoPE backbone, DPT/DualDPT depth head
 - Input `[1,3,896,504]` NCHW (native portrait aspect), ImageNet-normalized; output `[1,1,896,504]` depth
-- FP16, **55 MB**, **~1.8 s / image on Pixel 8a GPU**
+- FP16, **55 MB**, runs on Pixel 8a GPU
 - **corr 0.99948** vs the official PyTorch DA3-Small pipeline
 
 ## Setup
@@ -16,8 +16,7 @@ On-device **monocular depth** with [Depth Anything 3 — Small](https://huggingf
 2. Open this directory in Android Studio and run (or `./gradlew :app:installDebug`).
 3. Tap **Select image** to pick any photo from the library (portrait works best — the model is built for
    ~9:16; other aspects are letterboxed and the depth is cropped back, so they work but at lower effective
-   resolution). Inference is ~1.8 s/image on Pixel 8a GPU — on-demand, not live (DA3-Small ViT is too heavy
-   for real-time on a phone GPU; ~3 fps even at 448).
+   resolution). Inference runs on demand on the Pixel 8a GPU. A 448-pixel input was also tested.
 
 ## Architecture
 

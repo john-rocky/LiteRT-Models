@@ -10,7 +10,7 @@ MB** fp16 it is the **smallest model in the zoo**.
 | | |
 |---|---|
 | nodes on GPU | **99 / 99** LITERT_CL (full residency) |
-| inference | **~2 ms** (512×512) |
+| input | 512×512 |
 | fp16 size | **1.4 MB** |
 | accuracy | device-vs-PyTorch corr **0.997**, 127 vs 128 lines decoded |
 

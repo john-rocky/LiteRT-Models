@@ -9,7 +9,7 @@ Gaze360. Useful for attention/AR/accessibility.
 | | |
 |---|---|
 | nodes on GPU | **139 / 139** LITERT_CL (full residency) |
-| inference | **~3 ms** (448×448) |
+| input | 448×448 |
 | fp16 size | 47.9 MB |
 | accuracy | device-vs-PyTorch corr **0.9999**, gaze angle within ~0.1° |
 

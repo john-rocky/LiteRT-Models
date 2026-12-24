@@ -4,7 +4,7 @@ Real-time **document dewarping** running fully on the LiteRT `CompiledModel` GPU
 [DewarpNet](https://github.com/cvlab-stonybrook/DewarpNet) (ICCV 2019) flattens a
 photographed, curved/folded document — the core of a document scanner. Two CNNs predict
 a backward-mapping grid; the network runs on the GPU and the `grid_sample` unwarp is a
-tiny host-side step. First document-processing model in the zoo. ~24 ms/frame on a Pixel 8a.
+tiny host-side step. First document-processing model in the zoo.
 
 - **Model:** [cvlab-stonybrook/DewarpNet](https://github.com/cvlab-stonybrook/DewarpNet) (doc3d) · MIT
 - **HF:** [litert-community/DewarpNet-LiteRT](https://huggingface.co/litert-community/DewarpNet-LiteRT)
@@ -15,7 +15,7 @@ tiny host-side step. First document-processing model in the zoo. ~24 ms/frame on
 ## GPU conversion
 
 DewarpNet is a pure CNN. It converts fully GPU-compatible (**371/371 nodes on the
-delegate, 1 partition**; device corr 0.999866, ~24 ms) with **two exact patches**:
+delegate, 1 partition**; device corr 0.999866, Pixel 8a) with **two exact patches**:
 (1) the UNet/DenseNet `ConvTranspose2d` → **ZeroStuffConvT2d** (nearest-upsample +
 stride zero-stuff mask + flipped conv; Mali rejects `TRANSPOSE_CONV`), and (2)
 `Hardtanh(0,1)` → `relu(x) - relu(x-1)` (Mali rejects `RELU_0_TO_1`). CPU-exact vs

@@ -22,7 +22,7 @@ In airplane mode, asked "How much is this bill, and when is it due?" about the s
 
 > The bill is **$84.20**, and it is due **by January 9, 2027**.
 
-It then listed the three charges and the late-fee note from the bill. In two runs the first word came 2.3 and 3.7 seconds after the question, and the whole answer took 12.7 and 26.7 seconds. The Pixel 11 Pro is the only phone it was tested on.
+In two runs, it listed the three charges and the late-fee note from the bill. The Pixel 11 Pro is the only phone it was tested on.
 
 ## When it does not work
 

@@ -11,7 +11,7 @@ import kotlin.math.sqrt
  * wav2vec2-base-960h CTC speech recognition on the LiteRT CompiledModel GPU — fully GPU, single forward pass.
  *   waveform[1,160000] (16 kHz, normalized) -> logits[1,499,32]
  * Decoding (CTC greedy: argmax per frame, collapse repeats, drop blanks) runs on the host. No autoregressive
- * decoder, so the whole model is one GPU graph (~22 ms / 10 s on a Pixel 8a).
+ * decoder, so the whole model is one GPU graph. Verified on a Pixel 8a with a 10-second clip.
  */
 class Wav2Vec2CTC(ctx: Context, accelerator: Accelerator = Accelerator.GPU) : Closeable {
 

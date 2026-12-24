@@ -11,7 +11,7 @@ only reflect-padding, un-compression, inverse STFT and overlap-add.
 | | |
 |---|---|
 | nodes on GPU | **1651 / 1651** LITERT_CL (full residency, 1 partition) |
-| inference | **~20 ms** per 2 s chunk (RTF ≈ 0.01) |
+| chunk length | 2-second |
 | fp16 size | 4.2 MB |
 | quality | SI-SNR +7.2 dB on a 6.6 dB noisy sample (PyTorch +9.6 dB); device-vs-torch wav corr 0.997 |
 

@@ -4,7 +4,7 @@ Real-time **face liveness / anti-spoofing** running fully on the LiteRT `Compile
 GPU. [Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing)
 detects **presentation attacks** — a printed photo or a replayed screen — so a live face
 passes and a fake is rejected. The anti-fraud building block for face login / e-KYC. Tiny
-(**1.85 MB**), ~5 ms/frame on a Pixel 8a.
+(**1.85 MB**) and runs on a Pixel 8a.
 
 - **Model:** [minivision-ai/Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) (`2.7_80x80_MiniFASNetV2`) · Apache-2.0
 - **HF:** [litert-community/Silent-Face-Anti-Spoofing-LiteRT](https://huggingface.co/litert-community/Silent-Face-Anti-Spoofing-LiteRT)
@@ -15,7 +15,7 @@ passes and a fake is rejected. The anti-fraud building block for face login / e-
 ## GPU conversion
 
 MiniFASNetV2 is a pure CNN → fully GPU-compatible (**168/168 nodes on the delegate, 1
-partition**; device corr 1.0, ~5 ms) with **zero patches** (PReLU lowers to GPU-clean
+partition**; device corr 1.0) with **zero patches** (PReLU lowers to GPU-clean
 relu ops). CPU-exact vs PyTorch (corr 1.0).
 
 ## Build & run

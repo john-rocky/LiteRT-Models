@@ -9,7 +9,7 @@ segmentation** (150 classes). This module runs all of it fully on the mobile **G
 
 - Input `[1,3,448,448]` NCHW, RGB in **[0,1]** (no ImageNet normalization — TIPSv2 convention)
 - Outputs `[1,1,448,448]` depth (metres) · `[1,3,448,448]` unit normals · `[1,150,256,256]` seg logits
-- FP16, **318 MB**, **~0.9 s / image on Pixel 8a GPU** (all three heads; 1434/1434 ops on `LITERT_CL`)
+- FP16, **318 MB**, runs on Pixel 8a GPU (all three heads; 1434/1434 ops on `LITERT_CL`)
 - Parity vs the official PyTorch model: depth corr 0.999998 · normals 0.999999 · seg argmax 99.96 %
 
 ## Setup

@@ -74,8 +74,8 @@ Read these keys and stop on the first mismatch with the host app:
 - One owner — a ViewModel or a repository — creates the object once, on a
   background dispatcher, and calls `process` on the same confined dispatcher.
   `cancel()` when the screen leaves; `close()` in `onCleared` / `onDestroy`.
-- Never on the main thread. Creation includes GPU shader compilation (seconds, not
-  milliseconds; the recipe records `load_ms`); `process` is tens of milliseconds.
+- Never on the main thread. Creation includes GPU shader compilation. The recipe’s
+  device check logs creation and processing times.
 - Surface a GPU compile failure as an error. With `Accelerator.GPU` the whole graph
   compiles for the GPU or creation throws; there is no partial delegation to hide,
   and a CPU fallback you add yourself turns a 10× slowdown into a "working" app.
@@ -87,15 +87,14 @@ Read these keys and stop on the first mismatch with the host app:
   with `verify.expected`. The tolerance in the test covers fp16 GPU noise; a value
   outside it is a wrong file, a changed fixture, or a preprocessing edit — in that
   order of likelihood.
-- If your device is not in `devices[]`, you just measured a new row: record device,
-  OS, date, `ms_per_frame`, and thermal status the way the recipe does.
+- Record the device, OS, date, and GPU residency with the integration result.
 
 ## Watch for
 
 - **Emulators do not run `CompiledModel` GPU.** The check is device-only; every
   recipe lists the emulator under `unverified`.
-- **Latency moves with thermal status.** Compare numbers only at the status the
-  recipe recorded; the test prints the status before and after.
+- For latency benchmarks, record the thermal status printed by the test and compare
+  runs at the same status.
 - **A changed fixture invalidates `verify.expected`.** Re-record from the `RESULT`
   line; do not loosen the tolerance instead.
 - **`run()` is asynchronous.** The drop-in already times run + readback together;

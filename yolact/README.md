@@ -4,7 +4,7 @@ Per-object **instance segmentation** (COCO 80 classes) running fully on the Lite
 `CompiledModel` GPU. [YOLACT](https://arxiv.org/abs/1904.02689) (ICCV 2019): the
 network (ResNet50 + FPN + protonet + heads) runs on the GPU; the lightweight decode
 (NMS + linear-combination masks) runs host-side. The first instance-segmentation
-model in this zoo. ~41 ms/graph on a Pixel 8a.
+model in this zoo. Runs on the Pixel 8a GPU.
 
 - **Model:** [dbolya/yolact](https://github.com/dbolya/yolact) (`yolact_resnet50`) · MIT
 - **HF:** [litert-community/YOLACT-ResNet50-LiteRT](https://huggingface.co/litert-community/YOLACT-ResNet50-LiteRT) (`yolact.tflite` + `priors.bin`)

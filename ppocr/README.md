@@ -11,12 +11,12 @@ the detected boxes + recognized text.
 
 ## On-device (Pixel 8a, Tensor G3 — verified)
 
-| stage | nodes on GPU | time |
-|---|---|---|
-| **detection** (DBNet) | `777/777` LITERT_CL | ~9 ms |
-| **recognition** (SVTR+CTC, per line) | `827/827` LITERT_CL | ~9 ms / line |
+| stage | nodes on GPU |
+|---|---|
+| **detection** (DBNet) | `777/777` LITERT_CL |
+| **recognition** (SVTR+CTC, per line) | `827/827` LITERT_CL |
 
-Full pipeline (det + 3 lines rec + host postprocess) ~340 ms; all three lines read correctly (measured on an
+The full pipeline (det + 3 lines rec + host postprocess) read all three lines correctly (tested on an
 earlier version of the bundled picture: the same three lines in another font). On a Snapdragon Galaxy S26 (SM-S942Q)
 the app read all three lines of the current picture correctly. Both tflites are GPU-resident; DB box extraction and CTC decode run on CPU (trivial).
 
@@ -55,7 +55,7 @@ Florence-2/GOT would force the decoder onto CPU/ONNX).
    ./scripts/install_to_device.sh <dir-with-the-tflites>
    ```
    (`test_image.png` + `ppocrv5_dict.txt` are bundled; `scripts/make_test_image.py` draws the picture.)
-3. Launch **PP-OCRv5** — it compiles the GPU shaders (~10 s first launch), detects + reads the text.
+3. Launch **PP-OCRv5** — it compiles the GPU shaders on first launch, detects + reads the text.
 
 ## Conversion
 

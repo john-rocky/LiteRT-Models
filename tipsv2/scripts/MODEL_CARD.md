@@ -47,7 +47,7 @@ all three dense outputs from a single 448×448 image:
 
 ## GPU conversion
 
-Fully GPU-resident on a Pixel 8a (**1434/1434 nodes, 1 partition**, ~0.9 s for all three
+Fully GPU-resident on a Pixel 8a (**1434/1434 nodes, 1 partition** for all three
 heads). Re-authored from the HF weights with exact rewrites:
 
 - **4D attention:** fused-qkv split into q/k/v and reshaped to `[1, heads, N, d]` with a manual
@@ -105,16 +105,17 @@ seg = outputs[2].read(150 * 256 * 256, np.float32).reshape(150, 256, 256)
 labels = seg.argmax(0)                                                     # ADE20K ids (256x256)
 ```
 
-## Performance
+## GPU verification
 
-Measured on a **Pixel 8a** (Tensor G3 / Mali-G715) through LiteRT's own `CompiledModel`
+Verified on a **Pixel 8a** (Tensor G3 / Mali-G715) through LiteRT's own `CompiledModel`
 accelerator (`LITERT_CL`), the path the Kotlin sample and the LiteRT API use.
 
-| Runtime | Backend | Graph on GPU | Latency |
-|---|---|---|---|
-| LiteRT `CompiledModel` (`LITERT_CL`) | GPU | 1434 / 1434 | ~0.92 s / image (all three heads; wall-clock difference between 1 and 6 back-to-back runs) |
+| Runtime | Backend | Graph on GPU |
+|---|---|---|
+| LiteRT `CompiledModel` (`LITERT_CL`) | GPU | 1434 / 1434 |
 
-GPU compile + load ≈ 5 s on first use. The three heads are ~3/4 of the compute (256-channel 3×3
+To measure latency, compare the wall-clock time for 1 and 6 back-to-back runs of all three heads.
+The first use compiles and loads the GPU graph. The three heads are ~3/4 of the compute (256-channel 3×3
 convs up to 256×256); a single-head build would be correspondingly faster.
 
 ## Sample app

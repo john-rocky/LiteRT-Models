@@ -2,7 +2,7 @@
 
 Real-time **portrait sketch generation** running fully on the LiteRT `CompiledModel` GPU.
 The [U²-Net](https://github.com/xuebinqin/U-2-Net) portrait model turns a face photo into a
-**hand-drawn pencil line portrait** — a fun creative / AR filter. ~12 ms/frame on a Pixel 8a.
+**hand-drawn pencil line portrait** — a fun creative / AR filter.
 
 - **Model:** [xuebinqin/U-2-Net](https://github.com/xuebinqin/U-2-Net) (`u2net_portrait`) · Apache-2.0 · U²-Net
 - **HF:** [litert-community/U2Net-Portrait-Sketch-LiteRT](https://huggingface.co/litert-community/U2Net-Portrait-Sketch-LiteRT)
@@ -13,7 +13,7 @@ The [U²-Net](https://github.com/xuebinqin/U-2-Net) portrait model turns a face 
 ## GPU conversion
 
 U²-Net is a pure CNN → fully GPU-compatible (**893/893 nodes on the delegate, 1
-partition**; device corr 0.998683, ~12 ms) with **one defensive patch**: `align_corners=True`
+partition**; device corr 0.998683, Pixel 8a) with **one defensive patch**: `align_corners=True`
 → `False`. CPU-exact vs PyTorch (corr 1.0).
 
 ## Build & run

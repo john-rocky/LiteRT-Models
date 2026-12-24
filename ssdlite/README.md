@@ -8,7 +8,7 @@ litert-torch and is fast enough for live camera use.
 
 ## Features
 
-- **~30 FPS** live camera detection on Pixel 8a (Tensor G3) — CompiledModel GPU / ML Drift, all 286 graph nodes on OpenCL (no CPU fallback)
+- Live camera detection on Pixel 8a (Tensor G3) — CompiledModel GPU / ML Drift, all 286 graph nodes on OpenCL (no CPU fallback)
 - 90 COCO class labels with colored bounding boxes
 - Anchor (default-box) decode + multiclass NMS in Kotlin
 - BSD-3 model + weights (auto-downloaded by torchvision, no Google Drive)
@@ -21,7 +21,7 @@ litert-torch and is fast enough for live camera use.
 2. Place it in `app/src/main/assets/`
 3. Open this directory in Android Studio and run (back camera + grant permission)
 
-First launch compiles GPU shaders (~15 s, shown as "Compiling GPU model…"); subsequent frames run at full speed.
+First launch compiles GPU shaders (shown as "Compiling GPU model…"); subsequent frames run at full speed.
 
 ## Architecture
 
@@ -62,7 +62,7 @@ PyTorch (per-output corr ≥ 0.99999); end-to-end decode matches stock torchvisi
 
 **On-device verified (Pixel 8a, Tensor G3 / Mali):** CompiledModel GPU compiles the whole graph —
 `Replacing 286 out of 286 node(s) with delegate (LITERT_CL)`, 1 partition, no CPU fallback — and
-runs the live camera at **~30 FPS** with correct detections (e.g. person @ 84%). So the `SUM`/`TRANSPOSE`
+runs the live camera with correct detections (e.g. person @ 84%). So the `SUM`/`TRANSPOSE`
 ops that pass the desktop checker also pass Mali ML Drift on device.
 
 ## Conversion & validation

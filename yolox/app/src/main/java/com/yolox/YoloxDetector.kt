@@ -25,7 +25,7 @@ import kotlin.math.min
  *
  * The graph applies sigmoid to obj/class but does NOT decode boxes, so the grid +
  * stride decode (and NMS) is done here. Verified GPU-clean: zero GATHER/TOPK/CAST,
- * zero >4D tensors, zero dynamic dims; runs ~21 FPS on Pixel 8a.
+ * zero >4D tensors, zero dynamic dims. Runs on a Pixel 8a.
  */
 class YoloxDetector(
     context: Context,

@@ -21,7 +21,7 @@ PANNs builds its spectrogram with **torchlibrosa**, whose STFT is a *DFT-as-Conv
 
 Desktop validation: host log-mel vs torchlibrosa corr 1.000000 (max\|d\| 0.0017); fp16 CNN tflite vs PyTorch corr 1.000000; op-check banned NONE, >4D 0 (GPU-clean).
 
-**On-device (Pixel 8a, Tensor G3 — verified):** CNN body **45/45** nodes on the LiteRT GPU delegate (`LITERT_CL`), 1 partition (single graph, no CPU fallback); ~124 ms GPU + ~99 ms host log-mel ≈ 0.22 s per 10 s clip; bundled-clip self-test → top tag "Speech".
+**On-device (Pixel 8a, Tensor G3 — verified):** CNN body **45/45** nodes on the LiteRT GPU delegate (`LITERT_CL`), 1 partition (single graph, no CPU fallback); host log-mel for a 10 s clip; bundled-clip self-test → top tag "Speech".
 
 ## Audio front-end (must match torchlibrosa exactly)
 

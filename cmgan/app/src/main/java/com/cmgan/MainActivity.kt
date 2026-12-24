@@ -19,7 +19,7 @@ import java.util.concurrent.Executors
 
 /**
  * CMGAN noise suppression, fully on-device GPU: record (or pick) a noisy clip and A/B the
- * denoised result. One 1.83 M-param conformer graph per 2 s chunk (~20 ms/chunk on a Pixel 8a).
+ * denoised result. One 1.83 M-param conformer graph per 2-second chunk on a Pixel 8a.
  */
 class MainActivity : Activity() {
 

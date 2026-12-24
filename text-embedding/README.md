@@ -20,7 +20,7 @@ generation loop and no KV cache.
 | Base | Qwen3-Embedding-0.6B (Qwen3 decoder, 28 layers, hidden 1024, GQA 16/8, RoPE, SwiGLU) |
 | Task | text embedding (last-token pooling), 1024-d, Matryoshka 32–1024 |
 | Precision | fp16, 881 MB `.tflite` |
-| Device | Pixel 8a / Tensor G3: GPU compile OK, **266 ms** / embedding, parity 0.9997 vs HF |
+| Device | Pixel 8a / Tensor G3: GPU compile OK, parity 0.9997 vs HF |
 | License | Apache-2.0 |
 
 ## How it runs

@@ -14,8 +14,8 @@ import java.io.File
  *
  * The 4-channel input is `[mask-0.5, masked_rgb]` (mask: 1 = keep, 0 = erase/fill; rgb in [-1,1]). The output
  * is composited back as `rgb·mask + out·(1-mask)` so only the erased region is replaced. A mobile-designed
- * StyleGAN-style generator (separable convs, nearest-upsample, no norm) → ~6 ms / 512x512 on a Pixel 8a,
- * fully GPU.
+ * StyleGAN-style generator (separable convs, nearest-upsample, no norm)
+ * runs fully on the Pixel 8a GPU with 512x512 input.
  */
 class MiganInpainter(ctx: Context) : Closeable {
 

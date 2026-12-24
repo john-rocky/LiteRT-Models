@@ -53,5 +53,5 @@ cp dehazeformer_base.tflite app/src/main/assets/
 ## Notes
 
 - `minSdk 26`, `arm64-v8a`, LiteRT `com.google.ai.edge.litert:litert:2.1.3`.
-- ~255 ms/frame network + host curve mapping at frame resolution (~4 fps live).
+- The network runs live with host curve mapping at frame resolution.
 - Output resolution = input frame resolution (curves applied full-res, not 256).

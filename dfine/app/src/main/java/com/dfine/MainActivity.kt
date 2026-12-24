@@ -25,10 +25,9 @@ import java.util.concurrent.Executors
  * per-token tail (enc_output / bbox_head) + decode + NMS run on the CPU. Runs on a bundled image at launch
  * and on any gallery image.
  *
- * This is a still-image demo (not live camera): D-FINE's GPU-compatible deformable decoder — the
- * deformable `grid_sample` re-authored as a GATHER-free tent-matmul over the full 8400-token / 80×80
- * feature levels — costs ~350 ms on the Pixel 8a Mali GPU (~580 ms end-to-end), so it is accurate but not
- * real-time on-device. (RF-DETR, with a single 24×24 deformable level, is the real-time camera demo.)
+ * The still-image demo runs on the Pixel 8a Mali GPU. Its deformable decoder implements
+ * `grid_sample` as a GATHER-free tent-matmul over the full 8,400-token, 80×80 feature levels.
+ * RF-DETR uses a single 24×24 deformable level in its camera demo.
  */
 class MainActivity : Activity() {
 

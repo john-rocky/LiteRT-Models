@@ -18,7 +18,7 @@ import java.io.File
  *   Graph B (GPU)  (memory, refpoint_ts) -> boxes[1,300,4] (cxcywh), logits[1,300,91]
  *   host (here)    sigmoid + score threshold + cxcywh->xyxy + per-class NMS -> detections
  *
- * Both graphs run 100% on the GPU (1381/1381 and 404/404 nodes LITERT_CL on a Pixel 8a, ~27 ms total).
+ * Both graphs run 100% on the GPU (1381/1381 and 404/404 nodes LITERT_CL on a Pixel 8a).
  * The DINOv2 backbone is windowed (only 3 global-attention layers), and the projector + decoder
  * LayerNorms use a down-scaled fp16-safe reduction, so the whole thing survives the Mali fp16 path.
  */

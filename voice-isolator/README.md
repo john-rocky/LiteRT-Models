@@ -46,7 +46,8 @@ Measured by the app (version 0.2) on the GPU, after the model was ready, for **T
 | Phone | Time |
 |---|---|
 | Galaxy S26 | 3.87 s and 3.90 s (two runs) |
-| Pixel 11 Pro | 8.74 s |
+
+Version 0.2 also isolated **Talking over music** on the Pixel 11 Pro GPU in one window.
 
 Version 0.1 measured the other three examples on the Galaxy S26 with airplane mode on. Those runs were started [from the command line](#launch-from-the-command-line) with `input` and `autostart`.
 

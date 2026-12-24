@@ -1,21 +1,21 @@
 # DAC — Neural Audio Codec on-device (LiteRT GPU)
 
 [Descript Audio Codec](https://github.com/descriptinc/descript-audio-codec) (DAC, 16 kHz) running
-on the LiteRT CompiledModel **GPU** (ML Drift) path. Compresses 1 s of audio to **12×50 = 600
-integer codes (~43:1)** and reconstructs it — round-trips **faster than real-time** on a Pixel 8a,
+on the LiteRT CompiledModel **GPU** (ML Drift) path. Compresses a 1-second clip to **12×50 = 600
+integer codes (~43:1)** and reconstructs it on a Pixel 8a,
 with the two convolutional halves fully GPU-resident.
 
 The demo app round-trips a bundled clip and plays **original vs. reconstructed** so you can A/B by ear.
 
 ## On-device (Pixel 8a, Tensor G3 — verified)
 
-| stage | nodes on GPU | time (warm) |
-|---|---|---|
-| **encoder** (audio → latent) | `367/367` LITERT_CL | ~0.30 s |
-| **decoder** (latent → audio) | `398/398` LITERT_CL | ~0.35 s |
-| **RVQ** (codes ↔ latent) | CPU (~1 ms) | — |
+| stage | Placement and GPU residency |
+|---|---|
+| **encoder** (audio → latent) | `367/367` LITERT_CL |
+| **decoder** (latent → audio) | `398/398` LITERT_CL |
+| **RVQ** (codes ↔ latent) | CPU |
 
-End-to-end **RTF ≈ 0.82** (faster than real-time). Reconstruction is bit-faithful to the PyTorch
+Reconstruction is bit-faithful to the PyTorch
 DAC (numpy/tflite round-trip corr **1.0**).
 
 ## How it splits (and why)
@@ -27,7 +27,7 @@ A neural codec doesn't ride the GPU delegate as-is — two walls, both solved he
    which Mali rejects. **Fix: `ZeroStuffConvT1d`** — nearest-upsample (in 2D → `RESIZE_NEAREST`) ×
    constant mask + flipped-weight `conv1d`, numerically exact (corr 1.0), all GPU-clean ops.
 2. **RVQ** (codes ↔ latent) uses `EMBEDDING_LOOKUP` + int64 indices, which Mali rejects
-   (`CAST: INT64 not supported`). **Fix: run the RVQ on CPU** ([`DacRVQ.kt`], ~1 ms) and keep only
+   (`CAST: INT64 not supported`). **Fix: run the RVQ on CPU** ([`DacRVQ.kt`]) and keep only
    the float conv encoder/decoder on the GPU. This is the standard codec deployment split.
 
 So: `audio → encoder.tflite (GPU) → z → RVQ.encode (CPU) → codes → RVQ.decode (CPU) → z_q →
@@ -50,7 +50,7 @@ decoder.tflite (GPU) → audio`.
    ./scripts/install_to_device.sh <dir-with-the-tflites>
    ```
    (The 43 MB + 105 MB models are too big to bundle; `dac_rvq.bin` + `test_audio.bin` are bundled.)
-3. Launch **DAC Codec** — it compiles the GPU shaders (~10 s first launch), round-trips, and plays.
+3. Launch **DAC Codec** — it compiles the GPU shaders on first launch, round-trips, and plays.
 
 ## Conversion
 

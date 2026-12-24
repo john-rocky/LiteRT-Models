@@ -13,7 +13,7 @@ import java.io.File
  *   image[1,3,256,256] (RGB, 0-255) -> stylized[1,3,256,256] (RGB, 0-255)
  *
  * Four styles (candy / mosaic / rain_princess / udnie), each a 3.5 MB fp16 graph, lazily loaded & cached.
- * ~9 ms / 256x256 on a Pixel 8a, fully GPU. Two numerically-exact GPU re-authorings (baked into the .tflite):
+ * Runs fully on the Pixel 8a GPU with 256x256 input. Two numerically-exact GPU re-authorings (baked into the .tflite):
  *  - ReflectionPad2d -> zero-pad (GATHER_ND -> PAD; border-only difference).
  *  - the large conv activations (max ~5000) lose fp16 precision on Mali, so conv weights are scaled down
  *    (InstanceNorm is scale-invariant -> exact) + SafeInstanceNorm reduces in a down-scaled domain.

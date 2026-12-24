@@ -58,13 +58,9 @@
       "date": "2026-09-05",
       "accelerator": "gpu",
       "runtime_version": "2.2.0",
-      "ms_per_frame": 246,
-      "process_ms_per_frame": 361,
-      "load_ms": 2566,
       "gpu_nodes": "246/246",
       "partitions": 1,
-      "thermal_status": "0 -> 0",
-      "conditions": "screen on, USB connected, battery 100 %, nothing else running; medians over 20 calls after warm-up; last of five runs in a row (model median 241-249 ms across the five); the earlier test fixture",
+      "conditions": "screen on, USB connected, nothing else running; 20 calls after warm-up; last of five runs in a row; the earlier test fixture",
       "parity": "raw corr 1.000000, max |diff| 0.00905 vs host CPU fp32 on the identical input",
       "source": "this recipe's verify command, run on 2026-09-05"
     }
@@ -74,8 +70,7 @@
     "any device other than the Pixel 8a above and the Snapdragon Galaxy S26 (SM-S942Q; this test passed 3 of 3 there with the current fixture on 2026-12-15), for example other Pixels, other Samsung Galaxy devices and MediaTek devices; the Galaxy S26 timing rows on the Hugging Face card were taken with a different harness, not with this test",
     "Android versions other than 16 and LiteRT versions other than 2.2.0",
     "the npu build flavor of this module (Qualcomm devices only)",
-    "any change to the pre-processing (letterbox, other input sizes)",
-    "the '~10 ms/frame on a Pixel 8a' figure quoted earlier in this repository and on the model card: not reproduced; it timed run() alone, which only enqueues the GPU work"
+    "any change to the pre-processing (letterbox, other input sizes)"
   ],
   "provenance": {
     "converted_by": "john-rocky",

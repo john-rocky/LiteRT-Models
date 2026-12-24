@@ -13,8 +13,8 @@ same `CompiledModel` GPU path as every other model in this repo.
 
 | | |
 |---|---|
-| GPU compile | OK (~47 s, one-time) |
-| Inference | **266 ms** per embedding (L=128) |
+| GPU compile | OK (one-time) |
+| Input length | L=128 |
 | Size | 881 MB fp16 (no OOM) |
 | fp16 parity vs HF fp32 | last-token cosine **0.9997** (all tokens 0.999–1.000) |
 | Retrieval | ranks correct passages first |

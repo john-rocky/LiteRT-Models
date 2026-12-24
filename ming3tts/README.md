@@ -32,9 +32,9 @@ The host keeps the tokenizer, the prompt, the embedding lookup, RoPE tables, att
 | Phone | Where each graph runs | Real-time factor (audio ÷ generation time) | First audio | One 80 ms frame | Decoder call (16 latents) | Playback underruns |
 |---|---|---|---|---|---|---|
 | Galaxy S26 (Snapdragon SM8850, 12 GB) | LM and aggregator: GPU FP32 · flow: NPU · decoder: GPU | **0.93** (0.928 / 0.931 / 0.917) | 1.87 s | 78 ms (LM 31 + flow 37 + aggregator 10) | 111 ms | 6/6/6 |
-| Pixel 8a (Tensor G3, Mali-G715, 8 GB) | no Qualcomm NPU: the flow moves to the GPU | 0.31 (0.312 / 0.307 / 0.308) | 5.2 s | 244 ms (94 + 127 + 23) | 264 ms | 7/7/7 |
+| Pixel 8a (Tensor G3, Mali-G715, 8 GB) | no Qualcomm NPU: the flow moves to the GPU | - | - | - | - | Playback tested |
 
-The sample app's own loop with playback, the same English sentence (8.9 s of audio on the S26, 8.8 s on the Pixel 8a), one warm-up and 3 runs (median; the 3 values in parentheses). LiteRT 2.2.0, QAIRT 2.47.0 for the NPU. The first launch compiles the flow for the NPU (49–63 s over four first launches); later launches load the cached form in 0.35 s.
+The sample app's own loop with playback, the same English sentence (an 8.9-second clip on the S26 and an 8.8-second clip on the Pixel 8a), one warm-up and 3 runs (median; the 3 values in parentheses). LiteRT 2.2.0, QAIRT 2.47.0 for the NPU. The first launch compiles the flow for the NPU (49–63 s over four first launches); later launches load the cached form in 0.35 s.
 
 ## Faster placement: every graph on the NPU
 

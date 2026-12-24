@@ -21,7 +21,7 @@ import kotlin.concurrent.thread
 
 /**
  * DA3-SMALL monocular depth: pick any image from the photo library, run on-device GPU inference,
- * and show input | depth side by side. The model (~1.8 s/image on Pixel 8a GPU) is built once and reused.
+ * and show input | depth side by side. The model runs on the Pixel 8a GPU and is built once and reused.
  */
 class MainActivity : AppCompatActivity() {
 

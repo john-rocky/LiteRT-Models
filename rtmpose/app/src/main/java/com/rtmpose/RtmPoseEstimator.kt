@@ -11,7 +11,7 @@ import java.io.File
  *   image[1,3,256,192] (ImageNet 0-255 normalized) -> simcc_x[1,17,384], simcc_y[1,17,512]
  *
  * Top-down: expects a single person, roughly centered, in a 192x256 (WxH) crop. SimCC decodes each of the
- * 17 COCO keypoints by argmax over its 1D x/y bins (bins = pixels x split=2). ~4 ms on a Pixel 8a, fully GPU.
+ * 17 COCO keypoints by argmax over its 1D x/y bins (bins = pixels x split=2). Runs fully on the Pixel 8a GPU.
  *
  * Two GPU re-authorings (both numerically exact, baked into the .tflite):
  *  - RTMCC ScaleNorm (RMS): its input reaches ~|274|, so sum(x^2) overflows fp16 (65504) on the Mali delegate

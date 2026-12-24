@@ -16,7 +16,7 @@ import kotlin.math.sqrt
  * CMGAN speech enhancement (noise suppression) on the LiteRT CompiledModel GPU — fully GPU.
  *
  * 2 s 16 kHz chunks (reflect-padded on the host) run through one 1.83 M-param conformer graph
- * (~20 ms on a Pixel 8a); the graph contains the STFT (DFT-as-conv) and the mag^0.3 power
+ * on the Pixel 8a GPU. The graph contains the STFT (DFT-as-conv) and the mag^0.3 power
  * compression, and emits the enhanced COMPRESSED complex spectrogram [1, 1, 321, 201] (real,
  * imag). The host un-compresses (mag^(1/0.3)) and runs the inverse STFT (n_fft 400 / hop 100,
  * periodic hamming) + overlap-add across chunks.

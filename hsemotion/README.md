@@ -8,7 +8,7 @@ Apache-2.0) is an EfficientNet-B0 fine-tuned on AffectNet.
 - Model: [av-savchenko/face-emotion-recognition](https://github.com/av-savchenko/face-emotion-recognition)
   `enet_b0_8_best_afew.pt`, Apache-2.0. EfficientNet-B0, 224×224.
 - Graph: `image[1,3,224,224]` → `logits[1,8]`. 342/342 ops on the GPU delegate,
-  1 partition, **~2 ms/inference** (fp16, Pixel 8a).
+  1 partition (fp16, Pixel 8a).
 - Device fp16 top-1 matches desktop fp32 (logits corr 0.99997).
 
 ## Two conversion hurdles

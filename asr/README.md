@@ -2,15 +2,14 @@
 
 [wav2vec2-base-960h](https://huggingface.co/facebook/wav2vec2-base-960h) (Facebook, Apache-2.0) **speech
 recognition** running **fully on the LiteRT CompiledModel GPU**. Unlike encoder–decoder ASR (Whisper), the CTC
-head needs **no autoregressive decoder** — it's **one GPU graph, a single forward pass** (~22 ms / 10 s on a
-Pixel 8a). CTC greedy decode runs on the host.
+head needs **no autoregressive decoder** — it's **one GPU graph, a single forward pass** for a 10-second clip on a
+Pixel 8a. CTC greedy decode runs on the host.
 
 ## On-device (Pixel 8a, Tensor G3 — verified)
 
 | | |
 |---|---|
 | nodes on GPU | **997 / 997** LITERT_CL (full residency, single graph) |
-| inference | **~22 ms** (10 s clip) |
 | fp16 size | 189.8 MB |
 | accuracy | device-vs-PyTorch corr **0.99998**, **exact** transcription (on a LibriSpeech recording) |
 

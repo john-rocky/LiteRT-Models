@@ -4,7 +4,7 @@ Real-time object detection using YOLO11n / YOLO26n with LiteRT CompiledModel GPU
 
 ## Features
 
-- **18+ FPS** real-time camera detection on Pixel 8a
+- Live camera detection on Pixel 8a
 - YOLO11n and YOLO26n switchable via spinner
 - 80 COCO class labels with colored bounding boxes
 - NMS post-processing in Kotlin

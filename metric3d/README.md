@@ -12,8 +12,7 @@ the near/far metric range.
 | | |
 |---|---|
 | nodes on GPU | **2447 / 2447** LITERT_CL (full residency) |
-| compile | ~2.2 s (one-time) |
-| inference | **~44 ms** |
+| Compile | One-time |
 | fp16 size | 78 MB |
 | accuracy | depth corr **0.96** vs original Metric3D (robust 0.96–0.98 across indoor 0.7–4 m / mid 4–17 m / outdoor 11–200 m scenes) |
 

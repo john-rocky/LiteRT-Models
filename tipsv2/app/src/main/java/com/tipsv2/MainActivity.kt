@@ -23,7 +23,7 @@ import kotlin.concurrent.thread
 /**
  * TIPSv2-B/14 + DPT heads: pick an image from the photo library, run one GPU inference and show
  * input | depth | normals | ADE20K segmentation (with a legend of the classes found).
- * The model (~0.9 s/image for all three heads on Pixel 8a GPU) is compiled once and reused.
+ * All three heads run on the Pixel 8a GPU. The model is compiled once and reused.
  */
 class MainActivity : AppCompatActivity() {
 

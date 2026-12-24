@@ -11,7 +11,7 @@ import java.io.File
  *   image[1,3,256,256] (ImageNet mean/std) -> saliency[1,1,256,256] (where humans look)
  *
  * MobileNetV2 encoder + bilinear-upsample decoder + a fixed 41×41 Gaussian smoothing, with the SALICON domain
- * pinned. ~3 ms on a Pixel 8a, fully GPU. Output is a single-channel saliency map (higher = more attended);
+ * pinned. Runs fully on the Pixel 8a GPU. Output is a single-channel saliency map (higher = more attended);
  * normalize for display.
  */
 class SaliencyPredictor(ctx: Context, accelerator: Accelerator = Accelerator.GPU) : Closeable {

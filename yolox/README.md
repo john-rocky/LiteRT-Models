@@ -7,7 +7,7 @@ so it converts cleanly to a **GPU-native** TFLite with zero GATHER / TopK / Cast
 
 ## Features
 
-- **~21 FPS** real-time camera detection on Pixel 8a (CompiledModel GPU)
+- Live camera detection on Pixel 8a (CompiledModel GPU)
 - 80 COCO class labels with colored bounding boxes
 - Letterbox preprocessing + grid/stride decode + NMS in Kotlin
 - Apache-2.0 model — no AGPL constraints
@@ -19,7 +19,7 @@ so it converts cleanly to a **GPU-native** TFLite with zero GATHER / TopK / Cast
 2. Place it in `app/src/main/assets/`
 3. Open this directory in Android Studio and run (back camera + grant permission)
 
-First launch compiles GPU shaders (~15 s, shown as "Compiling GPU model…"); subsequent frames run at full speed.
+First launch compiles GPU shaders (shown as "Compiling GPU model…"); subsequent frames run at full speed.
 
 ## Architecture
 

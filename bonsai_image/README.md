@@ -58,7 +58,7 @@ A second run straight after another is slower: the CPU clock ceiling drops after
 (in the device check, the run after a cancelled one took 29.0 s). Peak memory (VmHWM) is about 4.6 GiB at 256×256 and 5.0 GiB at
 512×512. The graphs load and close one at a time, so the peak stays near the DiT's size instead of the sum;
 even so, Android closes background apps during a run. Treat 12 GB of RAM as the practical target and 8 GB
-as the floor (a Pixel 8a finishes 512×512 in about 7 minutes).
+as the floor; 512×512 was also generated on a Pixel 8a.
 
 ## What the screen says when something is missing
 

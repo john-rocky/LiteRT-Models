@@ -18,7 +18,7 @@ Dependency: `com.google.ai.edge.litert:litert` from Google Maven and, from 2.3.0
 - [MODELS.md](https://raw.githubusercontent.com/john-rocky/LiteRT-Models/main/MODELS.md): the model table (task, device, latency, download), "How to use", then one section per model with shapes, preprocessing, output format and its sample app.
 - [docs/litert-names.md](https://raw.githubusercontent.com/john-rocky/LiteRT-Models/main/docs/litert-names.md): the TensorFlow Lite → LiteRT name mapping.
 - [AGENTS.md](https://raw.githubusercontent.com/john-rocky/LiteRT-Models/main/AGENTS.md): for coding agents. Task → API → file, and the GPU rules that fail on a real device.
-- [ormbg/INTEGRATION.md](https://raw.githubusercontent.com/john-rocky/LiteRT-Models/main/ormbg/INTEGRATION.md): add background removal to an existing Android app on the GPU; one dependency, one Kotlin file, one model; Pixel 8a numbers dated 2026-09-05. Machine-readable: [ormbg/recipe.json](https://raw.githubusercontent.com/john-rocky/LiteRT-Models/main/ormbg/recipe.json).
+- [ormbg/INTEGRATION.md](https://raw.githubusercontent.com/john-rocky/LiteRT-Models/main/ormbg/INTEGRATION.md): add background removal to an existing Android app on the GPU; one dependency, one Kotlin file, one model; verified on a Pixel 8a on 2026-09-05. Machine-readable: [ormbg/recipe.json](https://raw.githubusercontent.com/john-rocky/LiteRT-Models/main/ormbg/recipe.json).
 - [common/README.md](https://raw.githubusercontent.com/john-rocky/LiteRT-Models/main/common/README.md): the canonical Kotlin helpers every sample vendors: `CompiledModelRunner`, `ImageTensor`, `RealtimeCameraPipeline`, `AudioCapture`, `MathOps`.
 
 ## Converting

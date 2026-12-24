@@ -9,7 +9,7 @@ front-end**. Play an instrument (or sing, or pick a clip) and see the notes on a
 | | |
 |---|---|
 | nodes on GPU | **241 / 241** LITERT_CL (full residency, 1 partition) |
-| inference | **~4.4 ms** per 2 s window (RTF ≈ 0.002) |
+| inference window | 2-second |
 | size | 0.84 MB FP32 (weights are tiny; fp16 quantization costs ~0.005 corr — ship fp32) |
 | accuracy | device-vs-reference: note corr 0.998 / contour 0.982; note-event F1@0.5 **0.98**, per-frame argmax agreement 98% |
 

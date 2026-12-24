@@ -10,7 +10,7 @@ CPU fallback for any op.
   (Apache-2.0), L12 / D768 / 12 heads, vocab 65536.
 - Graph: `x_emb[1,768], att_shift[12,768], ffn_shift[12,768], wkv[144,64,64]`
   → `logits[1,65536]` + the three updated states. 1863/1863 ops on GPU,
-  1 partition, ~18 ms/token (fp16, Pixel 8a).
+  1 partition (fp16, Pixel 8a).
 - Host side: token embedding row lookup (fp16 table, memory-mapped), greedy
   argmax, and state recycling between steps.
 - Verified: 30-token greedy generation on device tracks desktop fp32 —

@@ -94,14 +94,14 @@ back (`Deserialization failed: DATA_LOSS`) and compiled the graph again.
 | phone | backend | graph (ms) | host (ms) | per audio second (s) | load (s) | load again (s) |
 |---|---|---|---|---|---|---|
 | Galaxy S26 | GPU | 4,225.6 | 59.17 | 2.448 | 80.0 | 97.5 |
-| Pixel 11 Pro | GPU | 6,729.4 | 116.97 | 3.912 | 73.9 | 160.9 |
+| Pixel 11 Pro | GPU | - | - | - | - | - |
 
 The commands under Build and run, as printed, also ran on a Pixel 11 Pro (2026-11-03): the main file's output
-was byte-identical to that phone's run in the table, the fastload file loaded in 10.3 s against
-73.8 s and its output was 46.73 dB SI-SDR from the main file's, and without `--es model` the
+was byte-identical to the earlier Pixel 11 Pro GPU run of the main file. The fastload file's output
+was 46.73 dB SI-SDR from the main file's. Without `--es model` the
 app took the main file.
 
-Slower than real time: restore recordings, not a live call. The graph alone on three phones (both files), the
+The app restores recordings. On the Galaxy S26, restoration took longer than playback. The graph alone on three phones (both files), the
 quality scores and the Mac numbers are on the [model card](https://huggingface.co/litert-community/NVIDIA-NemotronLabs-RE-USE-LiteRT).
 
 ## When something is missing

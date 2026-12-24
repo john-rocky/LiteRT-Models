@@ -36,11 +36,11 @@ Every graph is stateless; KV caches, RoPE tables, the token-embedding lookup, th
 | `pt_flowlm_step` / `pt_flow_head` | the same frame split into two graphs (cond exposed) — reference variant, not loaded by the app | 151 + 18 MB |
 
 The app runs the **fused** frame graph: on Mali the per-frame cost is dispatch/sync-bound,
-not FLOP-bound — with the split graphs one frame measured ~11 ms input write + ~12 ms
-`run()` + ~20 ms readback (the readback hides the asynchronous GPU completion, spread over
-four separate output reads) plus a second invocation for the head. Fusing the head and
+not FLOP-bound.
+With the split graphs, the readback hides the asynchronous GPU completion, spread over
+four separate output reads, and the head needs a second invocation. Fusing the head and
 concatenating everything into one output removes one invocation and three readbacks per
-frame (−1.1 s on an 8 s utterance, measured).
+frame (tested on an 8 s utterance).
 
 **Placement: the Mimi decoder transformer (`pt_mimi_dec_tx`) ships on CPU.** Every graph
 compiles fully on the GPU (`Replacing N out of N node(s) with delegate (LITERT_CL)`) on
@@ -51,20 +51,18 @@ reference exactly**; requesting `GpuOptions(precision = FP32)` does NOT recover 
 so this is not fp16 rounding — the same decoder-transformer behavior the mimi/ module
 documents, and the σ-VAE class of finding from vibevoice/. The SEANet graph on GPU is
 clean (CPU-pinning it changes nothing but speed), as are the LM and flow head. The
-transformer is 7 small calls per utterance: 1.03× → 1.01× real-time on the Pixel.
+transformer is 7 small calls per utterance.
 `force_gpu.txt` containing `dectx` restores the all-GPU placement for experiments.
 
 Measured with LiteRT 2.1.6, decode included, app process warm:
 
-* Pixel 8a (Tensor G3, Mali-G715), shipped placement: **~1.0× real-time** (8.8 s of
-  speech in 8.75 s; 12.5 s in 13.1 s over 3 chunks). The gap to Adreno is per-step
-  overhead (25 MB of packed-KV upload plus ~500 kernel dispatches per 78-MMAC step), not
-  arithmetic. Pinning the flow-LM to CPU instead measures 1.24–1.60× here; the shipped
-  placement keeps the LM on the GPU.
+* The shipped placement on the Pixel 8a (Tensor G3, Mali-G715) generated an
+  8.8-second and a 12.5-second utterance. The longer utterance used three chunks.
+  Each 78-MMAC step uploads 25 MB of packed KV and dispatches about 500 kernels.
+  The shipped placement keeps the LM on the GPU.
 * Samsung SM-S942Q (Snapdragon SM8850, Adreno): **4.3–5.0× real-time** (8.2 s in 1.63 s;
   13.0 s in 3.05 s over 3 chunks) — measured with the all-GPU placement and the split
-  step+head graphs before the placement change; the dec-tx-on-CPU delta measured ~2% on
-  the Pixel.
+  step+head graphs before the placement change.
 
 Whisper-transcribing the on-device WAVs reproduces the input text on both devices. The
 KV-step `FULLY_CONNECTED` shapes are the class Mali rejects on LiteRT 2.1.3 and accepts

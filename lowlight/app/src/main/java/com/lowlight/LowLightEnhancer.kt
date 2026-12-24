@@ -13,7 +13,7 @@ import java.io.File
  *   image[1,3,256,256] (RGB [0,1]) -> enhanced[1,3,256,256] ([0,1])
  *
  * An extremely small (0.025 M params / 0.1 MB fp16 — the smallest in this repo) channel-prior + gamma-correction
- * CNN. ~2 ms / 256×256 on a Pixel 8a, fully GPU. The gamma correction `x^γ` is converted to `exp(γ·log x)`.
+ * CNN. Runs fully on the Pixel 8a GPU with 256×256 input. The gamma correction `x^γ` is converted to `exp(γ·log x)`.
  */
 class LowLightEnhancer(ctx: Context, accelerator: Accelerator = Accelerator.GPU) : Closeable {
 

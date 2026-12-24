@@ -2,7 +2,7 @@
 
 Real-time **×4 single-image super-resolution** running fully on the LiteRT `CompiledModel`
 GPU. [EDSR](https://arxiv.org/abs/1707.02921) (CVPR 2017 winner) upscales a low-res image
-4× with sharp detail. First super-resolution model in the zoo. ~23 ms/frame on a Pixel 8a.
+4× with sharp detail. First super-resolution model in the zoo.
 
 - **Model:** [eugenesiow/edsr-base](https://huggingface.co/eugenesiow/edsr-base) (super-image, DIV2K) · Apache-2.0
 - **HF:** [litert-community/EDSR-x4-LiteRT](https://huggingface.co/litert-community/EDSR-x4-LiteRT)
@@ -16,8 +16,8 @@ EDSR is a pure CNN, but its **PixelShuffle** sub-pixel upsampler lowers to rank-
 reshapes that the Mali delegate rejects (the classic super-resolution wall). The exact
 fix: **PixelShuffle(r) ≡ a fixed-weight grouped-identity `ConvTranspose2d(stride=r)`**,
 then converted with **ZeroStuffConvT2d** (nearest-upsample + stride zero-stuff mask +
-flipped conv). Result: **68/68 nodes on the delegate, 1 partition**; device corr 0.999946,
-~23 ms. CPU-exact vs PyTorch (corr 1.0). This patch also unblocks other PixelShuffle SR
+flipped conv). Result: **68/68 nodes on the delegate, 1 partition**; device corr 0.999946, Pixel 8a.
+CPU-exact vs PyTorch (corr 1.0). This patch also unblocks other PixelShuffle SR
 models (Real-ESRGAN, etc.).
 
 ## Build & run

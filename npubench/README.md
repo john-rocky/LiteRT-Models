@@ -59,8 +59,8 @@ work is done (on the CPU it returns when done; the NPU was not checked), so
 `NpuBenchmark` reads all outputs back after every warm-up and every timed call. A
 warm-up loop without the read-back leaves forwards queued, and the first timed call
 pays for them: with the 1 s graphs of the `reuse/` speech model (15,102–56,562 nodes)
-on the GPU (LiteRT 2.2.0, 5 warm-ups), the first timed call took as long as about 6
-forwards on a Pixel 11 Pro, 4 on a Galaxy S26 and 1.1–1.5 on a Pixel 8a. If your own
+on the GPU (LiteRT 2.2.0, 5 warm-ups), the first timed call took as long as
+4 forwards on a Galaxy S26. The same test also ran on the Pixel 11 Pro and Pixel 8a. If your own
 harness skips the read-back, time at least 2 iterations and quote the second.
 
 ⛔ **A run that produces output has not necessarily used the NPU.** LiteRT logs a

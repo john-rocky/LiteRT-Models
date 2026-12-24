@@ -10,7 +10,7 @@ Tested on a Pixel 11 Pro with Android 17, with the model installed by `scripts/i
 
 Use JDK 17, Android SDK 35 with Build Tools 35.0.0, `adb`, Bash and the Hugging Face CLI (`hf`). Before building, set `ANDROID_HOME` to the SDK folder or put `sdk.dir=<path>` in `t0gamma/local.properties`.
 
-Connect an arm64-v8a Android device running Android 8.0 (API 26) or newer with USB debugging enabled. If multiple devices are connected, set `ANDROID_SERIAL` to select one. A forecast used about 2.1 GiB of resident memory on the Pixel 11 Pro.
+Connect an arm64-v8a Android device running Android 8.0 (API 26) or newer with USB debugging enabled. If multiple devices are connected, set `ANDROID_SERIAL` to select one.
 
 From the directory containing `t0gamma/`, run the following commands.
 

@@ -7,7 +7,7 @@ It was tested on a Pixel 11 Pro. It needs Android 13 or newer on an arm64 phone.
 ## Before you install
 
 - When you tap **Download models**, the app downloads about 2.4 GB of model files, once. Use Wi-Fi.
-- The app comes with 195 sample photos and indexes them while it is open. On the Pixel 11 Pro, indexing took 39 minutes, a median of 11.4 seconds per photo. You can search as soon as some photos are indexed.
+- The app comes with 195 sample photos and indexes them while it is open. You can search as soon as some photos are indexed.
 - Photos you add are copied into the app's private storage and indexed the same way. Uninstalling the app removes them, the models and the index.
 - This is a debug build: while it is open it keeps the screen on, and it can show over the lock screen.
 
@@ -33,17 +33,17 @@ Or open the file on the phone and allow installs from that source. Then open **P
 - The three leading photos show their cosine similarity to your phrase.
 - The photo icon opens the Android photo picker to add your own photos. The **ⓘ** icon lists each sample photo's contributor and source page; tapping one opens its page.
 
-## Speed
+## Search verification
 
-On a Pixel 11 Pro in airplane mode, with all 195 sample photos indexed, four searches started from the command line took 0.56 to 0.96 seconds as the app measures it, from the text model's call to the end of ranking; the screen shows these times rounded, as "Found in 0.6 s" or "Found in 1.0 s". The text model takes almost all of it.
+On a Pixel 11 Pro in airplane mode, with all 195 sample photos indexed, four searches were started from the command line. The eggs Benedict search was repeated. The time shown by the app runs from the text model's call to the end of ranking. The screen rounds the elapsed time to one decimal place and displays it as `Found in <time> s`.
 
-| Phrase | Top photo | Search time |
-|---|---|---|
-| eggs Benedict on the polka dot plate | eggs Benedict on a polka dot plate | 0.96 s (first search), 0.56 s (repeated) |
-| the fried egg on my stack of pancakes | pancakes with a fried egg | 0.56 s |
-| the guitar we left on the balcony chair | a guitar on a balcony chair | 0.56 s |
+| Phrase | Top photo |
+|---|---|
+| eggs Benedict on the polka dot plate | eggs Benedict on a polka dot plate |
+| the fried egg on my stack of pancakes | pancakes with a fried egg |
+| the guitar we left on the balcony chair | a guitar on a balcony chair |
 
-In a separate screen recording, the first search after the app started showed its result about 3.4 seconds after the tap on **Find** (the app's own timer, which does not count loading the text model, showed 1.1 s), and two later searches about 0.6 seconds after it.
+A separate screen recording captured the first search after launch and two later searches. The app’s timer excludes text-model loading.
 
 ## Launch from the command line
 

@@ -17,10 +17,10 @@ gallery pick).
 The device chain reproduces the PyTorch detections **exactly** — on a COCO val image (giraffe + cows; not the picture the app bundles)
 **5/5** detections, every box at **IoU 0.99–1.00** with matching class and score.
 
-Still-image (not real-time): D-FINE's deformable decoder over the full 8400 tokens / 80×80 feature levels
+The demo runs on still images. D-FINE's deformable decoder over the full 8400 tokens / 80×80 feature levels
 is GPU-compute-bound on this device (the GATHER-free tent-matmul `grid_sample` turns an O(points) gather
 into an O(H·W) matmul). For a real-time camera DETR see [RF-DETR](../rfdetr) — its single 24×24 deformable
-level runs at ~9 fps.
+level runs live.
 
 ## How it splits (and why it's fully GPU)
 
@@ -84,7 +84,7 @@ fine** (correlation is not the ship criterion — real-image detection IoU is), 
    ./scripts/install_to_device.sh <dir-with-the-tflites>
    ```
    (`test_image.jpg`, `coco_labels.txt`, `host_params.bin` are bundled.)
-3. Launch **D-FINE** — it compiles the GPU shaders (~1 s/graph first launch), then detects objects.
+3. Launch **D-FINE** — it compiles the GPU shaders on first launch, then detects objects.
 
 ## Conversion
 

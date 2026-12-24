@@ -9,7 +9,7 @@ Our converted MoGe-2 files are not public at the moment: on December 11, 2026 th
 - **Affine 3D point map, surface normals, depth, and metric scale** from a single image
 - DINOv2 ViT-S encoder + ConvStack multi-scale decoder (35M params)
 - Four visualization modes: Normal map, Depth heatmap, 3D point cloud (rotatable), Info
-- ~522 ms inference on Pixel 8a GPU
+- Inference on Pixel 8a GPU
 
 ## Setup
 

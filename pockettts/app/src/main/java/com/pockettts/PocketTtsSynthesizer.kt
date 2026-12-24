@@ -135,8 +135,7 @@ class PocketTtsSynthesizer(context: Context) : Closeable {
     // output is audibly degraded (alba HNR 2.8 dB on CPU vs 0.9 dB on GPU,
     // recovered exactly to the fp32 eager level by this one move), and GPU
     // FP32 precision does NOT fix it — the same delegate behavior the Mimi
-    // zoo module documents for its decoder transformer. It is 7 small calls
-    // per utterance, so the speed cost is ~2% (1.03x -> 1.01x on a Pixel 8a).
+    // zoo module documents for its decoder transformer. It makes 7 small calls per utterance.
     // `force_gpu.txt` with "dectx" re-enables GPU for experiments.
     private val forceGpu = overrideSet("force_gpu.txt")
 

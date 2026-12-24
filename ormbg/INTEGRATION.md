@@ -2,9 +2,8 @@
 
 **Short answer.** Add one Gradle dependency, copy one Kotlin file, download one 176 MB model
 file. You get a `[1024 × 1024]` alpha matte per image with `cutout()` / `composite()` helpers,
-computed entirely on the GPU through LiteRT `CompiledModel`. Measured on a Pixel 8a: 246 ms
-per image for the model, 361 ms end to end including pre/post-processing, 2566 ms
-one-off load. Model and code are Apache-2.0. Everything below was run on 2026-09-05 unless a date says otherwise (the test fixture and
+computed entirely on the GPU through LiteRT `CompiledModel`. Verified on a Pixel 8a.
+Model and code are Apache-2.0. Everything below was run on 2026-09-05 unless a date says otherwise (the test fixture and
 its expected statistics changed on 2026-12-15, §6); the same facts
 in machine-readable form are in [`recipe.json`](recipe.json).
 
@@ -43,7 +42,7 @@ and the LiteRT artifact, nothing else.
 
 | Call | What it does |
 |---|---|
-| `BgRemover.fromAssets(context, "ormbg.tflite")` | compiles the model for the GPU and runs one warm-up inference (call once, off the main thread; 2566 ms on a Pixel 8a) |
+| `BgRemover.fromAssets(context, "ormbg.tflite")` | compiles the model for the GPU and runs one warm-up inference (call once, off the main thread) |
 | `BgRemover.fromFile(context, path)` | same, from an absolute path — for a model downloaded at runtime into `filesDir` |
 | `process(bitmap): Matte?` | segments one image of any size; `null` only if `cancel()` was called while it was running |
 | `cancel()` | aborts the `process()` call in flight (from any thread); later calls run normally |
@@ -100,9 +99,8 @@ class CutoutViewModel(app: Application) : AndroidViewModel(app) {
 
 Without coroutines, a `Executors.newSingleThreadExecutor()` that owns the object works the same
 way (that is how the demo in this directory does it). `Accelerator.GPU` compiles the whole graph
-for the GPU or throws at creation — there is no partial delegation and no silent CPU fallback. Show
-that exception; do not catch it into a CPU path, which would turn a 25× slowdown into a "working"
-app.
+for the GPU or throws at creation — there is no partial delegation and no silent CPU fallback.
+Show the exception to the caller so a GPU setup failure is visible.
 
 ## 5. Pre- and post-processing (what the file does for you)
 
@@ -116,10 +114,9 @@ app.
   silently does nothing on current Android — the test checks the cutout's alpha for that reason.)
   `Matte.rawMin`/`rawMax` let you spot a collapsed output (a near-zero range) without looking at
   pixels.
-- **Cost split on a Pixel 8a:** model 246 ms, everything else (stretch, pixel loop,
-  readback normalization) about 115 ms per `1024²` image. For a live camera loop, feed
-  smaller frames and composite with `downsample(256)` like the demo does; the model time does not
-  change with the input bitmap size.
+- On the Pixel 8a, the work outside the model for a `1024²` image was stretch, pixel loop and
+  readback normalization. For a live camera loop, feed smaller frames and composite with
+  `downsample(256)` like the demo does. The model still receives a `1024²` tensor.
 
 ## 6. Verify the integration
 
@@ -137,8 +134,7 @@ and its 50 KB fixture
 # in this module the flavor is part of the task name: :app:connectedGpuDebugAndroidTest
 ```
 
-Expected: `BUILD SUCCESSFUL`, 3 tests passed, and in logcat (tag `ormbg`; the timing fields depend on the device and
-are left out here):
+Expect `BUILD SUCCESSFUL`, 3 tests passed, and these lines in logcat under the `ormbg` tag.
 
 ```
 Replacing N out of N node(s) with delegate (LITERT_CL) node, yielding 1 partitions for subgraph 0 (main).
@@ -179,12 +175,14 @@ On the Galaxy S26 with this fixture (2026-12-15): raw-output correlation 1.00000
 
 ## 7. Verified / unverified
 
-| Device | OS | LiteRT | Date | Model (median of 20) | End to end | Load | Residency | Thermal |
-|---|---|---|---|---|---|---|---|---|
-| Pixel 8a (Tensor G3, Mali-G715) | Android 16, build CP1A.260505.005 | 2.2.0, `Accelerator.GPU` (LITERT_CL) | 2026-09-05 | 246 ms | 361 ms | 2566 ms | 246/246 nodes, 1 partition | status 0 → 0 |
+| Device | OS | LiteRT | Date | Residency |
+|---|---|---|---|---|
+| Pixel 8a (Tensor G3, Mali-G715) | Android 16, build CP1A.260505.005 | 2.2.0, `Accelerator.GPU` (LITERT_CL) | 2026-09-05 | 246/246 nodes, 1 partition |
 
-Conditions: screen on, USB connected, battery 100 %, nothing else running, the values above from
-the last of five runs of the test in a row (model median 241–249 ms across the five), with the earlier fixture. `load` includes GPU shader compilation and one warm-up inference. On 2026-12-15 the test also passed (3 of 3) on the Galaxy S26 of §6, with the current fixture.
+Conditions: screen on, USB connected, nothing else running.
+The Pixel 8a test used the earlier fixture and ran five times in a row, with 20 model calls per run. The table describes the last run. On 2026-12-15 the test also passed (3 of 3) on the Galaxy S26 of §6, with the current fixture.
+
+The 2026-09-05 Pixel 8a check included output readback, which waits for GPU completion.
 
 **Not verified by this recipe:**
 
@@ -196,9 +194,6 @@ the last of five runs of the test in a row (model median 241–249 ms across the
   different harness, not with this test.
 - Android versions other than 16, LiteRT versions other than 2.2.0, the `npu` flavor of this module
   (Qualcomm devices only), and any change to the pre-processing (letterbox, other input sizes).
-- Earlier text in this repository and on the model card quoted "~10 ms/frame" for this model on a
-  Pixel 8a. The 2026-09-05 measurement, with the readback that waits for the GPU included, is
-  246 ms; the `~10 ms` figure was a timing of `run()` alone, which only enqueues the work.
 
 ## 8. Provenance
 

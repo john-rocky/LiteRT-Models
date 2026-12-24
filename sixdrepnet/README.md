@@ -3,7 +3,6 @@
 Real-time **6-DoF head pose estimation** running fully on the LiteRT `CompiledModel` GPU.
 [6DRepNet](https://github.com/thohemp/6DRepNet) (ICIP 2022) regresses a continuous 6D
 rotation from a face crop — yaw / pitch / roll for driver-monitoring, AR, and attention.
-~21 ms/frame on a Pixel 8a.
 
 - **Model:** [thohemp/6DRepNet](https://github.com/thohemp/6DRepNet) (300W-LP) · MIT · RepVGG-B1g2
 - **HF:** [litert-community/6DRepNet-HeadPose-LiteRT](https://huggingface.co/litert-community/6DRepNet-HeadPose-LiteRT)
@@ -15,7 +14,7 @@ rotation from a face crop — yaw / pitch / roll for driver-monitoring, AR, and 
 
 6DRepNet in **deploy** mode (RepVGG re-parameterized to plain 3×3 convs + ReLU) is a pure
 CNN → fully GPU-compatible (**36/36 nodes on the delegate, 1 partition**; device corr
-0.9993, ~21 ms) with **zero patches**. The 6D→rotation→Euler decode runs host-side. Use the
+0.9993, Pixel 8a) with **zero patches**. The 6D→rotation→Euler decode runs host-side. Use the
 **deploy** weights (fused `rbr_reparam`), not the training-mode branches. CPU-exact vs
 PyTorch (corr 1.0).
 

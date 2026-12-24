@@ -7,11 +7,11 @@ decoder runs on **CPU** (its small-head attention fp16-miscomputes on the Mali d
 
 ## On-device (Pixel 8a, Tensor G3 — verified)
 
-| stage | in → out | delegate | latency |
-|---|---|---|---|
-| text encoder | token-emb [1,77,512] → hidden [1,77,512] | **GPU** 761/761 | ~8.7 ms |
-| vision encoder | image [1,3,352,352] → t3,t6,t9 [1,485,768] | **GPU** 613/613 | ~8.2 ms |
-| decoder | t3,t6,t9,cond → logits [1,352,352] | **CPU** (exact) | ~few ms |
+| stage | in → out | delegate |
+|---|---|---|
+| text encoder | token-emb [1,77,512] → hidden [1,77,512] | **GPU** 761/761 |
+| vision encoder | image [1,3,352,352] → t3,t6,t9 [1,485,768] | **GPU** 613/613 |
+| decoder | t3,t6,t9,cond → logits [1,352,352] | **CPU** (exact) |
 
 End-to-end device-vs-PyTorch logits corr **0.99998**, mask IoU **0.9986**.
 

@@ -9,7 +9,7 @@ they share a color; the object "pops out" without any labels or segmentation.
 - Model: [facebookresearch/dinov2](https://github.com/facebookresearch/dinov2)
   ViT-S/14 (via `timm`), Apache-2.0.
 - Graph: `image[1,3,448,448]` → `tokens[1,1024,384]` (32×32 patch grid).
-  864/864 ops on the GPU delegate, 1 partition, **~8 ms** (fp16, Pixel 8a).
+  864/864 ops on the GPU delegate, 1 partition (fp16, Pixel 8a).
 - Device fp16 patch features vs desktop fp32: corr 0.996.
 
 ## GPU re-authoring (proven ViT recipes)

@@ -3,7 +3,7 @@
 Real-time **clothing segmentation** running fully on the LiteRT `CompiledModel` GPU.
 [cloth-segmentation](https://github.com/levindabhi/cloth-segmentation) is a U²-Net trained
 on iMaterialist-Fashion to segment **upper-body / lower-body / full-body clothing** — the
-building block for virtual try-on and fashion apps. ~88 ms/frame on a Pixel 8a.
+building block for virtual try-on and fashion apps.
 
 - **Model:** [levindabhi/cloth-segmentation](https://github.com/levindabhi/cloth-segmentation) (iMaterialist-Fashion) · MIT · U²-Net
 - **HF:** [litert-community/Cloth-Segmentation-U2Net-LiteRT](https://huggingface.co/litert-community/Cloth-Segmentation-U2Net-LiteRT)
@@ -14,7 +14,7 @@ building block for virtual try-on and fashion apps. ~88 ms/frame on a Pixel 8a.
 ## GPU conversion
 
 U²-Net is a pure CNN → fully GPU-compatible (**254/254 nodes on the delegate, 1
-partition**; device corr 0.999798, ~88 ms) with **one defensive patch**: `align_corners=True`
+partition**; device corr 0.999798, Pixel 8a) with **one defensive patch**: `align_corners=True`
 → `False` on the bilinear upsamples. CPU-exact vs PyTorch (corr 1.0).
 
 ## Build & run

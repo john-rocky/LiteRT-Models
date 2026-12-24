@@ -37,11 +37,10 @@ to Metal — the same path we saw with LiteRT-LM on iPhone.
 | LiteRT | Mac M4 Max (Metal) | 70.7 | 14.8 |
 | **MLX (mlx-swift)** | **iPhone 17 Pro (A19 Pro)** | **159.6** | **12.0** |
 | **LiteRT** | **iPhone 17 Pro (A19 Pro, Metal)** | **248.2** | **16.3** |
-| LiteRT | Pixel 8a (Mali, ML Drift) | 610 | 76 |
 
 The Mac LiteRT row is executed through the iOS simulator, which runs on the same M4 Max GPU as the MLX
-row, so the two Mac rows are a same-silicon comparison. The iPhone rows are on the physical device. The
-Pixel 8a row is the Android baseline, not part of the runtime comparison (different silicon).
+row, so the two Mac rows are a same-silicon comparison. The iPhone rows are on the physical device.
+Both graphs ran through LiteRT ML Drift on the Pixel 8a’s Mali GPU as the Android baseline. The same-device runtime comparisons use Apple hardware.
 
 ## 3. Why — where the gap lives
 
@@ -72,7 +71,7 @@ mis-computes that form**: the graph compiles, delegates 358/358 nodes, passes th
 PyTorch on the host, yet returns masks at correlation **0.265** against CPU (**0.473** with fp32 GPU
 compute forced, so it is a correctness bug, not a precision limit). Keeping the leading batch dim
 (`[1, heads, N, d]`) is numerically identical on the host and restores correlation **0.9998** /
-binary-IoU **0.999** on the GPU while running **~20 % faster** (6.8 ms vs 8.5 ms per tap). The fixed
+binary-IoU **0.999** on the GPU while running faster. The fixed
 model is a drop-in replacement: it is published as `sam2_tiny_mask_decoder_v2_fp16.tflite` and the sample
 now runs **both graphs on the GPU** (encoder 867/867, decoder 425/425 LITERT_CL nodes). Note the image
 encoder's rank-3 SDPA *is* GPU-correct on the same device, so a healthy sibling graph proves nothing —

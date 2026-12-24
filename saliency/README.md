@@ -9,7 +9,7 @@ bilinear-upsample decoder, **3.71 M params / 6.5 MB fp16**.
 | | |
 |---|---|
 | nodes on GPU | **158 / 158** LITERT_CL (full residency) |
-| inference | **~3 ms** (256×256) |
+| input | 256×256 |
 | fp16 size | 6.5 MB |
 | accuracy | device-vs-PyTorch corr **0.9998** |
 

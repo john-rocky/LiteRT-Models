@@ -9,7 +9,7 @@ params / 0.3 MB fp16** it is the **smallest model in this repo**.
 | | |
 |---|---|
 | nodes on GPU | **146 / 146** LITERT_CL (full residency) |
-| inference | **~4 ms** (640×640) |
+| input | 640×640 |
 | fp16 size | **0.3 MB** |
 | accuracy | device-vs-PyTorch corr **0.9999** (all 12 outputs) |
 

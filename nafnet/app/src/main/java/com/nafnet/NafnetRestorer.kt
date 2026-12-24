@@ -13,7 +13,7 @@ import java.io.File
  * NAFNet-GoPro-width32 removes motion blur. A pure CNN with no activation functions (SimpleGate =
  * channel-split multiply), so the whole U-Net rides the GPU. The LayerNorm is re-authored fp16-safe
  * (the deep residual stream overflows the fp16 channel-sum on Mali otherwise) and the PixelShuffle
- * upsamples as a depth-to-space ZeroStuffConvT2d. ~42 ms / 256x256 on a Pixel 8a; device output ==
+ * upsamples as a depth-to-space ZeroStuffConvT2d. On a Pixel 8a with 256x256 input, device output matches
  * PyTorch (corr 1.0).
  */
 class NafnetRestorer(private val ctx: Context) : Closeable {

@@ -40,7 +40,8 @@ import org.json.JSONObject
  *
  * gpu_cache true turns on LiteRT's GPU program cache in files/gpu_cache (off by default). With LiteRT 2.2.0 and the
  * 2 s graph, the Galaxy S26 and the Pixel 11 Pro wrote a 167 MB cache on the first load but could not read it back
- * ("Deserialization failed: DATA_LOSS"): the second load compiled again, took longer and added another 167 MB.
+ * ("Deserialization failed: DATA_LOSS"). The second load compiled again and added another 167 MB.
+ * On the Galaxy S26 the second load took longer.
  */
 class MainActivity : Activity() {
 

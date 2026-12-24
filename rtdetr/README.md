@@ -16,10 +16,8 @@ and a tiny per-token tail run on the CPU. This is a **still-image** demo (bundle
 The device chain reproduces the PyTorch detections **exactly** — COCO val *giraffe* image **7/7**, *cats*
 image (`000000039769`) **6/6** (neither is the picture the app bundles), every box at **IoU 0.98–1.00** with matching class and score.
 
-End-to-end **~615 ms/frame**: RT-DETR's 8400-token / 80×80 deformable decoder is ~350 ms of GPU compute
-(the GATHER-free tent-matmul `grid_sample` is the cost), so it is accurate but **not real-time** on-device
-— hence still-image. (The [RF-DETR](../rfdetr) demo — one small 24×24 deformable level — is the real-time
-camera one, ~9 fps.)
+The still-image demo uses RT-DETR's 8400-token / 80×80 deformable decoder with a GATHER-free
+tent-matmul `grid_sample`. The [RF-DETR](../rfdetr) camera demo uses one 24×24 deformable level.
 
 ## How it splits (and why it's fully GPU)
 
@@ -87,7 +85,7 @@ reference boxes are perfect and every object survives.
    ./scripts/install_to_device.sh <dir-with-the-tflites>
    ```
    (`test_image.jpg`, `coco_labels.txt`, `host_params.bin` are bundled.)
-3. Launch **RT-DETRv2** — it compiles the GPU shaders (~1 s/graph first launch), then detects objects.
+3. Launch **RT-DETRv2** — it compiles the GPU shaders on first launch, then detects objects.
 
 ## Conversion
 

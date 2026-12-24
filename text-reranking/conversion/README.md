@@ -27,7 +27,7 @@ trailing pad, so the result is identical and no attention mask is needed.
 
 - CPU parity vs HF: relevant pair P(yes) **0.9995**, irrelevant **0.0000** (|Δ| = 0.00000)
 - Device fp16 P(yes): ref **0.9995** / dev **0.9994** (|Δ| = 0.00006) — `fp16 OK`
-- GPU compile ~4 s (cached; identical architecture to the embedder), run fast, `.tflite` GPU-CLEAN
+- GPU compile (cached; identical architecture to the embedder), run fast, `.tflite` GPU-CLEAN
 
 `L=256` (docs need more room than the embedder's 128); fp16 holds because a real prompt is short
 (~85 tokens) and causal attention means the pooled token sees only those.

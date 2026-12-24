@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 
 /**
  * WeSpeaker ResNet34 speaker embedding (CC-BY-4.0) on the LiteRT CompiledModel GPU — fully GPU
- * (108/108 LITERT_CL, ~1.2 ms on a Pixel 8a). CMN'd kaldi fbank [1, 500, 80] -> embedding [256],
+ * (108/108 LITERT_CL on a Pixel 8a). CMN'd kaldi fbank [1, 500, 80] -> embedding [256],
  * L2-normalized here.
  */
 class SpeakerEmbedder(ctx: Context, accelerator: Accelerator = Accelerator.GPU) : Closeable {

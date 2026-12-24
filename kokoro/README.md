@@ -10,7 +10,7 @@ On-device text-to-speech using Kokoro-82M v1.0 (StyleTTS2-based) via ONNX Runtim
 - **24 kHz mono output** via AudioTrack streaming
 - **Single ONNX graph** — no model splitting, single inference call
 - **Apache 2.0 weights** (model itself is Apache; this Android wrapper is BSD-style)
-- **Pixel 8a CPU**: RTF 0.60 (verified, 3.90s of audio in 2357ms)
+- The Pixel 8a CPU generated a 3.90-second clip.
 
 ## Setup
 

@@ -8,54 +8,54 @@ This repository is the model zoo for that path: **more than 120 converted models
 
 | Model | Task | Device | Latency | Download |
 | ----- | ---- | ------ | ------- | -------- |
-| [YOLO11n](#yolo11n) | Object detection | Pixel 8a | 18+ FPS, live camera | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/yolo11n.tflite) |
+| [YOLO11n](#yolo11n) | Object detection (live camera) | Pixel 8a | - | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/yolo11n.tflite) |
 | [YOLO26n](#yolo26n) | Object detection |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/yolo26n.tflite) |
-| [RF-DETR Nano](#rf-detr-nano) | Object detection (DETR, live camera) | Pixel 8a | ~110 ms/frame (~9 fps) | [🤗 HF](https://huggingface.co/litert-community/RF-DETR-Nano-LiteRT) |
-| [RT-DETRv2-S](#rt-detrv2-s) | Object detection (DETR, still image) | Pixel 8a | ~615 ms/frame | [🤗 HF](https://huggingface.co/litert-community/RT-DETRv2-S-LiteRT) |
+| [RF-DETR Nano](#rf-detr-nano) | Object detection (DETR, live camera) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/RF-DETR-Nano-LiteRT) |
+| [RT-DETRv2-S](#rt-detrv2-s) | Object detection (DETR, still image) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/RT-DETRv2-S-LiteRT) |
 | [D-FINE-S](#d-fine-s) | Object detection (DETR, still image) |  |  | [🤗 HF](https://huggingface.co/litert-community/D-FINE-S-LiteRT) |
-| [SSDLite320 MobileNetV3](#ssdlite320-mobilenetv3) | Object detection | Pixel 8a | ~30 FPS, live camera | [🤗 HF](https://huggingface.co/mlboydaisuke/ssdlite320-mobilenetv3-litert) |
+| [SSDLite320 MobileNetV3](#ssdlite320-mobilenetv3) | Object detection (live camera) | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/ssdlite320-mobilenetv3-litert) |
 | [YOLO + DeepSORT (OSNet)](#yolo--deepsort-osnet) | Multi-object tracking |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v3/osnet_x0_25.tflite) |
 | [MoViNet-A0 (streaming)](#movinet-a0-streaming-kinetics-600) | Video action recognition |  |  | [🤗 HF](https://huggingface.co/litert-community/MoViNet-A0-Stream-LiteRT) |
 | [PIDNet-S](#pidnet-s-real-time-cityscapes) | Semantic segmentation (Cityscapes) | Galaxy S26 | 16.20 ms (NPU 5.48) | [🤗 HF](https://huggingface.co/litert-community/PIDNet-S-Cityscapes-LiteRT) |
 | [YOLO26n-pose](#yolo26n-pose) | Pose estimation |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v2/yolo26n_pose.tflite) |
-| [RTMPose-s](#rtmpose-s) | Pose estimation (17 keypoints) | Pixel 8a | ~4 ms | [🤗 HF](https://huggingface.co/litert-community/RTMPose-s-LiteRT) |
-| [RTMW-m](#rtmw-m-whole-body-133-keypoints) | Whole-body pose (133 keypoints) | Pixel 8a | ~6 ms | [🤗 HF](https://huggingface.co/litert-community/RTMW-m-WholeBody-LiteRT) |
-| [RTMPose-Hand](#rtmpose-hand-21-keypoints) | Hand pose (21 keypoints) | Pixel 8a | ~4 ms | [🤗 HF](https://huggingface.co/litert-community/RTMPose-Hand-LiteRT) |
-| [RTMPose-Animal](#rtmpose-animal-ap-10k-17-keypoints) | Animal pose (AP-10K) | Pixel 8a | ~5 ms | [🤗 HF](https://huggingface.co/litert-community/RTMPose-Animal-AP10K-LiteRT) |
+| [RTMPose-s](#rtmpose-s) | Pose estimation (17 keypoints) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/RTMPose-s-LiteRT) |
+| [RTMW-m](#rtmw-m-whole-body-133-keypoints) | Whole-body pose (133 keypoints) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/RTMW-m-WholeBody-LiteRT) |
+| [RTMPose-Hand](#rtmpose-hand-21-keypoints) | Hand pose (21 keypoints) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/RTMPose-Hand-LiteRT) |
+| [RTMPose-Animal](#rtmpose-animal-ap-10k-17-keypoints) | Animal pose (AP-10K) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/RTMPose-Animal-AP10K-LiteRT) |
 | [DewarpNet](#dewarpnet) | Document dewarping | Galaxy S26 | 17.64 ms (NPU 4.99) | [🤗 HF](https://huggingface.co/litert-community/DewarpNet-LiteRT) |
-| [Ultra-Fast-Lane-Detection](#ultra-fast-lane-detection) | Lane detection | Pixel 8a | ~20 ms | [🤗 HF](https://huggingface.co/litert-community/Ultra-Fast-Lane-Detection-LiteRT) |
-| [TwinLiteNet](#twinlitenet) | Drivable area + lanes | Pixel 8a | ~44 ms | [🤗 HF](https://huggingface.co/litert-community/TwinLiteNet-LiteRT) |
-| [EDSR (×4)](#edsr-4) | Super-resolution ×4 | Pixel 8a | ~23 ms | [🤗 HF](https://huggingface.co/litert-community/EDSR-x4-LiteRT) |
-| [DehazeFormer-MCT](#dehazeformer-mct) | Image dehazing | Pixel 8a | ~255 ms/frame | [🤗 HF](https://huggingface.co/litert-community/DehazeFormer-MCT-LiteRT) |
-| [Cloth Segmentation (U²-Net)](#cloth-segmentation-u-net) | Clothing segmentation | Pixel 8a | ~88 ms | [🤗 HF](https://huggingface.co/litert-community/Cloth-Segmentation-U2Net-LiteRT) |
-| [U²-Net Portrait](#u-net-portrait) | Portrait sketch | Pixel 8a | ~12 ms | [🤗 HF](https://huggingface.co/litert-community/U2Net-Portrait-Sketch-LiteRT) |
-| [Silent-Face (MiniFASNetV2)](#silent-face-minifasnetv2) | Face liveness / anti-spoofing | Pixel 8a | ~5 ms | [🤗 HF](https://huggingface.co/litert-community/Silent-Face-Anti-Spoofing-LiteRT) |
+| [Ultra-Fast-Lane-Detection](#ultra-fast-lane-detection) | Lane detection | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Ultra-Fast-Lane-Detection-LiteRT) |
+| [TwinLiteNet](#twinlitenet) | Drivable area + lanes | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/TwinLiteNet-LiteRT) |
+| [EDSR (×4)](#edsr-4) | Super-resolution ×4 | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/EDSR-x4-LiteRT) |
+| [DehazeFormer-MCT](#dehazeformer-mct) | Image dehazing | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/DehazeFormer-MCT-LiteRT) |
+| [Cloth Segmentation (U²-Net)](#cloth-segmentation-u-net) | Clothing segmentation | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Cloth-Segmentation-U2Net-LiteRT) |
+| [U²-Net Portrait](#u-net-portrait) | Portrait sketch | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/U2Net-Portrait-Sketch-LiteRT) |
+| [Silent-Face (MiniFASNetV2)](#silent-face-minifasnetv2) | Face liveness / anti-spoofing | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Silent-Face-Anti-Spoofing-LiteRT) |
 | [6DRepNet](#6drepnet) | Head pose | Galaxy S26 | 8.18 ms (NPU 1.74) | [🤗 HF](https://huggingface.co/litert-community/6DRepNet-HeadPose-LiteRT) |
 | [SINet-V2](#sinet-v2) | Camouflaged object detection | Galaxy S26 | 12.39 ms (NPU 3.08) | [🤗 HF](https://huggingface.co/litert-community/SINet-V2-Camouflage-LiteRT) |
 | [DM-Count](#dm-count) | Crowd counting |  |  | [🤗 HF](https://huggingface.co/litert-community/DM-Count-Crowd-LiteRT) |
-| [YOLACT-ResNet50](#yolact-resnet50) | Instance segmentation | Pixel 8a | ~41 ms | [🤗 HF](https://huggingface.co/litert-community/YOLACT-ResNet50-LiteRT) |
+| [YOLACT-ResNet50](#yolact-resnet50) | Instance segmentation | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/YOLACT-ResNet50-LiteRT) |
 | [MobileSAM](#mobilesam) | Tap-to-segment (SAM) |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/mobilesam_encoder.tflite) |
-| [SAM 2.1 (Hiera-Tiny)](#sam-21-hiera-tiny) | Tap-to-segment (SAM 2.1) | Pixel 8a | 610 ms encoder / 76 ms decoder | [🤗 HF](https://huggingface.co/mlboydaisuke/SAM2-hiera-tiny-LiteRT) |
-| [EdgeTAM (SAM2)](#edgetam-sam2) | Tap-to-segment (SAM 2, mobile) | Pixel 8a | ~110–220 ms encoder / ~60 ms decoder | [🤗 HF](https://huggingface.co/mlboydaisuke/EdgeTAM-LiteRT) |
-| [EdgeTAM Video](#edgetam-video-sam2-tracking) | Video object tracking (SAM 2 memory) | Pixel 8a | ~0.45 s/frame | [🤗 HF](https://huggingface.co/mlboydaisuke/EdgeTAM-LiteRT) |
+| [SAM 2.1 (Hiera-Tiny)](#sam-21-hiera-tiny) | Tap-to-segment (SAM 2.1) | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/SAM2-hiera-tiny-LiteRT) |
+| [EdgeTAM (SAM2)](#edgetam-sam2) | Tap-to-segment (SAM 2, mobile) | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/EdgeTAM-LiteRT) |
+| [EdgeTAM Video](#edgetam-video-sam2-tracking) | Video object tracking (SAM 2 memory) | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/EdgeTAM-LiteRT) |
 | [RMBG-1.4 (ISNet)](#rmbg-14-isnet) | Background removal |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/rmbg14.tflite) |
-| [ormbg](#ormbg-open-apache-20) | Background removal (Apache-2.0) | Pixel 8a | 246 ms (1024², run + readback) | [🤗 HF](https://huggingface.co/litert-community/ormbg-LiteRT) |
+| [ormbg](#ormbg-open-apache-20) | Background removal (Apache-2.0, 1024² input, run + readback) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/ormbg-LiteRT) |
 | [DIS (IS-Net)](#dis-is-net-general-use) | High-precision cutout | Galaxy S26 | 72.43 ms (NPU 24.21) | [🤗 HF](https://huggingface.co/litert-community/DIS-ISNet-LiteRT) |
-| [MODNet](#modnet-trimap-free) | Portrait matting | Pixel 8a | ~79 ms/frame | [🤗 HF](https://huggingface.co/litert-community/MODNet-LiteRT) |
+| [MODNet](#modnet-trimap-free) | Portrait matting | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/MODNet-LiteRT) |
 | [LaMa-Dilated](#lama-dilated) | Inpainting |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/lama_dilated.tflite) |
-| [MI-GAN](#mi-gan-mobile-inpainting--object-removal) | Inpainting / object removal | Pixel 8a | ~6 ms (512²) | [🤗 HF](https://huggingface.co/litert-community/MI-GAN-512-Places2-LiteRT) |
+| [MI-GAN](#mi-gan-mobile-inpainting--object-removal) | Inpainting / object removal (512² input) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/MI-GAN-512-Places2-LiteRT) |
 | [CLIP ViT-B/32](#clip-vit-b32) | Zero-shot classification |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v2/clip_image_encoder.tflite) |
-| [Places365 ResNet18](#places365-resnet18-scene-recognition) | Scene recognition | Pixel 8a | ~2 ms | [🤗 HF](https://huggingface.co/litert-community/Places365-ResNet18-LiteRT) |
+| [Places365 ResNet18](#places365-resnet18-scene-recognition) | Scene recognition | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Places365-ResNet18-LiteRT) |
 | [DINOv2 ViT-S/14](#dinov2-vit-s14) | Dense features (PCA visualization) | Galaxy S26 | 53.58 ms (NPU 86.00) | [🤗 HF](https://huggingface.co/litert-community/DINOv2-ViT-S14-LiteRT) |
 | [DSINE](#dsine) | Surface normal estimation |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v2/dsine.tflite) |
-| [Parakeet (FastConformer-CTC)](#parakeet-fastconformer-ctc) | Speech recognition | Pixel 8a | ~0.4 s per 16 s window | [scripts](parakeet/) |
+| [Parakeet (FastConformer-CTC)](#parakeet-fastconformer-ctc) | Speech recognition (16-second window) | Pixel 8a | - | [scripts](parakeet/) |
 | [Whisper-tiny](#whisper-tiny) | Speech recognition |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v2/whisper_encoder.tflite) |
-| [wav2vec2-CTC](#wav2vec2-ctc-fully-gpu-single-pass) | Speech recognition (CTC, single pass) | Pixel 8a | ~22 ms per 10 s clip | [scripts](asr/) |
-| [Kokoro-82M](#kokoro-82m) | Text-to-speech (EN / JA) | Pixel 8a (CPU) | RTF 0.60 | [🤗 HF](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_fp16.onnx) |
-| [Matcha-TTS](#matcha-tts) | Text-to-speech (FFT-free) | Pixel 8a | RTF ~0.8 | [🤗 HF](https://huggingface.co/litert-community/Matcha-TTS) |
-| [Dia2-1B](#dia2-1b-dialogue) | Dialogue text-to-speech | Pixel 8a (CPU) | ~190 s per 4 s utterance | [scripts](dia2/) |
+| [wav2vec2-CTC](#wav2vec2-ctc-fully-gpu-single-pass) | Speech recognition (CTC, single pass, 10-second clip) | Pixel 8a | - | [scripts](asr/) |
+| [Kokoro-82M](#kokoro-82m) | Text-to-speech (EN / JA) | Pixel 8a (CPU) | - | [🤗 HF](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_fp16.onnx) |
+| [Matcha-TTS](#matcha-tts) | Text-to-speech (FFT-free) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Matcha-TTS) |
+| [Dia2-1B](#dia2-1b-dialogue) | Dialogue text-to-speech (4-second utterance) | Pixel 8a (CPU) | - | [scripts](dia2/) |
 | [VibeVoice-Realtime-0.5B](#vibevoice-realtime-05b) | Streaming text-to-speech |  |  | [scripts](vibevoice/) |
-| [Pocket TTS (Kyutai)](#pocket-tts-kyutai) | Text-to-speech (flow-matching LM, GPU) | Pixel 8a | RTF ~1.0 | [🤗 HF](https://huggingface.co/mlboydaisuke/Pocket-TTS-LiteRT) |
+| [Pocket TTS (Kyutai)](#pocket-tts-kyutai) | Text-to-speech (flow-matching LM, GPU) | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/Pocket-TTS-LiteRT) |
 | [KittenTTS nano 0.8](#kittentts-nano-08-dynamic-length) | Text-to-speech (dynamic length) |  |  | [scripts](kittentts/) |
 | [Inflect-Nano-v2](#inflect-nano-v2-dynamic-length-exact-streaming) | Text-to-speech (exact streaming) | Mac | 25–32 ms first chunk | [scripts](inflect/) |
 | [Sopro v2 turbo](#sopro-v2-turbo-zero-shot-voice-cloning) | Text-to-speech (zero-shot voice cloning, EN / PT / FR / DE) | Galaxy S26 GPU (acoustic + encoders) + CPU (AR, vocoder) | TTFA 2.07 s, RTF 0.41 (S26, release) | [🤗 HF](https://huggingface.co/litert-community/sopro-v2-turbo) |
@@ -64,49 +64,49 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [tiny-voca](#tiny-voca) | Text-to-speech (English, two voices, 24 kHz) | Snapdragon Galaxy S26 (CPU) | 148.4 ms per call, which speaks up to 16.4 s (8 threads) | [🤗 HF](https://huggingface.co/litert-community/tiny-voca) |
 | [SmolVLM-256M](#smolvlm-256m) | Vision-language model |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v2/smolvlm_vision.tflite) |
 | [SmolVLA](#smolvla-lerobotsmolvla_base) | Vision-language-action robot policy | Galaxy S26 | 207 ms per 50-step action chunk (GPU) | [scripts](smolvla/) |
-| [RWKV-7 World 0.1B](#rwkv-7-world-01b) | Text generation (RNN LM, whole forward on GPU) | Pixel 8a | ~18 ms/token | [🤗 HF](https://huggingface.co/litert-community/RWKV-7-World-0.1B-LiteRT) |
-| [Whisper + SmolLM2 + Kokoro](#whisper--smollm2--kokoro-pipeline) | Voice assistant pipeline | Pixel 8a | ~5 s per turn, end-to-end | [module](voiceassistant/) |
-| [DAC 16kHz](#dac-16khz) | Neural audio codec | Pixel 8a | RTF ≈ 0.82 | [🤗 HF](https://huggingface.co/mlboydaisuke/DAC-16kHz-LiteRT) |
-| [Mimi (Kyutai)](#mimi-kyutai-2024) | Neural audio codec (streaming) | Pixel 8a | RTF ≈ 0.35 | [🤗 HF](https://huggingface.co/litert-community/Mimi) |
-| [wav2vec2 Keyword Spotting](#wav2vec2-keyword-spotting) | Keyword spotting | Pixel 8a | ~19 ms per 1 s clip | [🤗 HF](https://huggingface.co/litert-community/wav2vec2-keyword-spotting) |
-| [PANNs CNN14](#panns-cnn14-audio-tagging) | Audio tagging (AudioSet) | Pixel 8a | ~0.22 s per 10 s clip | [🤗 HF](https://huggingface.co/litert-community) |
-| [CREPE](#crepe) | Pitch detection | Pixel 8a | ~75 ms/frame | [🤗 HF](https://huggingface.co/litert-community) |
-| [TIGER-DnR](#tiger-dnr-dialog--effects--music) | Audio source separation | Pixel 8a | ~4.5 s per 12.06 s chunk per stem | [🤗 HF](https://huggingface.co/litert-community) |
-| [pyannote 3.1 stack](#pyannote-31-stack-segmentation--wespeaker) | Speaker diarization | Pixel 8a | ~1.2 ms per embedding window | [🤗 HF](https://huggingface.co/litert-community) |
+| [RWKV-7 World 0.1B](#rwkv-7-world-01b) | Text generation (RNN LM, whole forward on GPU) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/RWKV-7-World-0.1B-LiteRT) |
+| [Whisper + SmolLM2 + Kokoro](#whisper--smollm2--kokoro-pipeline) | Voice assistant pipeline | Pixel 8a | - | [module](voiceassistant/) |
+| [DAC 16kHz](#dac-16khz) | Neural audio codec | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/DAC-16kHz-LiteRT) |
+| [Mimi (Kyutai)](#mimi-kyutai-2024) | Neural audio codec (streaming) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Mimi) |
+| [wav2vec2 Keyword Spotting](#wav2vec2-keyword-spotting) | Keyword spotting (1-second clip) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/wav2vec2-keyword-spotting) |
+| [PANNs CNN14](#panns-cnn14-audio-tagging) | Audio tagging (AudioSet, 10-second clip) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
+| [CREPE](#crepe) | Pitch detection | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
+| [TIGER-DnR](#tiger-dnr-dialog--effects--music) | Audio source separation (12.06-second chunk per stem) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
+| [pyannote 3.1 stack](#pyannote-31-stack-segmentation--wespeaker) | Speaker diarization | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
 | [Nemotron-3-Diarization](#nemotron-3-diarization-streaming-sortformer-8-speakers) | Speaker diarization (streaming, up to 8 speakers) | Galaxy S26 | 171 ms per 0.72 s step (RTF 0.24, FP32) | [🤗 HF](https://huggingface.co/litert-community/Nemotron-3-Diarization-LiteRT) |
-| [CMGAN](#cmgan-noise-suppression) | Speech enhancement | Pixel 8a | ~20 ms per 2 s chunk | [🤗 HF](https://huggingface.co/litert-community) |
+| [CMGAN](#cmgan-noise-suppression) | Speech enhancement (2-second chunk) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
 | [RE-USE](#re-use-universal-speech-restoration) | Speech restoration (noise, reverb, clipping, band limit, codec) | Galaxy S26 | 2.448 s per second of audio (GPU) | [🤗 HF](https://huggingface.co/litert-community/NVIDIA-NemotronLabs-RE-USE-LiteRT) |
 | [RE-USE-laughter](#re-use-universal-speech-restoration) | Speech restoration that keeps laughter (RE-USE's laughter-preserving weights) | Galaxy S26 | 2.384 s per second of audio (GPU) | [🤗 HF](https://huggingface.co/litert-community/NVIDIA-NemotronLabs-RE-USE-laughter-LiteRT) |
-| [Basic Pitch](#basic-pitch-audio-to-midi) | Music transcription (audio → MIDI) | Pixel 8a | ~4.4 ms per 2 s window | [🤗 HF](https://huggingface.co/litert-community) |
-| [XFeat](#xfeat-local-features) | Image matching (local features) | Pixel 8a | ~0.4 ms per 640×480 image | [🤗 HF](https://huggingface.co/litert-community) |
-| [CLIPSeg](#clipseg) | Text-prompted segmentation | Pixel 8a | ~8.7 ms text + ~8.2 ms vision | [🤗 HF](https://huggingface.co/litert-community) |
-| [RAM++](#ram-recognize-anything-plus) | Image tagging (open vocabulary) | Pixel 8a | ~2 s per photo | [🤗 HF](https://huggingface.co/litert-community) |
-| [NIMA](#nima-neural-image-assessment) | Image quality assessment | Pixel 8a | ~173 ms | [🤗 HF](https://huggingface.co/litert-community) |
-| [Vision-RWKV (VRWKV-S)](#vision-rwkv-vrwkv-s) | Image classification | Pixel 8a | ~28 ms | [🤗 HF](https://huggingface.co/litert-community/Vision-RWKV-S-LiteRT) |
+| [Basic Pitch](#basic-pitch-audio-to-midi) | Music transcription (audio → MIDI, 2-second window) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
+| [XFeat](#xfeat-local-features) | Image matching (local features, 640×480 image) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
+| [CLIPSeg](#clipseg) | Text-prompted segmentation | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
+| [RAM++](#ram-recognize-anything-plus) | Image tagging (open vocabulary) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
+| [NIMA](#nima-neural-image-assessment) | Image quality assessment | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community) |
+| [Vision-RWKV (VRWKV-S)](#vision-rwkv-vrwkv-s) | Image classification | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Vision-RWKV-S-LiteRT) |
 | [PlantNet-300K](#plantnet-300k-1081-plant-species) | Fine-grained classification (plants) | Galaxy S26 | 3.34 ms (NPU 0.89) | [🤗 HF](https://huggingface.co/litert-community/PlantNet-300K-ResNet18-LiteRT) |
 | [3DDFA_V2](#3ddfa_v2-3d-face-alignment) | 3D face alignment |  |  | [🤗 HF](https://huggingface.co/litert-community) |
 | [BiSeNet](#bisenet-face-parsing) | Face parsing | Galaxy S26 | 25.05 ms (NPU 7.01) | [🤗 HF](https://huggingface.co/litert-community/BiSeNet-Face-Parsing-LiteRT) |
-| [HSEmotion](#hsemotion-facial-emotion-recognition) | Facial emotion recognition | Pixel 8a | ~2 ms | [🤗 HF](https://huggingface.co/litert-community/HSEmotion-B0-LiteRT) |
-| [PP-OCRv5](#pp-ocrv5) | OCR | Pixel 8a | ~9 ms detector + ~9 ms recognizer | [🤗 HF](https://huggingface.co/litert-community/PP-OCRv5-LiteRT) |
+| [HSEmotion](#hsemotion-facial-emotion-recognition) | Facial emotion recognition | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/HSEmotion-B0-LiteRT) |
+| [PP-OCRv5](#pp-ocrv5) | OCR | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/PP-OCRv5-LiteRT) |
 | [Real-ESRGAN x4v3](#real-esrgan-x4v3) | Super-resolution ×4 | Galaxy S26 | 12.30 ms (NPU 3.29) | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/real_esrgan_x4v3.tflite) |
 | [GFPGAN v1.4](#gfpgan-v14-blind-face-restoration) | Blind face restoration |  |  | [🤗 HF](https://huggingface.co/litert-community/GFPGAN-v1.4-LiteRT) |
 | [Bonsai Image 4B](bonsai_image/) | Text-to-image (ternary DiT, CPU) | Galaxy S26 (CPU) | 23.5 s per 256×256 image (app, 4 steps, 2026-10-09) | [🤗 HF](https://huggingface.co/litert-community/Bonsai-Image-ternary-4B) |
 | [iris-3b Turbo](#iris-3b-turbo) | Text-to-image (pixel-space DiT, GPU) | Galaxy S26 | 212.6 s per 768×768 image (app, 4 steps, first image after the install, 2026-10-21) | [🤗 HF](https://huggingface.co/litert-community/iris-3b-Turbo-LiteRT) |
 | [Idol](#idol-speridlabsidol--idol-turbo) | Image to 3D Gaussian splat (GPU; background removal on the CPU) | Galaxy S26 | 158 s per photo (app, 5 steps, 65,536 Gaussians, first photo after start on a cool phone; 329–351 s on a phone already warm; the first release's 262,144-Gaussian form, also in the repo: 267 s, 2026-11-10) | [🤗 HF](https://huggingface.co/litert-community/Idol) |
-| [MoGe-2 ViT-S](#moge-2-vit-s) | Monocular geometry (points, normals, depth) | Pixel 8a | ~522 ms | Not public at the moment |
-| [Depth Anything 3 Small](#depth-anything-3-vit-s-small) | Monocular depth | Pixel 8a | ~1.8 s/image | [🤗 HF](https://huggingface.co/mlboydaisuke/Depth-Anything-3-Small-LiteRT) |
-| [Metric3D v2 ViT-S](#metric3d-v2-vit-s) | Metric depth | Pixel 8a | ~44 ms | [🤗 HF](https://huggingface.co/mlboydaisuke/Metric3D-v2-LiteRT) |
-| [TIPSv2-B/14 DPT](#tipsv2-b14-dpt-depth-normals-segmentation) | Depth + normals + segmentation | Pixel 8a | ~0.9 s/image | [🤗 HF](https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT) |
-| [YuNet](#yunet) | Face detection | Pixel 8a | ~4 ms (640²) | [🤗 HF](https://huggingface.co/litert-community/YuNet-Face-LiteRT) |
-| [RTMPose-Face](#rtmpose-face-wflw-98-point-face-alignment) | Face alignment (98 keypoints) | Pixel 8a | ~4 ms | [🤗 HF](https://huggingface.co/litert-community/RTMPose-Face-WFLW-LiteRT) |
-| [L2CS-Net](#l2cs-net) | Gaze estimation | Pixel 8a | ~3 ms | [🤗 HF](https://huggingface.co/litert-community/L2CS-Gaze360-LiteRT) |
-| [UniSal](#unisal) | Saliency prediction | Pixel 8a | ~3 ms (256²) | [🤗 HF](https://huggingface.co/litert-community/UniSal-Saliency-LiteRT) |
-| [M-LSD-tiny](#m-lsd-tiny) | Line detection | Pixel 8a | ~2 ms | [🤗 HF](https://huggingface.co/litert-community/M-LSD-tiny-LiteRT) |
-| [Fast Neural Style](#fast-neural-style-4-styles) | Style transfer (4 styles) | Pixel 8a | ~9 ms (256²) | [🤗 HF](https://huggingface.co/litert-community/Fast-Neural-Style-LiteRT) |
-| [CPGA-Net](#cpga-net) | Low-light enhancement | Pixel 8a | ~2 ms (256²) | [🤗 HF](https://huggingface.co/litert-community/CPGA-Net-LowLight-LiteRT) |
-| [NAFNet](#nafnet-deblur) | Deblur / denoise | Pixel 8a | ~42 ms (256²) | [🤗 HF](https://huggingface.co/litert-community/NAFNet-GoPro-width32-LiteRT) |
+| [MoGe-2 ViT-S](#moge-2-vit-s) | Monocular geometry (points, normals, depth) | Pixel 8a | - | - |
+| [Depth Anything 3 Small](#depth-anything-3-vit-s-small) | Monocular depth | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/Depth-Anything-3-Small-LiteRT) |
+| [Metric3D v2 ViT-S](#metric3d-v2-vit-s) | Metric depth | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/Metric3D-v2-LiteRT) |
+| [TIPSv2-B/14 DPT](#tipsv2-b14-dpt-depth-normals-segmentation) | Depth + normals + segmentation | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT) |
+| [YuNet](#yunet) | Face detection (640² input) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/YuNet-Face-LiteRT) |
+| [RTMPose-Face](#rtmpose-face-wflw-98-point-face-alignment) | Face alignment (98 keypoints) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/RTMPose-Face-WFLW-LiteRT) |
+| [L2CS-Net](#l2cs-net) | Gaze estimation | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/L2CS-Gaze360-LiteRT) |
+| [UniSal](#unisal) | Saliency prediction (256² input) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/UniSal-Saliency-LiteRT) |
+| [M-LSD-tiny](#m-lsd-tiny) | Line detection | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/M-LSD-tiny-LiteRT) |
+| [Fast Neural Style](#fast-neural-style-4-styles) | Style transfer (4 styles, 256² input) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Fast-Neural-Style-LiteRT) |
+| [CPGA-Net](#cpga-net) | Low-light enhancement (256² input) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/CPGA-Net-LowLight-LiteRT) |
+| [NAFNet](#nafnet-deblur) | Deblur / denoise (256² input) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/NAFNet-GoPro-width32-LiteRT) |
 | [hs-embed-1](hs_embed_search/) | Offline document search | Galaxy S26 (CPU) | 12.53 ms per query embedding, 1.47 ms to rank 30 documents (one search) | [🤗 HF](https://huggingface.co/litert-community/hs-embed-1) |
-| [Qwen3-Embedding-0.6B](#qwen3-embedding-06b) | Text embedding (RAG) | Pixel 8a | ~390 ms per embedding | [🤗 HF](https://huggingface.co/litert-community/Qwen3-Embedding-0.6B-LiteRT) |
+| [Qwen3-Embedding-0.6B](#qwen3-embedding-06b) | Text embedding (RAG) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/Qwen3-Embedding-0.6B-LiteRT) |
 | [Qwen3-Reranker-0.6B](#qwen3-reranker-06b) | Text reranking (RAG) |  |  | [🤗 HF](https://huggingface.co/litert-community/Qwen3-Reranker-0.6B-LiteRT) |
 | [Laya Multilingual](#laya-multilingual-typed-text-decisions) | Text classification / triage with request-time questions (EN / JA) | Galaxy S26 | 51 ms per question (GPU), 36 ms (NPU) | [🤗 HF](https://huggingface.co/litert-community/Laya-Multilingual-LiteRT) |
 | [Laya English + typed-decisions](#laya-multilingual-typed-text-decisions) | English text classification / typed decisions with request-time questions (ModernBERT-large) | Galaxy S26 | 123 ms per question (GPU), 66 ms (NPU) | [🤗 HF](https://huggingface.co/litert-community/Laya-English-LiteRT) |
@@ -116,8 +116,8 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [GLiClass-Edge v3.0](#gliclass-edge-v30-zero-shot-text-classification) | Zero-shot text classification (EN): up to 25 labels scored in one forward pass, single- or multi-label | Galaxy S26 | 5.8 ms per request at 128 tokens, 8.3 ms at 256 (GPU FP32) | [🤗 HF](https://huggingface.co/litert-community/GLiClass-Edge-v3.0-LiteRT) |
 | [Kev-0.8B](#kev-08b-typed-decisions) | Typed decisions: choice / score / yes-no questions about a text or JSON state, calibrated probabilities (EN) | Galaxy S26 | 102 ms per question at the 128-token window, a 3-question request in 367 ms (GPU); 66 ms and 298 ms (NPU) | [🤗 HF](https://huggingface.co/litert-community/Kev-0.8B-LiteRT) |
 | [d1-omni-600M](#d1-omni-600m-typed-decisions-about-text-photos-and-speech) | Typed decisions: yes-no / choice / score questions about a voice note, a photo or a text, a probability for every option | Galaxy S26 | an 8.3 s voice note and 1 question in 153 ms, a photo and 1 question in 211 ms, a text and 2 questions in 96 ms (sample app, GPU; decision graphs at FP32) | [🤗 HF](https://huggingface.co/litert-community/d1-omni-600M-LiteRT) |
-| [d1-2B](#d1-2b-typed-reads-and-decisions-about-text-json-and-photos) | Typed reads and decisions: dates, numbers and texts read out of a text, a JSON record or a photo with their span and P(found), next to yes-no / choice / score / range / box questions, up to 16 questions in one forward pass | Galaxy S26, Pixel 11 Pro | one decision-graph call for up to 256 tokens in 645.7 ms (Galaxy S26, per-length file) and 1,047.0 ms (Pixel 11 Pro, timed on a file of the seven length graphs), GPU FP32 | [🤗 HF](https://huggingface.co/litert-community/d1-2B-LiteRT) |
-| [d1-Omni-2B](#d1-omni-2b-typed-reads-and-decisions-about-recordings-text-and-photos) | Typed reads and decisions about recordings, text and photos, with written or spoken questions: yes-no / choice / score / range / box questions, and dates, numbers and texts read out of a text with their span and P(found), up to 16 questions in one forward pass, without a transcript | Galaxy S26, Pixel 11 Pro | one question in 67.0 ms (Galaxy S26, NPU) and 733.6 ms (Pixel 11 Pro, GPU FP32); a 10 s clip and 1 question in 131.6 ms (audio encoder on the GPU, decision graph on the NPU) and 1,111.9 ms (one call per graph) | [🤗 HF](https://huggingface.co/litert-community/d1-Omni-2B-LiteRT) |
+| [d1-2B](#d1-2b-typed-reads-and-decisions-about-text-json-and-photos) | Typed reads and decisions: dates, numbers and texts read out of a text, a JSON record or a photo with their span and P(found), next to yes-no / choice / score / range / box questions, up to 16 questions in one forward pass | Galaxy S26, Pixel 11 Pro | one decision-graph call for up to 256 tokens in 645.7 ms (Galaxy S26, per-length file), GPU FP32; also tested on a Pixel 11 Pro | [🤗 HF](https://huggingface.co/litert-community/d1-2B-LiteRT) |
+| [d1-Omni-2B](#d1-omni-2b-typed-reads-and-decisions-about-recordings-text-and-photos) | Typed reads and decisions about recordings, text and photos, with written or spoken questions: yes-no / choice / score / range / box questions, and dates, numbers and texts read out of a text with their span and P(found), up to 16 questions in one forward pass, without a transcript | Galaxy S26, Pixel 11 Pro | one question in 67.0 ms (Galaxy S26, NPU); a 10 s clip and 1 question in 131.6 ms (audio encoder on the GPU, decision graph on the NPU). On Pixel 11 Pro both graphs ran at GPU FP32 (one call per graph) | [🤗 HF](https://huggingface.co/litert-community/d1-Omni-2B-LiteRT) |
 | [d1-3B](#d1-3b-typed-decisions-desktop) | Typed decisions: yes-no / choice / score questions about a text, a JSON value or a photo, a probability for every option | Apple M4 Max (Mac, Metal float32) | 3 questions in 153.9 ms, a photo and 1 question in 389.3 ms | [🤗 HF](https://huggingface.co/litert-community/d1-3B-LiteRT) |
 | [clef-flash](#clef-flash-typed-decisions-desktop) | Typed decisions: yes-no / choice / score questions about a text, a JSON value or a photo, every question answered at once with a probability for every option | Apple M4 Max (Mac, Metal float32) | a 236-token request in 360.7 ms, a 1,007-token request in 1,346.9 ms, a request with one photo (448 px tile, 688 tokens) in 1,493.8 ms | [🤗 HF](https://huggingface.co/litert-community/clef-flash-LiteRT) |
 | [Phocinae-Largha-150M](#phocinae-largha-150m-typed-decisions) | Typed decisions: choice / score / yes-no questions about a text, calibrated probabilities (EN / ZH) | Galaxy S26 | 19.8 ms per question at 384 tokens (NPU), 22.9 ms (GPU FP16); a 3-question request in 114 ms (NPU, the editor) | [🤗 HF](https://huggingface.co/litert-community/Phocinae-Largha-150M-LiteRT) |
@@ -139,7 +139,7 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [Fun-ASR-Nano-2512](asr_litertlm/) | Speech recognition, zh / en / ja (LiteRT-LM) | Galaxy S26 (CPU) | 1.19 s for a 6.4 s clip (RTF 0.19) | [🤗 HF](https://huggingface.co/litert-community/Fun-ASR-Nano-2512) |
 | [Confucius4-R2T2](asr_litertlm/) | Speech recognition, zh / en, a Qwen3-ASR-1.7B fine-tune (LiteRT-LM) | Galaxy S26 (CPU) | 2.59 s for a 6.4 s clip (RTF 0.40) | [🤗 HF](https://huggingface.co/mlboydaisuke/Confucius4-R2T2-LiteRT) |
 
-Latency is the figure each model's section below records, on the device named; blank means this repository records no measurement. **Galaxy S26** rows (Snapdragon 8 Elite Gen 5) come from [npubench](npubench/): LiteRT 2.2.0 `CompiledModel` GPU, median of 50 runs after warm-up, `run()` plus output readback, thermal status NONE, 2026-08; the value in parentheses is the same phone's Hexagon NPU. 50 models were measured that way — see [Snapdragon NPU](#snapdragon-npu-hexagon). The Galaxy S26 (CPU) rows dated 2026-10 (Qwen3-ASR-1.7B, Fun-ASR-Nano-2512, Confucius4-R2T2, Bonsai Image 4B, Audio8-TTS-Preview-0.6b), the Galaxy S26 GPU rows of iris-3b Turbo and Idol, and the Galaxy S26 GPU + NPU row of Ming-3.0-tts-0.5B are instead the sample apps' own device checks on the same phone, as their sections say. The hs-embed-1 row is one search in its sample app (LiteRT 2.3.0, CPU, 2026-12-02). **Pixel 8a** (Tensor G3, Mali GPU, fp16) figures marked `~` come from each model's conversion notes; per [docs § Latency figures](docs/LITERT_CONVERSION_GUIDE.md#latency-figures-time-run--readback), figures recorded before 2026-08 may time only the asynchronous `run()` call (ormbg's earlier "~10 ms" re-measured at 246 ms with the readback). Camera FPS, RTF, tok/s and per-turn figures are end-to-end app measurements. The tiny-voca row (one call of `tiny-voca_fp32.tflite` through LiteRT 2.3.0's C API on the CPU) and the Hy-MT3-1.8B row (LiteRT-LM 0.20.0's Python API on the GPU) were measured outside their sample apps on 2026-11-30. The Model column links to the full entry: I/O shapes, preprocessing, license, conversion script and sample app.
+Each latency figure applies to the device named for that measurement. **Galaxy S26** rows (Snapdragon 8 Elite Gen 5) come from [npubench](npubench/): LiteRT 2.2.0 `CompiledModel` GPU, median of 50 runs after warm-up, `run()` plus output readback, thermal status NONE, 2026-08; the value in parentheses is the same phone's Hexagon NPU. 50 models were measured that way — see [Snapdragon NPU](#snapdragon-npu-hexagon). The Galaxy S26 (CPU) rows dated 2026-10 (Qwen3-ASR-1.7B, Fun-ASR-Nano-2512, Confucius4-R2T2, Bonsai Image 4B, Audio8-TTS-Preview-0.6b), the Galaxy S26 GPU rows of iris-3b Turbo and Idol, and the Galaxy S26 GPU + NPU row of Ming-3.0-tts-0.5B are instead the sample apps' own device checks on the same phone, as their sections say. The hs-embed-1 row is one search in its sample app (LiteRT 2.3.0, CPU, 2026-12-02). The **Pixel 8a** (Tensor G3, Mali GPU, fp16) checks come from each model's conversion notes. Camera FPS, RTF, tok/s and per-turn figures are end-to-end app measurements. The tiny-voca row (one call of `tiny-voca_fp32.tflite` through LiteRT 2.3.0's C API on the CPU) and the Hy-MT3-1.8B row (LiteRT-LM 0.20.0's Python API on the GPU) were measured outside their sample apps on 2026-11-30. The Model column links to the full entry: I/O shapes, preprocessing, license, conversion script and sample app.
 
 # How to use
 
@@ -182,7 +182,7 @@ zero-stuff ConvTranspose, zero-pad MaxPool, GELU rewrites, …) are packaged in
 
 ### YOLO11n
 
-YOLO11: Ultralytics latest YOLO with improved backbone and neck architecture. Pure CNN — runs at **18+ FPS** on Pixel 8a GPU via CompiledModel.
+YOLO11: Ultralytics latest YOLO with improved backbone and neck architecture. Pure CNN — runs on Pixel 8a GPU via CompiledModel.
 
 Converted from SavedModel to eliminate GPU-incompatible ops (PACK/SPLIT).
 
@@ -215,7 +215,7 @@ deformable-attention DETR decoder) running **fully on CompiledModel GPU** — th
 detector in this zoo to do so. Converted with **litert-torch** + a **2-graph split** (the two-stage
 query selection `TOPK`/`GATHER` runs on the host between the graphs) + **SafeLayerNorm** (the projector
 and decoder LayerNorms overflow Mali fp16). Device-verified on Pixel 8a: both graphs fully `LITERT_CL`
-(Graph A `1381/1381`, Graph B `404/404`); runs **live camera at ~9 fps (~110 ms/frame)** — a transformer
+(Graph A `1381/1381`, Graph B `404/404`); runs **live camera** — a transformer
 detector entirely on the GPU — and reproduces the PyTorch detections at IoU 0.98–0.99.
 
 | Model | Size (fp16) | Input | Outputs | Original Project | License | Sample App |
@@ -239,7 +239,7 @@ leaves (`enc_class` + `memory_raw`) and moving the per-token tail (`enc_output` 
 on the 300 selected tokens (exact, since per-token ops commute with gather). Device-verified on Pixel 8a:
 both graphs fully `LITERT_CL` (Graph B `704/704`); reproduces the PyTorch detections at IoU 0.98–1.00
 (COCO val giraffe 7/7, cats 6/6). **Still-image** demo — RT-DETR's 8400-token / 80×80 deformable decoder
-is ~350 ms of GPU compute (GATHER-free tent-matmul), so ~615 ms/frame, not real-time.
+uses a GATHER-free tent-matmul.
 
 | Model | Size (fp16) | Input | Outputs | Original Project | License | Sample App |
 | ----- | ----------- | ----- | ------- | ---------------- | ------- | ---------- |
@@ -285,7 +285,7 @@ The model's built-in postprocess (DefaultBoxGenerator + NMS) lowers to GPU-incom
 
 **Preprocessing**: RGB, NCHW, normalized `pixel/127.5 - 1` → `[-1, 1]` (mean = std = 0.5, **not** ImageNet); bilinear stretch-resize to 320×320.
 
-**GPU compatibility**: BANNED NONE, Flex/Custom NONE, max tensor ndim 4, 0 dynamic dims (ops include `SUM×8` = SqueezeExcitation global pools, `TRANSPOSE×11`). **On-device verified (Pixel 8a, Tensor G3)**: CompiledModel GPU delegates all 286 graph nodes to OpenCL (`LITERT_CL`, 1 partition, no CPU fallback) and runs the live camera at **~30 FPS** with correct detections.
+**GPU compatibility**: BANNED NONE, Flex/Custom NONE, max tensor ndim 4, 0 dynamic dims (ops include `SUM×8` = SqueezeExcitation global pools, `TRANSPOSE×11`). **On-device verified (Pixel 8a, Tensor G3)**: CompiledModel GPU delegates all 286 graph nodes to OpenCL (`LITERT_CL`, 1 partition, no CPU fallback) and runs the live camera with correct detections.
 
 **Conversion**: `ssdlite/scripts/convert_ssdlite.py` (litert-torch, 4D-head-tap, FP16 `float_casting`) + `ssdlite/scripts/validate_decode.py` (decode parity vs torchvision).
 
@@ -336,7 +336,7 @@ MoViNet is a causal 3D CNN whose temporal convolutions and global-average-pools 
 
 ### PIDNet-S (real-time, Cityscapes)
 
-Real-time **semantic segmentation** running fully on the LiteRT `CompiledModel` GPU. [PIDNet-S](https://arxiv.org/abs/2206.02066) (CVPR 2023) segments a road scene into the **19 Cityscapes classes** (road, sidewalk, building, car, person, sky, …) at ~17 FPS on a Pixel 8a. PIDNet is a three-branch CNN (P: detail, I: context, D: boundary) — a **pure CNN that converts to a fully GPU-compatible graph with zero patches**.
+Real-time **semantic segmentation** running fully on the LiteRT `CompiledModel` GPU. [PIDNet-S](https://arxiv.org/abs/2206.02066) (CVPR 2023) segments a road scene into the **19 Cityscapes classes** (road, sidewalk, building, car, person, sky, …) on a Pixel 8a. PIDNet is a three-branch CNN (P: detail, I: context, D: boundary) — a **pure CNN that converts to a fully GPU-compatible graph with zero patches**.
 
 | Model | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ----- | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -344,7 +344,7 @@ Real-time **semantic segmentation** running fully on the LiteRT `CompiledModel` 
 
 **Preprocessing**: RGB, resize to 1024×1024, ImageNet normalization (mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225]), NCHW. **Postprocessing**: argmax over the 19 channels per pixel → Cityscapes-colored label map (1/8 res) → upscale.
 
-**Conversion** (`pidnet/scripts/build_pidnet.py`, litert-torch): PIDNet has no attention, no dynamic shapes at a fixed input, and `align_corners=False` on every bilinear resize, so it converts with **zero GPU patches** — `CONV_2D` ×75, `RESIZE_BILINEAR` ×11, `AVERAGE_POOL_2D`, `ADD`/`MUL`/`SUB`/`SUM`, `LOGISTIC`; **0 tensors of rank > 4, 0 banned ops**. CPU-exact vs PyTorch (corr 0.99999999999, 100% argmax); device Mali GPU (fp16) agrees at 97% of pixels with correct classes (~59 ms/frame at 1024²). The trained weights are loaded from an ONNX mirror whose initializer names match the original repo's PyTorch keys.
+**Conversion** (`pidnet/scripts/build_pidnet.py`, litert-torch): PIDNet has no attention, no dynamic shapes at a fixed input, and `align_corners=False` on every bilinear resize, so it converts with **zero GPU patches** — `CONV_2D` ×75, `RESIZE_BILINEAR` ×11, `AVERAGE_POOL_2D`, `ADD`/`MUL`/`SUB`/`SUM`, `LOGISTIC`; **0 tensors of rank > 4, 0 banned ops**. CPU-exact vs PyTorch (corr 0.99999999999, 100% argmax); device Mali GPU (fp16) agrees at 97% of pixels with correct classes at 1024². The trained weights are loaded from an ONNX mirror whose initializer names match the original repo's PyTorch keys.
 
 **Sample app**: [pidnet/](pidnet/) — live camera → PIDNet-S GPU → Cityscapes-colored segmentation overlay.
 
@@ -368,7 +368,7 @@ Converted via **litert-torch** by wrapping the head with `end2end=False, export=
 
 ### RTMPose-s
 
-RTMPose-s (mmpose, CSPNeXt + RTMCC/SimCC head): the SOTA real-time **top-down** 2D human pose model — 17 COCO keypoints for a centered person — running **fully on the GPU** (`256/256` LITERT_CL on a Pixel 8a, **~4 ms**, fp16 **11.1 MB**). Apache-2.0 (vs the YOLO pose model's AGPL), device-vs-PyTorch SimCC corr **0.999**, keypoints within **0.3 px**.
+RTMPose-s (mmpose, CSPNeXt + RTMCC/SimCC head): the SOTA real-time **top-down** 2D human pose model — 17 COCO keypoints for a centered person — running **fully on the GPU** (`256/256` LITERT_CL on a Pixel 8a, fp16 **11.1 MB**). Apache-2.0 (vs the YOLO pose model's AGPL), device-vs-PyTorch SimCC corr **0.999**, keypoints within **0.3 px**.
 
 Converted via **litert-torch** with two numerically-exact, on-device-only re-authorings (both pass the desktop op-check yet were needed for a correct Mali result — *residency ≠ correctness*): (1) the RTMCC **`ScaleNorm` (RMS)** input reaches ≈|274| so its `Σx²`≈3.6M **overflows fp16** on Mali → `norm=∞` → all-zero head; fixed by scaling `x` down before squaring (same class as the NAFNet SafeLayerNorm). (2) The GAU attention **`act@act` BMM** → broadcast-multiply + reduce-sum (K=17 tokens).
 
@@ -383,7 +383,7 @@ Converted via **litert-torch** with two numerically-exact, on-device-only re-aut
 
 ### RTMW-m (whole-body, 133 keypoints)
 
-RTMW-m (mmpose, CSPNeXt + CSPNeXtPAFPN neck + RTMW/SimCC head): **whole-body** 2D pose — **133 COCO-WholeBody keypoints** (17 body + 6 feet + 68 face + 42 hands) for a centered person. The model ControlNet/animation pipelines use. Runs **fully on the GPU** (`531/531` LITERT_CL on a Pixel 8a, **~6 ms**, fp16 **66 MB**), device-vs-PyTorch SimCC corr **0.999**, keypoints within **0.2 px**.
+RTMW-m (mmpose, CSPNeXt + CSPNeXtPAFPN neck + RTMW/SimCC head): **whole-body** 2D pose — **133 COCO-WholeBody keypoints** (17 body + 6 feet + 68 face + 42 hands) for a centered person. The model ControlNet/animation pipelines use. Runs **fully on the GPU** (`531/531` LITERT_CL on a Pixel 8a, fp16 **66 MB**), device-vs-PyTorch SimCC corr **0.999**, keypoints within **0.2 px**.
 
 Converted via **litert-torch** with the RTMPose-family re-authorings (SafeRMSNorm for the `ScaleNorm` fp16 overflow + GAU `act@act` BMM → broadcast-reduce) **plus** `nn.PixelShuffle` → depth-to-space `ZeroStuffConvT2d` (the RTMW head's PixelShuffle upsample lowers to a 6D tensor; the fixed depth-to-space `ConvTranspose2d` keeps it 4D — reused from NAFNet/Metric3D).
 
@@ -396,7 +396,7 @@ Converted via **litert-torch** with the RTMPose-family re-authorings (SafeRMSNor
 
 ### RTMPose-Hand (21 keypoints)
 
-RTMPose-m hand (mmpose, CSPNeXt + RTMCC/SimCC head): **hand** pose — the **21 standard hand keypoints** (wrist + 4 joints × 5 fingers) for a centered hand. Runs **fully on the GPU** (`333/333` LITERT_CL on a Pixel 8a, **~4 ms**, fp16 **28 MB**), device-vs-PyTorch SimCC corr **0.999**. Same RTMPose-family re-authorings as the body model (no PixelShuffle — no neck).
+RTMPose-m hand (mmpose, CSPNeXt + RTMCC/SimCC head): **hand** pose — the **21 standard hand keypoints** (wrist + 4 joints × 5 fingers) for a centered hand. Runs **fully on the GPU** (`333/333` LITERT_CL on a Pixel 8a, fp16 **28 MB**), device-vs-PyTorch SimCC corr **0.999**. Same RTMPose-family re-authorings as the body model (no PixelShuffle — no neck).
 
 | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -407,7 +407,7 @@ RTMPose-m hand (mmpose, CSPNeXt + RTMCC/SimCC head): **hand** pose — the **21 
 
 ### RTMPose-Animal (AP-10K, 17 keypoints)
 
-[RTMPose](https://github.com/open-mmlab/mmpose) (mmpose, Apache-2.0) **animal pose** trained on **AP-10K**: 17 animal keypoints (eyes, nose, neck, tail root, and the four limbs) for pets / wildlife. The **same model family** as RTMPose-s above — only the config/checkpoint change to AP-10K, and the two on-device Mali fixes (SafeRMSNorm + GAU broadcast-reduce) transfer **unchanged**. Runs **fully on the GPU** (`333/333` LITERT_CL on a Pixel 8a, **~5 ms**, device-vs-PyTorch SimCC corr **0.999**, 17/17 keypoints).
+[RTMPose](https://github.com/open-mmlab/mmpose) (mmpose, Apache-2.0) **animal pose** trained on **AP-10K**: 17 animal keypoints (eyes, nose, neck, tail root, and the four limbs) for pets / wildlife. The **same model family** as RTMPose-s above — only the config/checkpoint change to AP-10K, and the two on-device Mali fixes (SafeRMSNorm + GAU broadcast-reduce) transfer **unchanged**. Runs **fully on the GPU** (`333/333` LITERT_CL on a Pixel 8a, device-vs-PyTorch SimCC corr **0.999**, 17/17 keypoints).
 
 | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -429,7 +429,7 @@ Real-time **document dewarping / rectification** running fully on the LiteRT `Co
 
 **Preprocessing**: BGR, resize 256×256, `x/255` (no mean/std), NCHW. **Unwarp (host-side)**: blur the backward map (3×3), resize to the image size, then bilinear `grid_sample(image, map)` → the flattened document.
 
-**Conversion** (`dewarp/scripts/build_dewarp.py`, litert-torch): pure CNN → fully GPU-compatible (**371/371 nodes on the delegate, 1 partition**; device corr 0.999866, ~24 ms) with two exact patches — `ConvTranspose2d` → ZeroStuffConvT2d (Mali rejects `TRANSPOSE_CONV`) and `Hardtanh(0,1)` → `relu(x)-relu(x-1)` (Mali rejects `RELU_0_TO_1`). CPU-exact vs PyTorch (corr 0.9999999999).
+**Conversion** (`dewarp/scripts/build_dewarp.py`, litert-torch): pure CNN → fully GPU-compatible (**371/371 nodes on the delegate, 1 partition**; device corr 0.999866) with two exact patches — `ConvTranspose2d` → ZeroStuffConvT2d (Mali rejects `TRANSPOSE_CONV`) and `Hardtanh(0,1)` → `relu(x)-relu(x-1)` (Mali rejects `RELU_0_TO_1`). CPU-exact vs PyTorch (corr 0.9999999999).
 
 **Sample app**: [dewarp/](dewarp/) — live camera → DewarpNet GPU → flattened document.
 
@@ -445,7 +445,7 @@ Real-time **lane detection** running fully on the LiteRT `CompiledModel` GPU. [U
 
 **Preprocessing**: RGB, resize 800×288, `x/255` then ImageNet-normalize, NCHW. **Decode (host-side)**: per lane & row anchor, softmax over the 200 grid cells → expectation column (drop if argmax = "no lane" index 200); map column → x via `linspace(0,799,200)`, row anchor → y.
 
-**Conversion** (`ufld/scripts/build_ufld.py`, litert-torch): pure CNN → fully GPU-compatible (**41/41 nodes on the delegate, 1 partition**; device corr 0.999982, ~20 ms) with one patch — the ResNet18 stem `MaxPool2d(padding=1)` `-inf` PADV2 → 0-pad + unpadded maxpool (exact post-ReLU). CPU-exact vs PyTorch (corr 0.9999999999996).
+**Conversion** (`ufld/scripts/build_ufld.py`, litert-torch): pure CNN → fully GPU-compatible (**41/41 nodes on the delegate, 1 partition**; device corr 0.999982) with one patch — the ResNet18 stem `MaxPool2d(padding=1)` `-inf` PADV2 → 0-pad + unpadded maxpool (exact post-ReLU). CPU-exact vs PyTorch (corr 0.9999999999996).
 
 **Sample app**: [ufld/](ufld/) — live camera → UFLD GPU → per-lane points overlaid.
 
@@ -459,7 +459,7 @@ Real-time **drivable-area + lane-line segmentation** running fully on the LiteRT
 
 **Preprocessing**: RGB, resize 640×360, `x/255`, NCHW. **Decode**: `argmax` over the 2 classes of each head → drivable-area mask + lane mask.
 
-**Conversion** (`twinlite/scripts/build_twinlite.py`, litert-torch): pure CNN → fully GPU-compatible (**270/270 nodes on the delegate, 1 partition**; device corr 0.99997/0.99998, ~44 ms) with one patch — `ConvTranspose2d` → ZeroStuffConvT2d (Mali rejects `TRANSPOSE_CONV`). CPU-exact vs PyTorch (corr 1.0).
+**Conversion** (`twinlite/scripts/build_twinlite.py`, litert-torch): pure CNN → fully GPU-compatible (**270/270 nodes on the delegate, 1 partition**; device corr 0.99997/0.99998) with one patch — `ConvTranspose2d` → ZeroStuffConvT2d (Mali rejects `TRANSPOSE_CONV`). CPU-exact vs PyTorch (corr 1.0).
 
 **Sample app**: [twinlite/](twinlite/) — live camera → TwinLiteNet GPU → drivable area (green) + lanes (red).
 
@@ -475,7 +475,7 @@ Real-time **×4 single-image super-resolution** running fully on the LiteRT `Com
 
 **Preprocessing**: RGB, `x/255`, NCHW. **Output**: clamp 0–1, ×255.
 
-**Conversion** (`edsr/scripts/build_edsr.py`, litert-torch): pure CNN, but the **PixelShuffle** upsampler lowers to rank-5/6 reshapes the Mali delegate rejects (the classic super-resolution wall). Exact fix — **PixelShuffle(r) ≡ a fixed-weight `ConvTranspose2d(stride=r)`** → ZeroStuffConvT2d. Result: **68/68 nodes on the delegate, 1 partition**; device corr 0.999946, ~23 ms. CPU-exact vs PyTorch (corr 1.0). This patch also unblocks other PixelShuffle SR models.
+**Conversion** (`edsr/scripts/build_edsr.py`, litert-torch): pure CNN, but the **PixelShuffle** upsampler lowers to rank-5/6 reshapes the Mali delegate rejects (the classic super-resolution wall). Exact fix — **PixelShuffle(r) ≡ a fixed-weight `ConvTranspose2d(stride=r)`** → ZeroStuffConvT2d. Result: **68/68 nodes on the delegate, 1 partition**; device corr 0.999946. CPU-exact vs PyTorch (corr 1.0). This patch also unblocks other PixelShuffle SR models.
 
 # Image Dehazing
 
@@ -489,7 +489,7 @@ Real-time **image dehazing** with the network fully on the LiteRT `CompiledModel
 
 **Preprocessing**: RGB, `x/255*2-1`, NCHW at 256×256. **Decode (host-side)**: trilinear curve lookup per full-res pixel — `out[c] = Σᵢ trilinear(curve[c][i], depth=xᵢ, y, x)`, then `clamp(-1,1)*0.5+0.5` (exact official grid_sample mapping, replica corr 1.0).
 
-**Conversion** (`dehaze/scripts/build_dehaze.py`, litert-torch): Swin-style windowed attention re-authored with the established recipes — window partition/reverse ≤4D, qkv channel slices, baked relative-position bias, reflect pads → slice+concat (litert-torch lowers `reflection_pad2d` to banned `GATHER_ND`, **including padding=0 reflect convs**), SKFusion 5D→4D pairwise softmax, Conv+PixelShuffle → ZeroStuffConvT2d. ⭐New Mali finding: a single `MEAN` over C·H·W (1.5M elements) **overflows the fp16 accumulator** → NaN; RLN global norm + SKFusion global pool re-authored as **hierarchical means** (equal-window `avg_pool` stages, mathematically identical). Result: **2042/2042 nodes on the delegate, 1 partition**; device corr 0.999998, E2E vs the official pipeline corr 0.999997, ~255 ms/frame. Desktop corr vs PyTorch 1.0000000.
+**Conversion** (`dehaze/scripts/build_dehaze.py`, litert-torch): Swin-style windowed attention re-authored with the established recipes — window partition/reverse ≤4D, qkv channel slices, baked relative-position bias, reflect pads → slice+concat (litert-torch lowers `reflection_pad2d` to banned `GATHER_ND`, **including padding=0 reflect convs**), SKFusion 5D→4D pairwise softmax, Conv+PixelShuffle → ZeroStuffConvT2d. ⭐New Mali finding: a single `MEAN` over C·H·W (1.5M elements) **overflows the fp16 accumulator** → NaN; RLN global norm + SKFusion global pool re-authored as **hierarchical means** (equal-window `avg_pool` stages, mathematically identical). Result: **2042/2042 nodes on the delegate, 1 partition**; device corr 0.999998, E2E vs the official pipeline corr 0.999997. Desktop corr vs PyTorch 1.0000000.
 
 **Sample app**: [dehaze/](dehaze/) — live camera → DehazeFormer GPU + host curve mapping → dehazed frame full-screen, tap to compare.
 
@@ -507,7 +507,7 @@ Real-time **clothing segmentation** running fully on the LiteRT `CompiledModel` 
 
 **Preprocessing**: RGB, resize 768×768, `(x/255 - 0.5)/0.5`, NCHW. **Decode**: `argmax` over the 4 classes → 0 background, 1 upper body, 2 lower body, 3 full body.
 
-**Conversion** (`clothseg/scripts/build_clothseg.py`, litert-torch): pure CNN → fully GPU-compatible (**254/254 nodes on the delegate, 1 partition**; device corr 0.999798, ~88 ms) with one defensive patch — `align_corners=True` → `False`. CPU-exact vs PyTorch (corr 1.0). ⚠ Strip the `module.` prefix when loading the checkpoint.
+**Conversion** (`clothseg/scripts/build_clothseg.py`, litert-torch): pure CNN → fully GPU-compatible (**254/254 nodes on the delegate, 1 partition**; device corr 0.999798) with one defensive patch — `align_corners=True` → `False`. CPU-exact vs PyTorch (corr 1.0). ⚠ Strip the `module.` prefix when loading the checkpoint.
 
 **Sample app**: [clothseg/](clothseg/) — live camera → U²-Net GPU → clothing segments (upper/lower/full).
 
@@ -523,7 +523,7 @@ Real-time **portrait sketch generation** running fully on the LiteRT `CompiledMo
 
 **Preprocessing**: RGB, resize 512×512, `x/255` then ImageNet-normalize, NCHW. **Decode**: min-max normalize the output, then invert (`1−x`) for dark strokes on white paper.
 
-**Conversion** (`portrait/scripts/build_portrait.py`, litert-torch): pure CNN → fully GPU-compatible (**893/893 nodes on the delegate, 1 partition**; device corr 0.998683, ~12 ms) with one defensive patch — `align_corners=False`. CPU-exact vs PyTorch (corr 1.0).
+**Conversion** (`portrait/scripts/build_portrait.py`, litert-torch): pure CNN → fully GPU-compatible (**893/893 nodes on the delegate, 1 partition**; device corr 0.998683) with one defensive patch — `align_corners=False`. CPU-exact vs PyTorch (corr 1.0).
 
 **Sample app**: [portrait/](portrait/) — live camera → U²-Net GPU → live pencil portrait.
 
@@ -539,7 +539,7 @@ Real-time **face liveness / anti-spoofing** running fully on the LiteRT `Compile
 
 **Preprocessing**: face crop made like Minivision's `CropImage` (2.7× the face box around its center, reduced to fit the image, shifted inward at an image edge), BGR, resize 80×80, raw 0-255 (not divided by 255), NCHW. **Decode**: softmax; class 1 = live, 0 & 2 = spoof (print / replay); live score = `output[1]`.
 
-**Conversion** (`liveness/scripts/build_silentface.py`, litert-torch): pure CNN → fully GPU-compatible (**168/168 nodes on the delegate, 1 partition**; device corr 1.0, ~5 ms) with zero patches — PReLU lowers to GPU-clean relu ops. CPU-exact vs PyTorch (corr 1.0).
+**Conversion** (`liveness/scripts/build_silentface.py`, litert-torch): pure CNN → fully GPU-compatible (**168/168 nodes on the delegate, 1 partition**; device corr 1.0) with zero patches — PReLU lowers to GPU-clean relu ops. CPU-exact vs PyTorch (corr 1.0).
 
 **Sample app**: [liveness/](liveness/) — live camera → MiniFASNetV2 GPU → LIVE / SPOOF verdict.
 
@@ -555,7 +555,7 @@ Real-time **6-DoF head pose estimation** running fully on the LiteRT `CompiledMo
 
 **Preprocessing**: face crop, resize 224×224, RGB, ImageNet-normalize, NCHW. **Decode (host-side)**: Gram-Schmidt the 6D → 3×3 rotation matrix → Euler `pitch=atan2(R21,R22)`, `yaw=atan2(-R20,√(R00²+R10²))`, `roll=atan2(R10,R00)`.
 
-**Conversion** (`sixdrepnet/scripts/build_6drepnet.py`, litert-torch): deploy-mode RepVGG (plain convs) → fully GPU-compatible (**36/36 nodes on the delegate, 1 partition**; device corr 0.9993, ~21 ms) with zero patches. Use the deploy weights (fused `rbr_reparam`). CPU-exact vs PyTorch (corr 1.0).
+**Conversion** (`sixdrepnet/scripts/build_6drepnet.py`, litert-torch): deploy-mode RepVGG (plain convs) → fully GPU-compatible (**36/36 nodes on the delegate, 1 partition**; device corr 0.9993) with zero patches. Use the deploy weights (fused `rbr_reparam`). CPU-exact vs PyTorch (corr 1.0).
 
 **Sample app**: [sixdrepnet/](sixdrepnet/) — live camera → 6DRepNet GPU → 3D head-pose axes.
 
@@ -603,7 +603,7 @@ Real-time **instance segmentation** (per-object COCO masks) running fully on the
 
 **Preprocessing**: BGR, resize 550×550, `(x - [103.94,116.78,123.68]) / [57.38,57.12,58.40]` (no /255), NCHW. **Decode (host-side)**: SSD box decode vs the baked 19248 priors (variances [0.1,0.2]) → per-class NMS (IoU 0.5) → lincomb masks `sigmoid(proto @ coeff)` cropped to each box.
 
-**Conversion** (`yolact/scripts/build_yolact.py`, litert-torch): base YOLACT (no deformable conv) is a pure CNN → fully GPU-compatible (**138/138 nodes on the delegate, 1 partition**; device corr 0.99999–1.0 on all 4 outputs, ~41 ms) with **one patch** — the ResNet50 stem `MaxPool2d(padding=1)` lowers to a `-inf` PADV2 (rejected by Mali), replaced by a 0-pad + unpadded maxpool (exact post-ReLU); the scripted FPN is made traceable by disabling YOLACT's JIT. The 3D `[1,19248,C]` head outputs survive the Mali delegate. CPU-exact vs PyTorch (corr 1.0).
+**Conversion** (`yolact/scripts/build_yolact.py`, litert-torch): base YOLACT (no deformable conv) is a pure CNN → fully GPU-compatible (**138/138 nodes on the delegate, 1 partition**; device corr 0.99999–1.0 on all 4 outputs) with **one patch** — the ResNet50 stem `MaxPool2d(padding=1)` lowers to a `-inf` PADV2 (rejected by Mali), replaced by a 0-pad + unpadded maxpool (exact post-ReLU); the scripted FPN is made traceable by disabling YOLACT's JIT. The 3D `[1,19248,C]` head outputs survive the Mali delegate. CPU-exact vs PyTorch (corr 1.0).
 
 **Sample app**: [yolact/](yolact/) — live camera → YOLACT GPU → colored instance masks + boxes + COCO labels.
 
@@ -643,7 +643,7 @@ Converted with **litert-torch** from the `transformers` `Sam2Model`. The SAM 2 m
 
 **Preprocessing**: resize to 1024×1024, divide by 255, ImageNet mean/std `[0.485,0.456,0.406]`/`[0.229,0.224,0.225]`, NCHW planar. The point→token prompt encoder runs in Kotlin/Swift from `sam2_prompt.bin`.
 
-**Fidelity**: converted graphs match the PyTorch model at corr **1.0** (mask IoU 1.0/0.997/1.0). Device (all `fullyGPU`, mask foreground ≈ the 64.9k-px reference): Pixel 8a GPU enc **610 ms** / dec **76 ms**; iPhone 17 Pro (Metal) enc **248 ms** / dec **16 ms**.
+**Fidelity**: converted graphs match the PyTorch model at corr **1.0** (mask IoU 1.0/0.997/1.0). Device (all `fullyGPU`, mask foreground ≈ the 64.9k-px reference): both graphs run on the Pixel 8a GPU; iPhone 17 Pro (Metal) enc **248 ms** / dec **16 ms**.
 
 **Sample apps**: [sam2/](sam2/) (Android, tap-to-segment + headless benchmark), [sam2-ios/](sam2-ios/) (iOS, LiteRT `CompiledModel` C API on Metal), [sam2-mlx-ios/](sam2-mlx-ios/) (iOS, a full **mlx-swift** port of the MLX SAM 2 image path, corr 1.0 vs the Python reference — used as the MLX side of the benchmark). Conversion: [sam2/scripts/convert_sam2.py](sam2/scripts/convert_sam2.py).
 
@@ -662,7 +662,7 @@ Converted via **litert-torch** (MobileSAM-style split): image **encoder** (image
 
 **Preprocessing**: resize to 1024×1024, divide by 255, ImageNet mean/std `[0.485,0.456,0.406]`/`[0.229,0.224,0.225]`, NCHW planar.
 
-**Fidelity**: split pipeline corr **1.0** vs the full PyTorch model; on-device circle self-test `mask_fg=11376` (PyTorch ≈ 11816). Pixel 8a GPU: encoder ~110–220 ms (first run includes shader compile), decoder ~60 ms/tap → interactive tap-to-segment.
+**Fidelity**: split pipeline corr **1.0** vs the full PyTorch model; on-device circle self-test `mask_fg=11376` (PyTorch ≈ 11816). Pixel 8a GPU runs interactive tap-to-segment. The first run includes shader compile.
 
 **Sample app**: [edgetam/](edgetam/) — image picker + tap-to-segment with mask overlay. Conversion: [edgetam/scripts/convert_edgetam.py](edgetam/scripts/convert_edgetam.py).
 
@@ -685,7 +685,7 @@ Four stateless per-frame graphs run on the GPU; the rolling memory bank (7 spati
 
 **Preprocessing**: per-frame resize to 1024×1024, divide by 255, ImageNet mean/std, NCHW planar.
 
-**Sample app**: [edgetam-video/](edgetam-video/) — pick a video, tap an object on the first frame, watch the tracked mask overlay play back. Pixel 8a GPU ~0.45 s/frame (offline). Reference pipeline: [edgetam-video/scripts/deploy_ref_flat.py](edgetam-video/scripts/deploy_ref_flat.py).
+**Sample app**: [edgetam-video/](edgetam-video/) — pick a video, tap an object on the first frame, watch the tracked mask overlay play back. Offline tracking runs on the Pixel 8a GPU. Reference pipeline: [edgetam-video/scripts/deploy_ref_flat.py](edgetam-video/scripts/deploy_ref_flat.py).
 
 **Original project**: [facebook/EdgeTAM](https://github.com/facebookresearch/EdgeTAM) ([yonigozlan/EdgeTAM-hf](https://huggingface.co/yonigozlan/EdgeTAM-hf)) | [Apache-2.0](https://github.com/facebookresearch/EdgeTAM/blob/main/LICENSE)
 
@@ -705,7 +705,7 @@ Converted via **litert-torch** from [briaai/RMBG-1.4](https://huggingface.co/bri
 
 ### ormbg (open, Apache-2.0)
 
-[ormbg](https://huggingface.co/schirrmacher/ormbg): a fully **open, Apache-2.0** background-removal model (an ISNet trained for photorealistic subject cut-out) — the permissively-licensed alternative to the non-commercial RMBG-1.4. Pure CNN, fully on CompiledModel GPU — 246 ms per 1024² frame on a Pixel 8a (2026-09-05, run + readback, thermal status 0; the “~10 ms” quoted here earlier timed only the asynchronous `run()`).
+[ormbg](https://huggingface.co/schirrmacher/ormbg): a fully **open, Apache-2.0** background-removal model (an ISNet trained for photorealistic subject cut-out) — the permissively-licensed alternative to the non-commercial RMBG-1.4. Pure CNN, fully on CompiledModel GPU. Verified on a Pixel 8a with 1024² input on 2026-09-05, including `run()` and output readback.
 
 | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -717,7 +717,7 @@ Converted via **litert-torch** from [briaai/RMBG-1.4](https://huggingface.co/bri
 
 ### DIS (IS-Net, general-use)
 
-[DIS](https://github.com/xuebinqin/DIS) (ECCV 2022): high-accuracy **dichotomous image segmentation** — cuts out the main object with fine structure detail (thin stems, petals, wires) for e-commerce product photos and graphics. IS-Net, fully on CompiledModel GPU, ~11 ms/frame on a Pixel 8a.
+[DIS](https://github.com/xuebinqin/DIS) (ECCV 2022): high-accuracy **dichotomous image segmentation** — cuts out the main object with fine structure detail (thin stems, petals, wires) for e-commerce product photos and graphics. IS-Net, fully on CompiledModel GPU, verified on a Pixel 8a.
 
 | Model | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ----- | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -725,11 +725,11 @@ Converted via **litert-torch** from [briaai/RMBG-1.4](https://huggingface.co/bri
 
 **Preprocessing**: RGB, resize 1024×1024, `x/255 − 0.5`, NCHW. **Output**: sigmoid alpha (0–1).
 
-**Conversion** (`dis/scripts/build_dis.py`, litert-torch): pure CNN → fully GPU-compatible (**247/247 nodes on the delegate, 1 partition**; device max|diff| 0.00034, ~11 ms) with one defensive patch — `align_corners=False`. CPU-exact vs PyTorch (max|diff| 0.0).
+**Conversion** (`dis/scripts/build_dis.py`, litert-torch): pure CNN → fully GPU-compatible (**247/247 nodes on the delegate, 1 partition**; device max|diff| 0.00034) with one defensive patch — `align_corners=False`. CPU-exact vs PyTorch (max|diff| 0.0).
 
 **Sample app**: [dis/](dis/) — live camera → DIS GPU → high-precision cutout.
 
-**Conversion** (`ormbg/scripts/build_ormbg.py`, litert-torch): pure CNN → fully GPU-compatible (**246/246 nodes on the delegate, 1 partition**; device corr 0.999881; 246 ms/frame on a Pixel 8a, see [ormbg/INTEGRATION.md](ormbg/INTEGRATION.md)) with one defensive patch — `align_corners=True` → `False` on the bilinear upsamples. CPU-exact vs PyTorch (corr 0.9999999999).
+**Conversion** (`ormbg/scripts/build_ormbg.py`, litert-torch): pure CNN → fully GPU-compatible (**246/246 nodes on the delegate, 1 partition**; device corr 0.999881; verified on a Pixel 8a, see [ormbg/INTEGRATION.md](ormbg/INTEGRATION.md)) with one defensive patch — `align_corners=True` → `False` on the bilinear upsamples. CPU-exact vs PyTorch (corr 0.9999999999).
 
 **Output format**: Sigmoid mask (0-1). Apply as alpha channel to original image for transparent background.
 
@@ -737,7 +737,7 @@ Converted via **litert-torch** from [briaai/RMBG-1.4](https://huggingface.co/bri
 
 ### MODNet (trimap-free)
 
-Real-time **portrait matting** running fully on the LiteRT `CompiledModel` GPU. [MODNet](https://arxiv.org/abs/2011.11961) (AAAI 2022) predicts a **soft alpha matte** for a person — no trimap, no green screen — for background blur/replace (video calls, virtual backgrounds). ~79 ms/frame on a Pixel 8a. Distinct from RMBG background removal: MODNet targets soft human alpha (hair detail).
+Real-time **portrait matting** running fully on the LiteRT `CompiledModel` GPU. [MODNet](https://arxiv.org/abs/2011.11961) (AAAI 2022) predicts a **soft alpha matte** for a person — no trimap, no green screen — for background blur/replace (video calls, virtual backgrounds). It runs on a Pixel 8a. Distinct from RMBG background removal: MODNet targets soft human alpha (hair detail).
 
 | Model | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ----- | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -767,7 +767,7 @@ Pre-converted TFLite from [Qualcomm AI Hub](https://aihub.qualcomm.com/models/la
 
 ### MI-GAN (mobile inpainting / object removal)
 
-[MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) (Picsart AI Research, **ICCV 2023**, MIT): a "magic eraser" — paint over an object and it is removed and inpainted. A mobile-designed StyleGAN-style generator (separable convs, nearest-upsample, **no norm**) — far smaller/faster than LaMa above. Verified **fully on the GPU** (`509/509` LITERT_CL on a Pixel 8a, **~6 ms** at 512×512, device-vs-PyTorch corr **0.99998**, **16.3 MB** fp16).
+[MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) (Picsart AI Research, **ICCV 2023**, MIT): a "magic eraser" — paint over an object and it is removed and inpainted. A mobile-designed StyleGAN-style generator (separable convs, nearest-upsample, **no norm**) — far smaller/faster than LaMa above. Verified **fully on the GPU** (`509/509` LITERT_CL on a Pixel 8a, at 512×512, device-vs-PyTorch corr **0.99998**, **16.3 MB** fp16).
 
 Converted via **litert-torch** with **no re-authoring** — the inference generator is already GPU-clean (depthwise-separable conv, `nn.Upsample(nearest)` + FIR-filter grouped conv, leaky-ReLU clamp → `MAXIMUM`/`MINIMUM`, no normalization). The FFT-free, norm-free generator option.
 
@@ -802,7 +802,7 @@ Converted via **litert-torch** (ViT architecture). Text embeddings pre-computed 
 
 ### Places365 ResNet18 (scene recognition)
 
-ResNet18 trained on [Places365](http://places2.csail.mit.edu/) (CSAILVision, MIT): **scene/place recognition** across **365 categories** (beach, kitchen, forest, office, restaurant, …) — a distinct task from object classification (it answers *what kind of place* a photo is). Pure CNN → runs **fully on the GPU** (`61/61` LITERT_CL on a Pixel 8a, **~2 ms**, fp16 **22.8 MB**, device-vs-PyTorch corr **1.0**, top-1 match).
+ResNet18 trained on [Places365](http://places2.csail.mit.edu/) (CSAILVision, MIT): **scene/place recognition** across **365 categories** (beach, kitchen, forest, office, restaurant, …) — a distinct task from object classification (it answers *what kind of place* a photo is). Pure CNN → runs **fully on the GPU** (`61/61` LITERT_CL on a Pixel 8a, fp16 **22.8 MB**, device-vs-PyTorch corr **1.0**, top-1 match).
 
 Converted via **litert-torch** with two numerically-exact re-authorings: the global `AdaptiveAvgPool2d(1)` → `mean(3).mean(2)`, and the ResNet stem `MaxPool2d(3,s2,p1)` → **zero-pad + valid max-pool** (PyTorch's max-pool pads with `-inf` → a `PADV2` the Mali delegate won't delegate; since the pool follows a ReLU, a 0-pad is exactly equivalent and emits a delegatable `PAD`).
 
@@ -826,7 +826,7 @@ Run the self-supervised [DINOv2](https://github.com/facebookresearch/dinov2) ViT
 
 **Preprocessing**: resize 448×448, ImageNet normalization, NCHW. **Decode (host-side)**: top-3 PCA of the 1024×384 token matrix (power iteration on the 384×384 covariance) → per-patch RGB → upscaled overlay.
 
-**Conversion** (`dinov2/scripts/build_dinov2.py`, litert-torch): the proven ViT recipes — fused-qkv attention decomposed to 4D `[1,heads,N,d]`, **SafeLayerNorm** (deviation scaled by 1/64 before squaring so the fp16 variance doesn't overflow on DINOv2's massive activations), **LayerScale** (`ls1`/`ls2`) baked into the projections, and **tanh-GELU** (`0.5x(1+tanh(…))`) — the sigmoid-GELU approximation drifts to feature corr 0.968 over 12 blocks, tanh → 0.99999. The pos_embed is baked at a fixed 448 grid by timm at model creation, so there is no runtime interpolation (no `GATHER_ND`). Result: **864/864 nodes on the delegate, 1 partition**, ~8 ms; device fp16 patch features vs desktop fp32 corr 0.996.
+**Conversion** (`dinov2/scripts/build_dinov2.py`, litert-torch): the proven ViT recipes — fused-qkv attention decomposed to 4D `[1,heads,N,d]`, **SafeLayerNorm** (deviation scaled by 1/64 before squaring so the fp16 variance doesn't overflow on DINOv2's massive activations), **LayerScale** (`ls1`/`ls2`) baked into the projections, and **tanh-GELU** (`0.5x(1+tanh(…))`) — the sigmoid-GELU approximation drifts to feature corr 0.968 over 12 blocks, tanh → 0.99999. The pos_embed is baked at a fixed 448 grid by timm at model creation, so there is no runtime interpolation (no `GATHER_ND`). Result: **864/864 nodes on the delegate, 1 partition**; device fp16 patch features vs desktop fp32 corr 0.996.
 
 **Sample app**: [dinov2/](dinov2/) — pick a photo → image and its DINOv2 feature-PCA side by side.
 
@@ -850,7 +850,7 @@ Converted via **litert-torch** with encoder + decoder initial prediction only (C
 
 ### Parakeet (FastConformer-CTC)
 
-NVIDIA Parakeet (`parakeet-tdt_ctc-110m`, the CTC branch): the 17-layer FastConformer encoder + CTC head run **fully on the LiteRT CompiledModel GPU** on a Pixel 8a — the first big global-attention transformer in this zoo to survive the Mali fp16 path end to end. On-device transcript matches PyTorch exactly (real-frame logits corr 0.99997), 3105/3105 ops on LITERT_CL (1 partition), ~330 ms GPU + ~70 ms host mel ≈ 0.4 s end-to-end per 16 s window (device-app measured).
+NVIDIA Parakeet (`parakeet-tdt_ctc-110m`, the CTC branch): the 17-layer FastConformer encoder + CTC head run **fully on the LiteRT CompiledModel GPU** on a Pixel 8a — the first big global-attention transformer in this zoo to survive the Mali fp16 path end to end. On-device transcript matches PyTorch exactly (real-frame logits corr 0.99997), 3105/3105 ops on LITERT_CL (1 partition); the device app used 16 s windows with host mel.
 
 Converted via **litert-torch**: RelPositionMultiHeadAttention re-authored as manual ≤4D matmuls, GLU→`a·sigmoid(b)`, masking folded into a GPU-clean additive attention bias for the fixed window, CTC `ConvASRDecoder` fused into the graph. Key fix: the subsampling front-end emits very large pre-norm activations (|x|≈7000), so the LayerNorm variance is reduced entirely in a down-scaled domain (never rebuilding the large variance, which overflows fp16 on Mali → blank output).
 
@@ -887,7 +887,7 @@ Encoder converted via **litert-torch** with SigmoidGELU patch. Decoder exported 
 
 ### wav2vec2-CTC (fully-GPU, single-pass)
 
-[wav2vec2-base-960h](https://huggingface.co/facebook/wav2vec2-base-960h) (Facebook, Apache-2.0) running **fully on the CompiledModel GPU**. Unlike Whisper's encoder–decoder, the **CTC** head needs **no autoregressive decoder** — it's one GPU graph, a **single forward pass** (`997/997` LITERT_CL on a Pixel 8a, **~22 ms** for a 10 s clip, device-vs-PyTorch corr **0.99998**, **exact** transcription). CTC greedy decode runs on the host. **Zero FFT** — raw 16 kHz waveform → 1D-conv feature extractor → 12-layer transformer → CTC head.
+[wav2vec2-base-960h](https://huggingface.co/facebook/wav2vec2-base-960h) (Facebook, Apache-2.0) running **fully on the CompiledModel GPU**. Unlike Whisper's encoder–decoder, the **CTC** head needs **no autoregressive decoder** — it's one GPU graph, a **single forward pass** (`997/997` LITERT_CL on a Pixel 8a, for a 10-second clip, device-vs-PyTorch corr **0.99998**, **exact** transcription). CTC greedy decode runs on the host. **Zero FFT** — raw 16 kHz waveform → 1D-conv feature extractor → 12-layer transformer → CTC head.
 
 Re-authorings (all numerically-equivalent): GELU → tanh-GELU; feature-extractor `GroupNorm` → 4D reshape `(B,G,C//G,T)` mean/var (kills `GATHER_ND`; wav2vec2's GroupNorm is per-channel-over-time, so fp16-precise on Mali — unlike a `GroupNorm(1)` joint reduction, which fp16-walls); fold the `pos_conv` weight-norm; bidirectional mask → None.
 
@@ -905,7 +905,7 @@ Re-authorings (all numerically-equivalent): GELU → tanh-GELU; feature-extracto
 
 ### Kokoro-82M
 
-Kokoro: 82M parameter neural TTS based on StyleTTS2. Bilingual English / Japanese with 5 bundled voices, 24 kHz mono output, single ONNX graph (no model splitting). Pixel 8a CPU achieves **RTF 0.60** (3.9 s of audio synthesized in 2.4 s) — comfortably realtime.
+Kokoro: 82M parameter neural TTS based on StyleTTS2. Bilingual English / Japanese with 5 bundled voices, 24 kHz mono output, single ONNX graph (no model splitting). The Pixel 8a CPU generated a 3.90-second clip.
 
 Runs on **ONNX Runtime with NNAPI EP fallback to XNNPACK CPU**. Phonemization is pure Kotlin/Java (no NDK). **English** is robust to free-form input: numbers / currency / symbols are normalized to words ("$42.99" → "forty two dollars and ninety nine cents"), in-dictionary words use the CMU Pronouncing Dictionary (126k entries, ARPABET → Misaki IPA, bit-identical to misaki), and **out-of-dictionary words (names, brands, new words) fall back to a neural G2P** ([DeepPhonemizer](https://github.com/as-ideas/DeepPhonemizer), MIT) instead of being dropped — so nothing goes silent. **Japanese** uses the kuromoji-ipadic morphological analyzer with katakana → IPA lookup (yōon and long vowel handling).
 
@@ -925,7 +925,7 @@ Runs on **ONNX Runtime with NNAPI EP fallback to XNNPACK CPU**. Phonemization is
 
 ### Matcha-TTS
 
-Matcha-TTS (LJSpeech): conditional flow-matching acoustic model + **HiFi-GAN time-domain vocoder**. This is the **FFT-free** TTS option — there is **no FFT/iSTFT anywhere** in the synthesis path (spectral vocoders like Kokoro/Vocos are blocked on the missing ML Drift FFT kernel). 22.05 kHz output. All three graphs convert **GPU-clean** (parity 1.0); on the Pixel 8a the text encoder + vocoder run on the GPU and the CFM decoder runs on the **CPU** (a Mali ML Drift transformer-fusion bug — see the matcha/ README), keeping the pipeline realtime (RTF ~0.8). The Euler ODE loop, duration/length-regulator and embedding run host-side.
+Matcha-TTS (LJSpeech): conditional flow-matching acoustic model + **HiFi-GAN time-domain vocoder**. This is the **FFT-free** TTS option — there is **no FFT/iSTFT anywhere** in the synthesis path (spectral vocoders like Kokoro/Vocos are blocked on the missing ML Drift FFT kernel). 22.05 kHz output. All three graphs convert **GPU-clean** (parity 1.0); on the Pixel 8a the text encoder + vocoder run on the GPU and the CFM decoder runs on the **CPU** (a Mali ML Drift transformer-fusion bug — see the matcha/ README). The Euler ODE loop, duration/length-regulator and embedding run host-side.
 
 | Model | Download Link | Size | Input | Output | API |
 | ----- | ------------- | ---- | ----- | ------ | --- |
@@ -980,7 +980,7 @@ All graphs run on **CPU (fp32)**: the Mali ML Drift delegate rejects the LMs' KV
 
 **The speaker is sampled.** With no voice prefix Dia2 draws a new speaker every run (median F0 wanders over a ~120 Hz range); classifier-free guidance does not fix that, it only steadies levels. The model's own remedy is a **voice prefix**, which normally needs Whisper word timings and a Mimi *encoder*. Both are host-only, so `scripts/bake_prefix.py` precomputes the prompt offline into a 13 kB JSON (aligned Mimi codes, `new_word_steps`, prefix entries); on device only the warm-up runs, replaying the prompt through the temporal transformer to prime both KV caches. On-device the speakers then track their prompts (S1 214 Hz / S2 114 Hz against prompts of 247 Hz / 88 Hz).
 
-A 4-second utterance takes ~190 s on a Pixel 8a and peaks at ~4.6 GB RSS — close other apps.
+Dia2 generates a 4-second utterance on a Pixel 8a. Close other apps before generating.
 
 **Sample app**: [dia2/](dia2/) — type a `[S1]`/`[S2]` script, generate, AudioTrack playback.
 
@@ -1005,7 +1005,7 @@ VibeVoice-Realtime-0.5B (Microsoft): a **streaming, autoregressive next-token-di
 
 ### Pocket TTS (Kyutai)
 
-Pocket TTS (Kyutai, ~100M): a **flow-matching LM over continuous 32-dim Mimi latents** — per 12.5 Hz frame a 6-layer/1024-wide transformer conditions an AdaLN MLP flow head that turns one Gaussian draw into the next latent (LSD, **1 step** — no diffusion loop), and a 20M quantizer-free tiny Mimi (×16 ConvTranspose upsample + 2-layer transformer + SEANet) decodes to 24 kHz. **FFT-free**: the 100M language model, the flow head and the SEANet vocoder all run on the GPU — with LiteRT 2.1.6 every graph delegates every node (`LITERT_CL`) on both a Snapdragon SM8850 (Adreno, **4.3–5.0× real-time** — 8.2 s of speech in 1.63 s, decode included, all-GPU placement) and a Pixel 8a (Mali-G715, **~1.0× real-time**; the gap is per-step KV-upload + dispatch overhead, not arithmetic — hence the app runs the step and flow head **fused into one graph with a single output tensor**, one invocation and one readback per frame). The one exception: the tiny 2-layer **Mimi decoder transformer ships on CPU** — its Mali GPU output is audibly degraded (voicing HNR 0.9 dB vs 2.8 dB on CPU = the fp32 reference; GPU FP32 precision does not fix it — the same decoder-transformer behavior the mimi/ module documents), and it is 7 small calls per utterance (~2% of runtime). The KV cache is host-side packed 4D (the VibeVoice/dia2 pattern); the voice is a precomputed prompt KV state (6 CC-BY/CC0 voices bundled; Whisper-transcribing the on-device WAVs reproduces the input text on both devices).
+Pocket TTS (Kyutai, ~100M): a **flow-matching LM over continuous 32-dim Mimi latents** — per 12.5 Hz frame a 6-layer/1024-wide transformer conditions an AdaLN MLP flow head that turns one Gaussian draw into the next latent (LSD, **1 step** — no diffusion loop), and a 20M quantizer-free tiny Mimi (×16 ConvTranspose upsample + 2-layer transformer + SEANet) decodes to 24 kHz. **FFT-free**: the 100M language model, the flow head and the SEANet vocoder all run on the GPU — with LiteRT 2.1.6 every graph delegates every node (`LITERT_CL`) on a Snapdragon SM8850 (Adreno, **4.3–5.0× real-time** — 8.2 s of speech in 1.63 s, decode included, all-GPU placement). Every node is delegated on a Pixel 8a (Mali-G715) too. The app runs the step and flow head **fused into one graph with a single output tensor**, one invocation and one readback per frame. The one exception: the tiny 2-layer **Mimi decoder transformer ships on CPU** — its Mali GPU output is audibly degraded (voicing HNR 0.9 dB vs 2.8 dB on CPU = the fp32 reference; GPU FP32 precision does not fix it — the same decoder-transformer behavior the mimi/ module documents), and it is 7 small calls per utterance. The KV cache is host-side packed 4D (the VibeVoice/dia2 pattern); the voice is a precomputed prompt KV state (6 CC-BY/CC0 voices bundled; Whisper-transcribing the on-device WAVs reproduces the input text on both devices).
 
 | Model | Download Link | Size | Input | Output | API |
 | ----- | ------------- | ---- | ----- | ------ | --- |
@@ -1050,7 +1050,7 @@ Host: `durations = ceil(exp(logw)/speed)`, `np.repeat` expansion, `z_p = m_p + r
 
 ### tiny-voca
 
-tiny-voca (n4ze3m, 4.5M params, English, two voices, 24 kHz, Apache-2.0) as three LiteRT `.tflite` files for the CPU. One call of each file, in the table's order, took 148.4, 64.7 and 40.0 ms on a Snapdragon Galaxy S26 (8 threads) and 464.2, 204.4 and 127.2 ms on a Pixel 11 Pro (1 thread), with LiteRT 2.3.0 through its C API on 2026-11-30. Creating the `CompiledModel` with the GPU accelerator failed for `tiny-voca_fp32.tflite` on both phones. The text-to-phoneme step (dizione, the publisher's English front end) is not in the files.
+tiny-voca (n4ze3m, 4.5M params, English, two voices, 24 kHz, Apache-2.0) as three LiteRT `.tflite` files for the CPU. One call of each file, in the table's order, took 148.4, 64.7 and 40.0 ms on a Snapdragon Galaxy S26 (8 threads) with LiteRT 2.3.0 through its C API on 2026-11-30. The same calls ran on a Pixel 11 Pro (1 thread). Creating the `CompiledModel` with the GPU accelerator failed for `tiny-voca_fp32.tflite` on both phones. The text-to-phoneme step (dizione, the publisher's English front end) is not in the files.
 
 | Model | Download Link | Size | Input | Output | API |
 | ----- | ------------- | ---- | ----- | ------ | --- |
@@ -1127,7 +1127,7 @@ The first **autoregressive language model running its full forward pass on the L
 
 **Host side**: token embedding row lookup from a memory-mapped fp16 table (~100 MB, GATHER is GPU-banned), greedy argmax over the 65536 logits, and recycling the three recurrent states into the next step. Prefill = the same step loop over the prompt. Tokenizer: RWKV World greedy longest-match trie (Kotlin port, fixture-tested against the Python reference).
 
-**Conversion** (`rwkv7/scripts/build_rwkv7_step.py`, litert-torch): wkv7 recurrence at T=1 re-authored as plain 4D BMM/elementwise; `GroupNorm(heads)` → manual per-head mean/var; `F.normalize` → `x·rsqrt(Σx²+eps)`; `softplus` → branch-free `relu(z)+log1p(exp(-|z|))` (stock lowering emits GREATER+SELECT); export inputs `.clone()`d. Result: **1863/1863 nodes on the delegate, 1 partition**, ~18 ms/token (fp16, Pixel 8a). Step-vs-GPT-mode parity corr 1.0000000; device 30-token greedy generation tracks desktop fp32 (28/30 identical, 2 near-tie rank-2 picks, prefill corr 0.99995).
+**Conversion** (`rwkv7/scripts/build_rwkv7_step.py`, litert-torch): wkv7 recurrence at T=1 re-authored as plain 4D BMM/elementwise; `GroupNorm(heads)` → manual per-head mean/var; `F.normalize` → `x·rsqrt(Σx²+eps)`; `softplus` → branch-free `relu(z)+log1p(exp(-|z|))` (stock lowering emits GREATER+SELECT); export inputs `.clone()`d. Result: **1863/1863 nodes on the delegate, 1 partition** (fp16, Pixel 8a). Step-vs-GPT-mode parity corr 1.0000000; device 30-token greedy generation tracks desktop fp32 (28/30 identical, 2 near-tie rank-2 picks, prefill corr 0.99995).
 
 **Sample app**: [rwkv7/](rwkv7/) — prompt/chat UI with streaming tokens, greedy decoding, tok/s stats.
 
@@ -1151,13 +1151,9 @@ mic ─► AudioRecord (VOICE_COMMUNICATION + AEC/NS/AGC)
 
 **Barge-in.** While the assistant is replying, mic + VAD keep running. A new SPEECH_START event during THINKING/SPEAKING flips the in-flight turn's cancellation flag, hard-stops the AudioTrack, aborts the LM generation between tokens, and starts capturing the new utterance as the next turn.
 
-**Streaming TTS** drops time-to-first-audio from ~4.5 s to **~1.5 s** on Pixel 8a: the LM token-by-token callback detects sentence boundaries, each completed sentence is phonemized and synthesized while the LM keeps generating, and audio chunks are pushed to a player thread via a blocking queue. Each chunk plays via a one-shot MODE_STATIC AudioTrack, decoupling the LM/TTS producer from playback duration.
+**Streaming TTS** on Pixel 8a uses the LM token-by-token callback to detect sentence boundaries. Each completed sentence is phonemized and synthesized while the LM keeps generating, and audio chunks are pushed to a player thread via a blocking queue. Each chunk plays via a one-shot MODE_STATIC AudioTrack, decoupling the LM/TTS producer from playback duration.
 
-**Per-stage on Pixel 8a** (short replies):
-- STT: ~700 ms
-- LM: ~1000-1500 ms
-- TTS total: ~1100 ms (sentence-chunked)
-- End-to-end: ~5 s for a typical Q&A turn
+On Pixel 8a, short replies use sentence-chunked TTS.
 
 | Component | Model | Size |
 | --------- | ----- | ---- |
@@ -1175,9 +1171,9 @@ mic ─► AudioRecord (VOICE_COMMUNICATION + AEC/NS/AGC)
 
 ### DAC 16kHz
 
-[Descript Audio Codec](https://github.com/descriptinc/descript-audio-codec) (DAC, 16 kHz) — a neural audio codec on **CompiledModel GPU**. Compresses 1 s of audio to 12×50 = 600 int codes (~43:1) and reconstructs it; the convolutional encoder/decoder run on the GPU, the RVQ on CPU (~1 ms). The sample app round-trips a clip and plays original vs. reconstructed to A/B by ear.
+[Descript Audio Codec](https://github.com/descriptinc/descript-audio-codec) (DAC, 16 kHz) — a neural audio codec on **CompiledModel GPU**. Compresses 1 s of audio to 12×50 = 600 int codes (~43:1) and reconstructs it; the convolutional encoder/decoder run on the GPU, the RVQ on CPU. The sample app round-trips a clip and plays original vs. reconstructed to A/B by ear.
 
-**On-device (Pixel 8a, Tensor G3 — verified):** encoder **367/367** + decoder **398/398** nodes on the LiteRT GPU delegate (`LITERT_CL`, no CPU fallback), warm **RTF ≈ 0.82** (faster than real-time), reconstruction **corr 1.0** vs PyTorch DAC.
+**On-device (Pixel 8a, Tensor G3 — verified):** encoder **367/367** + decoder **398/398** nodes on the LiteRT GPU delegate (`LITERT_CL`, no CPU fallback), reconstruction **corr 1.0** vs PyTorch DAC.
 
 | Model | Download | Size | Input → Output | Original Project | License | Sample App |
 | ----- | -------- | ---- | -------------- | ---------------- | ------- | ---------- |
@@ -1190,9 +1186,9 @@ mic ─► AudioRecord (VOICE_COMMUNICATION + AEC/NS/AGC)
 
 ### Mimi (Kyutai 2024)
 
-[Mimi](https://huggingface.co/kyutai/mimi) (Kyutai/Moshi streaming neural codec, 24 kHz, 12.5 Hz) — a **hybrid** on-device codec: the heavy SEANet convolutional halves run on **CompiledModel GPU**, the two 8-layer Transformers + split RVQ on CPU. A 2 s clip round-trips faster than real-time; the app A/Bs original vs. reconstructed.
+[Mimi](https://huggingface.co/kyutai/mimi) (Kyutai/Moshi streaming neural codec, 24 kHz, 12.5 Hz) — a **hybrid** on-device codec: the heavy SEANet convolutional halves run on **CompiledModel GPU**, the two 8-layer Transformers + split RVQ on CPU. The app round-trips a 2-second clip on the Pixel 8a and plays the original and reconstruction for comparison.
 
-**On-device (Pixel 8a, Tensor G3 — verified):** enc_conv **189/189** + deconly **220/220** nodes on the LiteRT GPU delegate (`LITERT_CL`); encoder/decoder Transformers on CPU (XNNPACK). encode ≈ 0.49 s · decode ≈ 0.18 s for 2 s → **RTF ≈ 0.35**; reconstruction at the codec's own quality floor (device-vs-input corr = the PyTorch Mimi reference).
+**On-device (Pixel 8a, Tensor G3 — verified):** enc_conv **189/189** + deconly **220/220** nodes on the LiteRT GPU delegate (`LITERT_CL`); encoder/decoder Transformers on CPU (XNNPACK). Reconstruction is at the codec's own quality floor (device-vs-input corr = the PyTorch Mimi reference).
 
 | Model | Download | Size | Input → Output | Placement |
 | ----- | -------- | ---- | -------------- | --------- |
@@ -1216,7 +1212,7 @@ mic ─► AudioRecord (VOICE_COMMUNICATION + AEC/NS/AGC)
 
 [wav2vec2](https://huggingface.co/facebook/wav2vec2-base) keyword spotting ([`superb/wav2vec2-base-superb-ks`](https://huggingface.co/superb/wav2vec2-base-superb-ks)) running **fully on CompiledModel GPU**. Classifies 1 s of 16 kHz audio into 12 Speech-Commands labels. **No FFT anywhere** — the raw waveform goes straight into a 1D-conv feature extractor (no mel step), so the whole model rides the GPU delegate. The sample classifies a bundled clip and records keywords from the mic.
 
-**On-device (Pixel 8a, Tensor G3 — verified):** frontend **134/134** + head **893/893** nodes on the LiteRT GPU delegate (`LITERT_CL`), end-to-end ~19 ms for a 1 s clip (**RTF ≈ 0.02**); real-speech validation 10/10 keywords, device-vs-CPU logits corr 0.9995.
+**On-device (Pixel 8a, Tensor G3 — verified):** frontend **134/134** + head **893/893** nodes on the LiteRT GPU delegate (`LITERT_CL`), end-to-end validation with a 1-second clip; real-speech validation 10/10 keywords, device-vs-CPU logits corr 0.9995.
 
 | Model | Download | Size | Input → Output | Placement |
 | ----- | -------- | ---- | -------------- | --------- |
@@ -1239,7 +1235,7 @@ mic ─► AudioRecord (VOICE_COMMUNICATION + AEC/NS/AGC)
 waveform[320000] --[Kotlin log-mel]--> logmel[1,1,1001,64] --[GPU CNN14]--> probs[527] (sigmoid)
 ```
 
-**On-device (Pixel 8a, Tensor G3 — verified):** CNN body **45/45** nodes on the LiteRT GPU delegate (`LITERT_CL`), **1 partition** (single graph, no CPU fallback); ~124 ms GPU + ~99 ms host log-mel ≈ **0.22 s** per 10 s clip; bundled-clip self-test → top tag "Speech" (matches PyTorch).
+**On-device (Pixel 8a, Tensor G3 — verified):** CNN body **45/45** nodes on the LiteRT GPU delegate (`LITERT_CL`), **1 partition** (single graph, no CPU fallback); host log-mel for a 10 s clip; bundled-clip self-test → top tag "Speech" (matches PyTorch).
 
 | Stage | Download | Size | Input → Output | Placement |
 | ----- | -------- | ---- | -------------- | --------- |
@@ -1262,7 +1258,7 @@ waveform[320000] --[Kotlin log-mel]--> logmel[1,1,1001,64] --[GPU CNN14]--> prob
 frame[1,1024] (16 kHz, per-frame zero-mean/unit-var) --[GPU CNN]--> activations[1,360] --[host]--> Hz → note
 ```
 
-**On-device (Pixel 8a, Tensor G3 — verified):** CNN **49/49** nodes on the LiteRT GPU delegate (`LITERT_CL`), **1 partition** (single graph, no CPU fallback); ~75 ms/frame (full model); self-test (synthesized 440 Hz) → **A4, 440.4 Hz**.
+**On-device (Pixel 8a, Tensor G3 — verified):** CNN **49/49** nodes on the LiteRT GPU delegate (`LITERT_CL`), **1 partition** (single graph, no CPU fallback); self-test (synthesized 440 Hz) → **A4, 440.4 Hz**.
 
 | Model | Download | Size | Input → Output | Placement |
 | ----- | -------- | ---- | -------------- | --------- |
@@ -1291,7 +1287,7 @@ wav[1,534016] --[GPU: DFT-conv STFT → 57-band split → 8 weight-tied freq/fra
 
 **On-device (Pixel 8a, Tensor G3 — verified):** **23 974 / 23 974** nodes on the LiteRT GPU delegate
 (`LITERT_CL`), **1 partition** — the largest single graph in this zoo (10× NAFNet) — device-vs-PyTorch waveform
-corr **0.99987**; ~4.5 s per 12.06 s chunk per stem-graph.
+corr **0.99987**; inference uses a 12.06 s chunk per stem-graph.
 
 | Model | Download | Size | Input → Output | Placement |
 | ----- | -------- | ---- | -------------- | --------- |
@@ -1328,7 +1324,7 @@ pcm 16 kHz → [10 s windows]—[PyanNet powerset seg, ONNX CPU]→ local speake
 ```
 
 **On-device (Pixel 8a, Tensor G3 — verified):** embedding **108/108** nodes `LITERT_CL`
-(1 partition), **~1.2 ms**/window, device-vs-PyTorch cosine **0.99997**; segmentation ONNX
+(1 partition), device-vs-PyTorch cosine **0.99997**; segmentation ONNX
 corr 1.0 / argmax agreement 100% vs PyTorch. End-to-end mirror of the app pipeline separates a
 male/female test conversation correctly (2 speakers, correct turns).
 
@@ -1404,7 +1400,7 @@ wav[1,32400] --[GPU: DFT-conv STFT → mag^0.3 → dense encoder → 4×(time+fr
 ```
 
 **On-device (Pixel 8a, Tensor G3 — verified):** **1 651 / 1 651** nodes on the LiteRT GPU delegate
-(`LITERT_CL`), **1 partition**; **~20 ms per 2 s chunk** (RTF ≈ 0.01); SI-SNR **+7.2 dB** on a
+(`LITERT_CL`), **1 partition**; 2 s chunks; SI-SNR **+7.2 dB** on a
 6.6 dB noisy sample (PyTorch +9.6 dB), device-vs-torch wav corr 0.997.
 
 | Model | Download | Size | Input → Output | Placement |
@@ -1442,7 +1438,7 @@ running **fully on CompiledModel GPU — including the conv-based CQT front-end*
 reimplementation, corr 1.000000), 0.84 MB fp32.
 
 **On-device (Pixel 8a, Tensor G3 — verified):** **241/241** nodes `LITERT_CL` (1 partition),
-**~4.4 ms** per 2 s window; note-event F1@0.5 **0.98** vs reference, per-frame argmax agreement 98%.
+2-second windows; note-event F1@0.5 **0.98** vs reference, per-frame argmax agreement 98%.
 Two device-only fp16 fixes: post-log clamp (recovers log(0)=-inf from the fp16-flushed 1e-10 floor,
 desktop no-op) and per-bin CQT norm folded into per-octave kernel copies (exact; device contour
 0.845 → 0.982).
@@ -1464,7 +1460,7 @@ matching** running **fully on CompiledModel GPU**: pick two photos of the same s
 matched keypoints — the building block for AR, panorama stitching, SLAM and registration.
 
 **On-device (Pixel 8a, Tensor G3 — verified):** **72/72** nodes `LITERT_CL` (1 partition),
-**~0.4 ms** per 640×480 image, device-vs-PyTorch corr **0.9999**, fp16 **1.4 MB**. Host does
+640×480 image, device-vs-PyTorch corr **0.9999**, fp16 **1.4 MB**. Host does
 instance-norm, keypoint decode (8×8-cell logits + dustbin), NMS, bilinear descriptor sampling and
 mutual-nearest-neighbor matching. Re-authoring: InstanceNorm host-side (fp16 spatial-reduction
 overflow) and `_unfold2d` space-to-depth → an exact one-hot `Conv2d(1,64,k=8,s=8)`.
@@ -1487,8 +1483,8 @@ text + vision encoders run on the CompiledModel **GPU**; the tiny decoder runs o
 4-head/head_dim-16 attention fp16-miscomputes on Mali — the vision encoder's 12-head/head_dim-64
 attention survives at 0.998).
 
-**On-device (Pixel 8a — verified):** text **761/761** GPU (~8.7 ms) + vision **613/613** GPU
-(~8.2 ms) + decoder CPU (exact); end-to-end device-vs-PyTorch logits corr **0.99998**, mask IoU
+**On-device (Pixel 8a — verified):** text **761/761** GPU + vision **613/613** GPU
++ decoder CPU (exact); end-to-end device-vs-PyTorch logits corr **0.99998**, mask IoU
 **0.9986**. Re-authoring: qkv-3D-BMM attention, quick-GELU, baked interpolated pos-embed,
 ⭐`safe_ln_up` (up-scaled LayerNorm so the eps stays fp16-normal), `convT4x4` exact ConvTranspose.
 
@@ -1510,7 +1506,7 @@ fixed class head). Swin-L encoder stages 0-2 and the Query2Label tag head run on
 **GPU**; the last Swin stage and the 479 MB frozen tag bank run on **CPU**.
 
 **On-device (Pixel 8a, Tensor G3 — verified):** Swin 0-2 GPU (corr 0.998) + stage-3/reweight CPU
-(exact) + tag head GPU (corr 0.9987, ~270 ms); the photo the sample bundled before (a dog on a couch) → 14 tags in **~2 s**, all correct. On a Galaxy S26 the current bundled picture got 13 tags.
+(exact) + tag head GPU (corr 0.9987); the photo the sample bundled before (a dog on a couch) → 14 tags, all correct. On a Galaxy S26 the current bundled picture got 13 tags.
 ⭐**New Mali finding**: Swin-L stage 3 fp16-miscomputes on the GPU delegate — not head_dim (stage 2
 shares head_dim 32) and not overflow (fp16-round sim = 0.99999997), but **fp16 matmul accumulation**
 in the deep, high-magnitude (absmax 847) blocks; the 6144-wide fc2 / 48-head attention accumulate in
@@ -1533,7 +1529,7 @@ quality **1-10**. Two MobileNet models — **aesthetic** (AVA) and **technical**
 predict a 10-bin score distribution (the score is its mean). Both run **fully on the CompiledModel
 GPU** — a pure CNN, so it converts straight through `tf.lite` with no re-authoring.
 
-**On-device (Pixel 8a, Tensor G3 — verified):** both models ~173 ms on the GPU delegate;
+**On-device (Pixel 8a, Tensor G3 — verified):** both models on the GPU delegate;
 tflite-vs-Keras score parity **0.999998** (aesthetic) / **0.999915** (technical). 10-bin distribution
 is the graph output; the 1-10 mean is host-side.
 
@@ -1549,7 +1545,7 @@ is the graph output; the 1-10 mean is host-side.
 
 ### Vision-RWKV (VRWKV-S)
 
-The first **RWKV-style vision backbone running fully on the LiteRT `CompiledModel` GPU** — the vision companion to the RWKV-7 language model in [Text Generation](#rwkv-7-world-01b). [Vision-RWKV](https://github.com/OpenGVLab/Vision-RWKV) (ICLR 2025) swaps softmax self-attention for a **bidirectional WKV** linear-attention scan; this is the VRWKV-S ImageNet-1K classifier (80.1% top-1). ~28 ms/inference on a Pixel 8a.
+The first **RWKV-style vision backbone running fully on the LiteRT `CompiledModel` GPU** — the vision companion to the RWKV-7 language model in [Text Generation](#rwkv-7-world-01b). [Vision-RWKV](https://github.com/OpenGVLab/Vision-RWKV) (ICLR 2025) swaps softmax self-attention for a **bidirectional WKV** linear-attention scan; this is the VRWKV-S ImageNet-1K classifier (80.1% top-1). Runs on a Pixel 8a.
 
 | Model | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ----- | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -1565,7 +1561,7 @@ The first **RWKV-style vision backbone running fully on the LiteRT `CompiledMode
 
 ### PlantNet-300K (1081 plant species)
 
-Identify **1081 plant species** from a photo, fully on the LiteRT `CompiledModel` GPU. A [PlantNet-300K](https://github.com/plantnet/PlantNet-300K) (NeurIPS 2021) ResNet18 — the first fine-grained classifier in this zoo. ~16 ms/frame on a Pixel 8a.
+Identify **1081 plant species** from a photo, fully on the LiteRT `CompiledModel` GPU. A [PlantNet-300K](https://github.com/plantnet/PlantNet-300K) (NeurIPS 2021) ResNet18 — the first fine-grained classifier in this zoo. Runs on a Pixel 8a.
 
 | Model | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ----- | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -1586,8 +1582,8 @@ to a photo: a MobileNetV1 regresses **62 3DMM parameters** (pose + 40 shape + 10
 CompiledModel **GPU**; the 68 3D face landmarks (and a dense mesh) are reconstructed from the BFM
 bases host-side. A pure CNN — converts through litert-torch with no re-authoring.
 
-**On-device (Pixel 8a, Tensor G3 — verified):** fp16 tflite-vs-PyTorch 62-param corr **0.999999**,
-reconstructed landmarks match to **0.02 px**; 68 landmarks in well under a second. Kotlin-port gotchas:
+**On-device (Pixel 8a, Tensor G3 — verified):** fp16 tflite-vs-PyTorch 62-param corr **0.999999** and the 68
+reconstructed landmarks match to **0.02 px**. Kotlin-port gotchas:
 the model wants **cv2 BGR** input, the BFM bases are **interleaved** (`reshape(3,-1, order='F')`), and
 `android.media.FaceDetector` needs an even width.
 
@@ -1601,7 +1597,7 @@ the model wants **cv2 BGR** input, the BFM bases are **interleaved** (`reshape(3
 
 ### BiSeNet (face parsing)
 
-Real-time **face parsing** running fully on the LiteRT `CompiledModel` GPU. [BiSeNet](https://arxiv.org/abs/1808.00897) ([zllrunning/face-parsing.PyTorch](https://github.com/zllrunning/face-parsing.PyTorch)) segments a face into the **19 CelebAMask-HQ classes** (skin, brows, eyes, nose, lips, ears, hair, hat, glasses, neck, cloth, …) for AR / beauty / makeup. ~22 ms/frame on a Pixel 8a. Pure CNN (ResNet18 backbone).
+Real-time **face parsing** running fully on the LiteRT `CompiledModel` GPU. [BiSeNet](https://arxiv.org/abs/1808.00897) ([zllrunning/face-parsing.PyTorch](https://github.com/zllrunning/face-parsing.PyTorch)) segments a face into the **19 CelebAMask-HQ classes** (skin, brows, eyes, nose, lips, ears, hair, hat, glasses, neck, cloth, …) for AR / beauty / makeup. Runs on a Pixel 8a. Pure CNN (ResNet18 backbone).
 
 | Model | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ----- | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -1613,7 +1609,7 @@ Real-time **face parsing** running fully on the LiteRT `CompiledModel` GPU. [BiS
 
 ### HSEmotion (facial emotion recognition)
 
-Recognize the **8 AffectNet emotions** (anger, contempt, disgust, fear, happiness, neutral, sadness, surprise) from a face, fully on the LiteRT `CompiledModel` GPU. [HSEmotion](https://github.com/av-savchenko/face-emotion-recognition) (EmotiEffLib, Apache-2.0) is an EfficientNet-B0 fine-tuned on AffectNet — the first emotion classifier in this zoo. ~2 ms/inference on a Pixel 8a.
+Recognize the **8 AffectNet emotions** (anger, contempt, disgust, fear, happiness, neutral, sadness, surprise) from a face, fully on the LiteRT `CompiledModel` GPU. [HSEmotion](https://github.com/av-savchenko/face-emotion-recognition) (EmotiEffLib, Apache-2.0) is an EfficientNet-B0 fine-tuned on AffectNet — the first emotion classifier in this zoo. Runs on a Pixel 8a.
 
 | Model | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ----- | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -1631,7 +1627,7 @@ Recognize the **8 AffectNet emotions** (anger, contempt, disgust, fear, happines
 
 [PP-OCRv5](https://github.com/PaddlePaddle/PaddleOCR) (PaddleOCR 2025) text detection + recognition running **fully on CompiledModel GPU**. Detects text regions and reads each line. **No autoregressive decoder** (recognition uses a CTC head), so both stages ride the GPU with no CPU/ONNX fallback — unlike VLM-based OCR (Florence-2/GOT-OCR) whose AR decoder must run on CPU. The sample runs OCR on a bundled image and overlays boxes + recognized text.
 
-**On-device (Pixel 8a, Tensor G3 — verified):** detector **777/777** + recognizer **827/827** nodes on the LiteRT GPU delegate (`LITERT_CL`), ~9 ms each; a 3-line test image read 3/3 correct ("Hello OCR 2026" / "PP-OCRv5 on GPU" / "LiteRT CompiledModel"; an earlier version of the bundled picture, the same lines in another font). On a Snapdragon Galaxy S26 (SM-S942Q) the current picture also read 3/3.
+**On-device (Pixel 8a, Tensor G3 — verified):** detector **777/777** + recognizer **827/827** nodes on the LiteRT GPU delegate (`LITERT_CL`); a 3-line test image read 3/3 correct ("Hello OCR 2026" / "PP-OCRv5 on GPU" / "LiteRT CompiledModel"; an earlier version of the bundled picture, the same lines in another font). On a Snapdragon Galaxy S26 (SM-S942Q) the current picture also read 3/3.
 
 | Model | Download | Size | Input → Output | Placement |
 | ----- | -------- | ---- | -------------- | --------- |
@@ -1662,7 +1658,7 @@ Real-ESRGAN: Practical image restoration and upscaling. The General-x4v3 variant
 
 ### GFPGAN v1.4 (Blind Face Restoration)
 
-GFPGAN (TencentARC): restores degraded / low-quality faces using a StyleGAN2 generative facial prior, running **fully on CompiledModel GPU**. Converted with **litert-torch**; the StyleGAN2 `ModulatedConv2d` (a 5D runtime-weight conv, doubly GPU-banned) is rewritten to an exact 4D form (modulation → input channel-scale + constant conv; demod → a constant `(c_out×c_in)` matmul + `RSQRT`). The demod sum `Σ s²·Wsq` overflows Mali fp16 (style vectors reach |s|~1000 → ~2.3e6 ≫ 65504 → the decoder collapses to a flat color), fixed by normalizing the style by its per-image max before squaring — the scale cancels exactly against the demod, so the device output matches desktop fp32. The app detects the face with **YuNet** and FFHQ-aligns it before restoration (the StyleGAN prior mangles the mouth on off-template crops). Device-verified on Pixel 8a: `551/551 LITERT_CL`, fully GPU, ~1.2 s/face.
+GFPGAN (TencentARC): restores degraded / low-quality faces using a StyleGAN2 generative facial prior, running **fully on CompiledModel GPU**. Converted with **litert-torch**; the StyleGAN2 `ModulatedConv2d` (a 5D runtime-weight conv, doubly GPU-banned) is rewritten to an exact 4D form (modulation → input channel-scale + constant conv; demod → a constant `(c_out×c_in)` matmul + `RSQRT`). The demod sum `Σ s²·Wsq` overflows Mali fp16 (style vectors reach |s|~1000 → ~2.3e6 ≫ 65504 → the decoder collapses to a flat color), fixed by normalizing the style by its per-image max before squaring — the scale cancels exactly against the demod, so the device output matches desktop fp32. The app detects the face with **YuNet** and FFHQ-aligns it before restoration (the StyleGAN prior mangles the mouth on off-template crops). Device-verified on Pixel 8a: `551/551 LITERT_CL`, fully GPU.
 
 | Model | Size (fp16) | Input | Output | Original Project | License | Sample App |
 | ----- | ----------- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -1676,9 +1672,9 @@ GFPGAN (TencentARC): restores degraded / low-quality faces using a StyleGAN2 gen
 
 ### iris-3b Turbo
 
-[iris-3b](https://huggingface.co/speridlabs/iris-3b) (Speridlabs, Apache-2.0) draws in **pixel space**: a 3B diffusion transformer with no VAE, its Turbo checkpoint distilled to 4 steps with no classifier-free guidance, conditioned on 12 hidden-state taps of the Qwen3-VL-4B-Instruct text encoder. Here every model stage is a LiteRT graph on `Accelerator.GPU` at FP32 — 12 text encoder graphs, the text adapter, and 7 graphs per step — and the phone makes a 768×768 image from a text prompt. In the sample app, the first image took **212.6 s** on a Galaxy S26 and **468.8 s** on a Pixel 8a (each the app's first image after the install, thermal status 0 at the start).
+[iris-3b](https://huggingface.co/speridlabs/iris-3b) (Speridlabs, Apache-2.0) draws in **pixel space**: a 3B diffusion transformer with no VAE, its Turbo checkpoint distilled to 4 steps with no classifier-free guidance, conditioned on 12 hidden-state taps of the Qwen3-VL-4B-Instruct text encoder. Here every model stage is a LiteRT graph on `Accelerator.GPU` at FP32 — 12 text encoder graphs, the text adapter, and 7 graphs per step — and the phone makes a 768×768 image from a text prompt. In the sample app, the first image took **212.6 s** on a Galaxy S26 after install at thermal status 0. The sample app also generated its first image after install on a Pixel 8a.
 
-<img src="iris3b/docs/app_pixel8a.png" width="300"> <br> *The sample app on a Pixel 8a: "a cozy wooden cabin in a snowy pine forest at night, warm light in the windows", seed 7, 508.3 s (its first image after the install, with the screen being recorded).*
+<img src="iris3b/docs/app_pixel8a.png" width="300"> <br> *The sample app on a Pixel 8a: "a cozy wooden cabin in a snowy pine forest at night, warm light in the windows", seed 7 (its first image after the install, with the screen being recorded).*
 
 | Graph | Role | fp16-weight size | I/O |
 | ----- | ---- | ---- | --- |
@@ -1692,7 +1688,7 @@ The fully-connected weights are fp16 constants with a `DEQUANTIZE` in front (lit
 
 ⭐ **Lower precision does not hold this model's image.** fp16 GPU compute, int8 weights, or an int8 text encoder each moved some prompts below the bar used here (PSNR ≥ 35 dB and SSIM ≥ 0.98 against the all-fp32 image), and so does upstream's own default (a bf16 text encoder). Only fp32 compute with the checkpoint's own weight values keeps all three prompts above it. On the NPU of the Galaxy S26, the float versions (fp32 weights) of the first text-encoder graph and of the pixel stage, a one-layer text-encoder probe and a one-block transformer probe each went on whole (one partition), but the NPU computes in fp16 and the transformer block's output had non-finite values, so there is no NPU path.
 
-⭐ **Memory on the Pixel 8a**: each graph is compiled for its run and closed again (one graph's weights in memory at a time). Free memory goes from 3.6–3.8 GiB before an image to 288–444 MiB at its lowest, and Android's low-memory killer closes 116–169 other processes during each image; the app was never killed. The app reads free memory every 200 ms and stops before the next graph below 200,000 kB (about 195 MiB).
+⭐ **Memory on the Pixel 8a**: each graph is compiled for its run and closed again (one graph's weights in memory at a time). Android's low-memory killer closes other processes during generation. The app was never killed. The app reads free memory every 200 ms and stops before the next graph below 200,000 kB (about 195 MiB).
 
 **Model files**: [litert-community/iris-3b-Turbo-LiteRT](https://huggingface.co/litert-community/iris-3b-Turbo-LiteRT) (24 files, 13.7 GB, with a one-file Python reference pipeline on LiteRT `CompiledModel`).
 
@@ -1759,7 +1755,7 @@ Converted via **litert-torch** with nine GPU-compat patches: RoPE data-dependent
 
 **Preprocessing**: resize to 504×896 (W×H), divide by 255, ImageNet mean/std `[0.485,0.456,0.406]`/`[0.229,0.224,0.225]`, NCHW planar.
 
-**Fidelity**: Pearson corr **0.99948** vs the official PyTorch DA3-Small pipeline. FP16 is not a factor (FP32≡FP16); the residual ~0.05% is the DPT-head `align_corners=True→False` change, forced because the GPU delegate bans `align_corners=True` resize — an irreducible mobile-GPU constraint. Pixel 8a GPU ~1.8 s/image.
+**Fidelity**: Pearson corr **0.99948** vs the official PyTorch DA3-Small pipeline. FP16 is not a factor (FP32≡FP16); the residual ~0.05% is the DPT-head `align_corners=True→False` change, forced because the GPU delegate bans `align_corners=True` resize — an irreducible mobile-GPU constraint. Runs on the Pixel 8a GPU.
 
 **Sample app**: [da3/](da3/) — loads a bundled image, runs CompiledModel GPU inference, shows input | depth.
 
@@ -1767,7 +1763,7 @@ Converted via **litert-torch** with nine GPU-compat patches: RoPE data-dependent
 
 ### Metric3D v2 ViT-S
 
-Metric3D v2 (CVPR/TPAMI 2024): **metric** (absolute, in-meters) monocular depth from a single RGB image — a different output domain from Depth Anything (relative) / MoGe (affine) / DSINE (normals). DINOv2 ViT-S/14 + register tokens encoder with a **RAFT-DPT** iterative decoder (4 iters). Runs **fully on the GPU** (encoder *and* RAFT decoder) — `2447/2447` LITERT_CL on a Pixel 8a, ~44 ms, depth corr **0.96** vs the original.
+Metric3D v2 (CVPR/TPAMI 2024): **metric** (absolute, in-meters) monocular depth from a single RGB image — a different output domain from Depth Anything (relative) / MoGe (affine) / DSINE (normals). DINOv2 ViT-S/14 + register tokens encoder with a **RAFT-DPT** iterative decoder (4 iters). Runs **fully on the GPU** (encoder *and* RAFT decoder) — `2447/2447` LITERT_CL on a Pixel 8a, depth corr **0.96** vs the original.
 
 Converted via **litert-torch** at a fixed 448×448. Encoder = the MoGe-2 DINOv2 ViT-S suite (fused-QKV→4D attention, LayerScale baked into Linear, baked pos-embed). RAFT decoder re-authoring: the **convex upsample (6/7-D)** → a **depth-to-space `ZeroStuffConvT2d`** (16 softmax-over-9 subpixel combines → fixed `ConvTranspose2d(96→6,k4,s4)`); the naive nearest-upsample + in-block mask gives correct desktop output but **corr 0.57 on Mali** (ML Drift `RESIZE_NEAREST` half-pixel differs at non-stride positions) — `ZeroStuffConvT2d` masks only stride-aligned positions and places the offset via the conv kernel. **GELU → accurate tanh approximation, not `x·sigmoid(1.702x)`**: at the coarse top of the 0.1–200 m log-depth bins the sigmoid error collapses depth corr to 0.51; the tanh form restores 0.96. `Token2Feature ConvTranspose2d` → `ZeroStuffConvT2d`; `elu`→SELECT-free; the DPT `ConvBlock`'s `inplace=True` leading ReLU mutates the residual (`relu(x)+convs`) and is replicated exactly.
 
@@ -1783,7 +1779,7 @@ Converted via **litert-torch** at a fixed 448×448. Encoder = the MoGe-2 DINOv2 
 
 ### TIPSv2-B/14 DPT (depth, normals, segmentation)
 
-TIPSv2 (Google DeepMind, CVPR 2026): a DINOv2-style ViT-B/14 vision-language backbone with three DPT heads on the frozen backbone — **metric depth** and **surface normals** (NYU Depth V2) and **ADE20K semantic segmentation** (150 classes). One GPU graph returns all three; ~0.9 s/image on Pixel 8a for the full set. First multi-task dense-prediction model in this zoo.
+TIPSv2 (Google DeepMind, CVPR 2026): a DINOv2-style ViT-B/14 vision-language backbone with three DPT heads on the frozen backbone — **metric depth** and **surface normals** (NYU Depth V2) and **ADE20K semantic segmentation** (150 classes). One GPU graph returns all three on the Pixel 8a. First multi-task dense-prediction model in this zoo.
 
 Re-authored GPU-clean via **litert-torch** with exact rewrites: fused-QKV → 4D attention, LayerScale baked, SafeLayerNorm, tanh-GELU (the only approximation), readout `cat+expand` → split Linear, ConvTranspose2d → zero-stuff + Conv2d, the DPT `align_corners=True` ×2 upsample → **two constant-RHS matmuls** (exact). The **depth decoder's activations reach ~1e8** (fp16 overflow → constant output on the GPU): its ReLU/affine chain ends in a scale-invariant normalisation, so power-of-2 scales are folded into the weights/biases to keep every stage ≲100 — bit-exact in fp32.
 
@@ -1803,7 +1799,7 @@ Re-authored GPU-clean via **litert-torch** with exact rewrites: fused-QKV → 4D
 
 ### YuNet
 
-[YuNet](https://github.com/ShiqiYu/libfacedetection) (ShiqiYu/libfacedetection, BSD-3-Clause): a tiny, fast **face detector** (faces + 5 landmarks). At **0.076 M params / 0.3 MB fp16** it is the **smallest model in this repo**. Runs **fully on the GPU** (`146/146` LITERT_CL on a Pixel 8a, **~4 ms** at 640×640, device-vs-PyTorch corr **0.9999**).
+[YuNet](https://github.com/ShiqiYu/libfacedetection) (ShiqiYu/libfacedetection, BSD-3-Clause): a tiny, fast **face detector** (faces + 5 landmarks). At **0.076 M params / 0.3 MB fp16** it is the **smallest model in this repo**. Runs **fully on the GPU** (`146/146` LITERT_CL on a Pixel 8a, at 640×640, device-vs-PyTorch corr **0.9999**).
 
 Pure CNN (depthwise-separable `ConvDPUnit`) + a **nearest-upsample** neck (→ `RESIZE_NEAREST_NEIGHBOR`, no transposed conv); non-padded `MaxPool` (no `PADV2`). No re-authoring — banned ops NONE, ≤4D. The head's `permute/reshape/sigmoid` per stride is baked in (12 outputs: cls/obj/bbox/kps × strides {8,16,32}); decode (priors + center/exp box + landmarks + NMS) runs in the app.
 
@@ -1818,7 +1814,7 @@ Pure CNN (depthwise-separable `ConvDPUnit`) + a **nearest-upsample** neck (→ `
 
 ### RTMPose-Face (WFLW, 98-point face alignment)
 
-[RTMPose](https://github.com/open-mmlab/mmpose) (mmpose, Apache-2.0) **face alignment** trained on **WFLW**: **98 dense facial landmarks** (contour, eyebrows, eyes, nose, mouth, pupils) — the dense complement to YuNet's 5 points (detect a face, then align). The **same model family** as RTMPose-s above; only the config/checkpoint change to WFLW, and the two Mali fixes (SafeRMSNorm + GAU broadcast-reduce) transfer **unchanged**. Runs **fully on the GPU** (`333/333` LITERT_CL on a Pixel 8a, **~4 ms**, device-vs-PyTorch SimCC corr **0.9995**).
+[RTMPose](https://github.com/open-mmlab/mmpose) (mmpose, Apache-2.0) **face alignment** trained on **WFLW**: **98 dense facial landmarks** (contour, eyebrows, eyes, nose, mouth, pupils) — the dense complement to YuNet's 5 points (detect a face, then align). The **same model family** as RTMPose-s above; only the config/checkpoint change to WFLW, and the two Mali fixes (SafeRMSNorm + GAU broadcast-reduce) transfer **unchanged**. Runs **fully on the GPU** (`333/333` LITERT_CL on a Pixel 8a, device-vs-PyTorch SimCC corr **0.9995**).
 
 | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
@@ -1832,7 +1828,7 @@ Pure CNN (depthwise-separable `ConvDPUnit`) + a **nearest-upsample** neck (→ `
 
 ### L2CS-Net
 
-[L2CS-Net](https://github.com/Ahmednull/L2CS-Net) (Ahmednull, MIT): **gaze estimation** — predicts where a centered face is looking (yaw/pitch), for attention/AR/accessibility. ResNet50 backbone trained on Gaze360. Runs **fully on the GPU** (`139/139` LITERT_CL on a Pixel 8a, **~3 ms**, fp16 **47.9 MB**, device-vs-PyTorch corr **0.9999**).
+[L2CS-Net](https://github.com/Ahmednull/L2CS-Net) (Ahmednull, MIT): **gaze estimation** — predicts where a centered face is looking (yaw/pitch), for attention/AR/accessibility. ResNet50 backbone trained on Gaze360. Runs **fully on the GPU** (`139/139` LITERT_CL on a Pixel 8a, fp16 **47.9 MB**, device-vs-PyTorch corr **0.9999**).
 
 Converted via **litert-torch** with the two ResNet fixes: the stem `MaxPool2d(3,s2,p1)` → **zero-pad + valid max-pool** (PyTorch's max-pool pads with `-inf` → a `PADV2` the Mali delegate won't delegate; since the pool follows a ReLU, a 0-pad is exactly equivalent → `PAD`), and the global `AdaptiveAvgPool2d(1)` → `mean(3).mean(2)`. The angle-bin softmax is baked in.
 
@@ -1848,7 +1844,7 @@ Converted via **litert-torch** with the two ResNet fixes: the stem `MaxPool2d(3,
 
 ### UniSal
 
-[UniSal](https://github.com/rdroste/unisal) (rdroste, Apache-2.0): **visual saliency** — predicts a heatmap of *where humans look* in an image. MobileNetV2 encoder + bilinear decoder, **3.71 M params**. Runs **fully on the GPU** (`158/158` LITERT_CL on a Pixel 8a, **~3 ms** at 256×256, device-vs-PyTorch corr **0.9998**, **6.5 MB** fp16).
+[UniSal](https://github.com/rdroste/unisal) (rdroste, Apache-2.0): **visual saliency** — predicts a heatmap of *where humans look* in an image. MobileNetV2 encoder + bilinear decoder, **3.71 M params**. Runs **fully on the GPU** (`158/158` LITERT_CL on a Pixel 8a, at 256×256, device-vs-PyTorch corr **0.9998**, **6.5 MB** fp16).
 
 Three numerically-exact GPU fixes: the MobileNetV2 strided subsample `x[..., ::2, ::2]` → `F.avg_pool2d(x, 1, 2)` (same pixels, avoids `GATHER_ND`); the 16 Gaussian prior maps **baked** to constants (size-only; avoids `GATHER_ND`/`BROADCAST_TO`); and the 41×41 Gaussian-smoothing `replicate`-pad → 0-pad. For static images the Bypass-RNN path is used + the SALICON domain pinned.
 
@@ -1864,7 +1860,7 @@ Three numerically-exact GPU fixes: the MobileNetV2 strided subsample `x[..., ::2
 
 ### M-LSD-tiny
 
-[M-LSD](https://github.com/navervision/mlsd) (NAVER, AAAI 2022): light-weight real-time **line segment detection** — straight line segments for building edges, document borders, wireframes, and room layout. The **tiny** variant (MobileNetV2 backbone, 0.62M params) runs **fully on the GPU** (`99/99` LITERT_CL on a Pixel 8a, **~2 ms**, device-vs-PyTorch corr **0.997**). At **1.4 MB** fp16 it is the **smallest model in this zoo**.
+[M-LSD](https://github.com/navervision/mlsd) (NAVER, AAAI 2022): light-weight real-time **line segment detection** — straight line segments for building edges, document borders, wireframes, and room layout. The **tiny** variant (MobileNetV2 backbone, 0.62M params) runs **fully on the GPU** (`99/99` LITERT_CL on a Pixel 8a, device-vs-PyTorch corr **0.997**). At **1.4 MB** fp16 it is the **smallest model in this zoo**.
 
 Converted via **litert-torch** with a single re-authoring: the decoder's `F.interpolate(bilinear, align_corners=True)` → `align_corners=False` (the delegate bans `align_corners=True`). MobileNetV2 has no max-pool (strided convs → no `PADV2`) and the upsample is `RESIZE_BILINEAR` (not a transposed conv) → fully GPU-clean. The output is a "TP map" (center heatmap + displacement); the decode (sigmoid + NMS + displacement → endpoints) runs in the app.
 
@@ -1880,7 +1876,7 @@ Converted via **litert-torch** with a single re-authoring: the decoder's `F.inte
 
 ### Fast Neural Style (4 styles)
 
-Fast neural **style transfer** ([PyTorch examples](https://github.com/pytorch/examples/tree/main/fast_neural_style) `TransformerNet`, Johnson et al.): applies an artistic style to a photo — **4 styles** (candy / mosaic / rain_princess / udnie), each a **3.5 MB** fp16 graph. Runs **fully on the GPU** (`350/350` LITERT_CL on a Pixel 8a, **~9 ms** @ 256×256, device-vs-PyTorch corr **0.9998–0.9999** for all styles).
+Fast neural **style transfer** ([PyTorch examples](https://github.com/pytorch/examples/tree/main/fast_neural_style) `TransformerNet`, Johnson et al.): applies an artistic style to a photo — **4 styles** (candy / mosaic / rain_princess / udnie), each a **3.5 MB** fp16 graph. Runs **fully on the GPU** (`350/350` LITERT_CL on a Pixel 8a, @ 256×256, device-vs-PyTorch corr **0.9998–0.9999** for all styles).
 
 Converted via **litert-torch** with three numerically-exact re-authorings: (1) `ReflectionPad2d` → zero-pad (`GATHER_ND` → `PAD`); (2) the large conv activations (≈|5000|) lose fp16 precision on Mali (corr 0.34 at full residency) → **scale the conv weights down (InstanceNorm is scale-invariant → exact)** so the fp16 accumulation stays precise; (3) `InstanceNorm` → **SafeInstanceNorm** (down-scaled-domain spatial reduction, fp16-safe). Upsample is `interpolate(nearest)` (no ZeroStuff).
 
@@ -1896,7 +1892,7 @@ Converted via **litert-torch** with three numerically-exact re-authorings: (1) `
 
 ### CPGA-Net
 
-[CPGA-Net](https://github.com/Shyandram/CPGA-Net-Pytorch) (Shyandram, IJPRAI, MIT): **low-light image enhancement** (brighten dark photos) via Channel Prior + Gamma Correction. At **0.025 M params / 0.1 MB fp16** it is the **smallest model in this repo**. Runs **fully on the GPU** (`135/135` LITERT_CL on a Pixel 8a, **~2 ms** at 256×256, device-vs-PyTorch corr **0.99999**).
+[CPGA-Net](https://github.com/Shyandram/CPGA-Net-Pytorch) (Shyandram, IJPRAI, MIT): **low-light image enhancement** (brighten dark photos) via Channel Prior + Gamma Correction. At **0.025 M params / 0.1 MB fp16** it is the **smallest model in this repo**. Runs **fully on the GPU** (`135/135` LITERT_CL on a Pixel 8a, at 256×256, device-vs-PyTorch corr **0.99999**).
 
 Three numerically-exact GPU fixes: the gamma correction `x^γ` → `exp(γ·log x)` (avoids the banned `POW`); the CBAM/gamma global pools → `mean(3).mean(2)` and `F.max_pool2d(x,(H,W))`; the dark/bright channel prior stays as `REDUCE_MAX`/`REDUCE_MIN`. The guided-filter post-process is disabled.
 
@@ -1912,7 +1908,7 @@ Three numerically-exact GPU fixes: the gamma correction `x^γ` → `exp(γ·log 
 
 ### NAFNet (deblur)
 
-NAFNet (Nonlinear Activation Free Network, ECCV 2022): image restoration — a U-Net of **NAFBlocks** with **no activation functions at all** (SimpleGate = channel-split multiply). The **GoPro-width32** variant removes motion blur. Pure CNN → runs **fully on the GPU** (`2179/2179` LITERT_CL on a Pixel 8a, ~42 ms at 256×256, device output **== PyTorch corr 1.0**).
+NAFNet (Nonlinear Activation Free Network, ECCV 2022): image restoration — a U-Net of **NAFBlocks** with **no activation functions at all** (SimpleGate = channel-split multiply). The **GoPro-width32** variant removes motion blur. Pure CNN → runs **fully on the GPU** (`2179/2179` LITERT_CL on a Pixel 8a, at 256×256, device output **== PyTorch corr 1.0**).
 
 Converted via **litert-torch** with three numerically-exact re-authorings: the custom `LayerNorm2d` → an **fp16-safe channel LayerNorm** (NAFNet's residual stream reaches |x|≈175, so the LayerNorm channel-sum `Σ_c(x−μ)²` ~15M **overflows fp16** (max 65504) on the Mali delegate — which computes in fp16 regardless of model dtype — giving a grid artifact; doing the reduction in a down-scaled `x/S` domain and rescaling is exact); the Simplified Channel Attention `AdaptiveAvgPool2d(1)` → `mean(3).mean(2)`; and the upsample `PixelShuffle(2)` → depth-to-space `ZeroStuffConvT2d`.
 
@@ -1932,7 +1928,7 @@ CompiledModel GPU requires **all ops** to be GPU-compatible. Key constraints:
 - All tensors must be 4D or less
 - No dynamic dimensions (-1) in reshape
 - Avoid: TOPK_V2, GATHER, GATHER_ND, CAST (float-int), GELU, PACK, SPLIT
-- ⚠ **Never collapse the batch dim of an attention / batched-matmul chain.** A rank-3 SDPA (`q/k/v` as `[heads, N, d]`) compiles, delegates every node, passes the op gate and matches the host exactly — yet ML Drift **silently returns wrong values** (SAM 2.1 mask decoder: corr **0.265** vs CPU on a Pixel 8a; still **0.473** with fp32 GPU compute forced, so it is a correctness bug, not an fp16 wall). Keep tensors at rank 4 (`[1, heads, N, d]`) — that also ran ~20% faster here. **Full GPU residency + a clean op gate + desktop parity do not imply correctness**; only a numeric GPU-vs-CPU check on device catches this.
+- ⚠ **Never collapse the batch dim of an attention / batched-matmul chain.** A rank-3 SDPA (`q/k/v` as `[heads, N, d]`) compiles, delegates every node, passes the op gate and matches the host exactly — yet ML Drift **silently returns wrong values** (SAM 2.1 mask decoder: corr **0.265** vs CPU on a Pixel 8a; still **0.473** with fp32 GPU compute forced, so it is a correctness bug, not an fp16 wall). Keep tensors at rank 4 (`[1, heads, N, d]`). **Full GPU residency + a clean op gate + desktop parity do not imply correctness**; only a numeric GPU-vs-CPU check on device catches this.
 
 **Proven conversion paths**:
 1. **SavedModel → TFLiteConverter** — Eliminates PACK/SPLIT ops (used for YOLO11)
@@ -2122,7 +2118,7 @@ not a `.litertlm`. Token embedding is done **host-side** (GATHER is GPU-banned),
 RMSNorm** fixes the deep-stack fp16 overflow that otherwise collapses the 28-layer output to 0.
 
 **On-device (Pixel 8a, Tensor G3 — verified):** all **3264/3264 nodes on the GPU delegate** (zero CPU
-fallback), ~390 ms per embedding, output cosine **0.9997** vs the HF fp32 reference; semantic ranking
+fallback), output cosine **0.9997** vs the HF fp32 reference; semantic ranking
 correct (*"What is the capital of China?"* → *"…Beijing"* 0.77, unrelated docs <0.1).
 
 | Model | Download | Size | Input → Output | Placement |
@@ -2476,7 +2472,7 @@ Conversion scripts and steps: [d1_omni_work/](https://github.com/john-rocky/hf-t
 
 **Conversion:** the decision graph takes the embedding rows of a sequence (looked up on the host from a bfloat16 table) and its two attention masks, and returns the hidden states; one file per sequence length (128, 256, 512, 1,024, 2,048, and 4,096 and 6,144 with query blocks of 1,024), or one eight-signature file that holds the seven lengths and a graph that runs eight sequences of up to 128 tokens in one call, over one copy of the weights. The picture tower takes 16 × 16 patches on a fixed canvas and returns one row per 2 × 2 block of patches, one file per canvas. The graphs store the fully connected weights in float16 and compute in float32. On an Apple M4 Max on Metal at FP32, through the model repository's Python host, the answers on 520 check records agree with Liquid AI's model code in the source repository, run in float32 (no argmax change, max |Δp| 3.47e-05).
 
-**On-device (LiteRT 2.2.0 harness, GPU at FP32 with constant tensor sharing, one graph call from the input writes to the read-back):** Galaxy S26 (12 GB), per-length files, every node on the GPU in one partition (2,062 / 2,062 decision, 825 / 825 tower): 366.4 ms at L128, 645.7 ms at L256, the tower at 24 × 24 patches 112.2 ms (timed without sharing). Pixel 11 Pro (16 GB): 736.8 ms at L128 and 1,047.0 ms at L256, timed on a file of the seven length graphs, which gives the same outputs as the eight-signature file; the tower 274.4 ms (timed without sharing); the eight-signature file compiles all eight signatures in 25.2 s. Without constant tensor sharing, compiling a per-length file on the Pixel 11 Pro peaked at 10.7 to 10.9 GiB against the harness app's 8 GiB memory limit: the 256- and 512-token files were killed while compiling, the 128-token file after one run. On the 12 GB Galaxy S26 the test's memory guard stopped the eight-signature file's compile 22.6 s in, when MemAvailable fell to 1,488,000 kB (the guard: 1,500,000 kB); the sample app refuses that file before compiling (7.2 GB available, 9.3 GB needed).
+**On-device (LiteRT 2.2.0 harness, GPU at FP32 with constant tensor sharing, one graph call from the input writes to the read-back):** Galaxy S26 (12 GB), per-length files, every node on the GPU in one partition (2,062 / 2,062 decision, 825 / 825 tower): 366.4 ms at L128, 645.7 ms at L256, the tower at 24 × 24 patches 112.2 ms (timed without sharing). On the Pixel 11 Pro, the eight-signature file compiled all eight signatures. Without constant tensor sharing, the test app on the Pixel 11 Pro went over its own memory limit and was killed while compiling the 256- and 512-token files and after one call with the 128-token file. On the 12 GB Galaxy S26 the test stopped the eight-signature file's compile 22.6 s in, when MemAvailable fell to 1,488,000 kB (it stops below 1,500,000 kB); the sample app refuses that file before compiling (7.2 GB available, 9.3 GB needed).
 
 | Model | Download | Size | Input → Output | Delegate |
 |---|---|---|---|---|
@@ -2493,7 +2489,7 @@ Conversion scripts: [conversion/](https://huggingface.co/litert-community/d1-2B-
 
 **Conversion:** the decision graph takes the embedding rows of a sequence (looked up on the host from a bfloat16 table) and its two attention masks, and returns the hidden states; one file per sequence length (128 to 6,144 tokens), or one eight-signature file that holds the seven lengths and a graph that runs eight sequences of up to 128 tokens in one call, over one copy of the weights. Four decision files are also compiled ahead of time for the NPU of the Qualcomm SM8850 (Galaxy S26): 128, 256 and 512 tokens and the eight-sequence graph. The picture tower comes as one file per canvas and the audio encoder as one file per clip length (504, 1,000, 2,000 and 3,000 feature frames, up to 30.015 s); a longer clip is refused, never cut. On an Apple M4 Max on the CPU and on Metal at FP32, through the model repository's Python host, the answers on 523 text and picture requests and 67 audio requests agree with Liquid AI's model code run in float32 (probabilities within 1.32e-5 on text and pictures and within 0.000198 with audio).
 
-**On-device (the model repository's device checks, LiteRT 2.2.0, one graph call from the input writes to the read-back):** Galaxy S26 (12 GB), the decision graph on the NPU in a test runner on the C API, the whole graph in one dispatch node, and the audio encoder on the GPU at FP32: one question 67.0 ms, a 10 s clip and one question 131.6 ms (25.9 ms audio encoder + 105.7 ms decision graph), loading the 128-token NPU file 1.0 to 2.1 s; against the provider's float32 code the NPU (float16) kept the yes / no, choice and score probabilities of the 128-, 256- and 512-token files within 0.0067. Pixel 11 Pro (16 GB), the GPU at FP32 with constant tensor sharing: one question 733.6 ms, a 10 s clip and one question 1,111.9 ms (85.1 + 1,026.8 ms); the eight-signature file compiles all eight signatures in 26.1 s.
+**On-device (the model repository's device checks, LiteRT 2.2.0, one graph call from the input writes to the read-back):** Galaxy S26 (12 GB), the decision graph on the NPU in a test runner on the C API, the whole graph in one dispatch node, and the audio encoder on the GPU at FP32: one question 67.0 ms, a 10 s clip and one question 131.6 ms (25.9 ms audio encoder + 105.7 ms decision graph), loading the 128-token NPU file 1.0 to 2.1 s; against the provider's float32 code the NPU (float16) kept the yes / no, choice and score probabilities of the 128-, 256- and 512-token files within 0.0067. Pixel 11 Pro (16 GB), the GPU at FP32 with constant tensor sharing: ran one question on its own and with a 10-second clip. The eight-signature file compiles all eight signatures there.
 
 | Model | Download | Size | Input → Output | Delegate |
 |---|---|---|---|---|
@@ -2672,7 +2668,7 @@ The same [litert-community/Qwen4-35B-A3B](https://huggingface.co/litert-communit
 
 ### Hy-MT3-1.8B
 
-[tencent/Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B), Tencent's translation model for 102 languages, as one **LiteRT-LM** file. After a 1,024-token prefill it decodes 26.27–26.82 tokens/s on the GPU of a Snapdragon Galaxy S26 and 13.90–14.01 tokens/s on the GPU of a Pixel 11 Pro. The file's context is 4,096 tokens, prompt and translation together, so split longer texts.
+[tencent/Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B), Tencent's translation model for 102 languages, as one **LiteRT-LM** file. After a 1,024-token prefill it decodes 26.27–26.82 tokens/s on the GPU of a Snapdragon Galaxy S26. The Pixel 11 Pro GPU also decoded after a 1,024-token prefill. The file's context is 4,096 tokens, prompt and translation together, so split longer texts.
 
 | Type | Model | Size | Quant | Runs on | Source | License |
 |---|---|---|---|---|---|---|

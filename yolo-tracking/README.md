@@ -10,13 +10,13 @@ Camera Frame (640x480)
     ▼
 ┌─────────────────────────┐
 │  YOLO11n (GPU)          │  Object detection
-│  384x384 → [1,84,3024]  │  ~20ms on Pixel 8a
+│  384x384 → [1,84,3024]  │  runs on Pixel 8a
 └───────────┬─────────────┘
             │ BBox crops
             ▼
 ┌─────────────────────────┐
 │  OSNet x0.25 (GPU)      │  Re-ID feature extraction
-│  256x128 → 512-dim      │  ~5ms per crop
+│  256x128 → 512-dim      │  one run per crop
 └───────────┬─────────────┘
             │ Detections + embeddings
             ▼

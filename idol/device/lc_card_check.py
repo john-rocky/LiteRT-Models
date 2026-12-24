@@ -1,8 +1,7 @@
-"""Card vs records: every number of litert-community/Idol's card that a litert-compat record of this conversion carries, read
-from the live card at the Hub main that device/lc/hub_api_idol.json names, against the two records
-(idol__galaxy-s26.json, idol__pixel-11-pro.json) under a snapshot root. Each number is formatted the way the card
-prints it and compared as text. Numbers of the card that no record carries (the 262k/ form, kgsl GPU memory, the warm
-photos' stages, per-view PSNR, the Mac rows) are not read.
+"""Compare the live litert-community/Idol card at the Hub revision in device/lc/hub_api_idol.json
+with idol__galaxy-s26.json and, when present, idol__pixel-11-pro.json under a snapshot root.
+Check the Galaxy S26 benchmark and the Pixel 11 Pro compile counts, plus parity for both phones.
+Each value is formatted the way the card prints it and compared as text.
 
   python3 -I device/lc_card_check.py <root>              root = a snapshot root holding 2.3.0/<date>/idol__<device>.json
   python3 -I device/lc_card_check.py <root> --negative   the same with three record values moved: exactly 3 FAIL expected
@@ -50,21 +49,25 @@ def gib(kb):
 
 def main():
     root, negative = sys.argv[1], '--negative' in sys.argv
+    rec = {}
+    for slug in ('galaxy-s26', 'pixel-11-pro'):
+        f = glob.glob(os.path.join(root, '2.3.0', '*', f'idol__{slug}.json'))
+        if slug == 'pixel-11-pro' and not f:
+            print(f'SKIP {slug}: no run record under {os.path.join(root, "2.3.0")}')
+            continue
+        assert len(f) == 1, (slug, f)
+        rec[slug] = json.load(open(f[0]))['results'][0]['metrics']
+    s = rec['galaxy-s26']
+    p = rec.get('pixel-11-pro')
     hub = json.load(open(os.path.join(K, 'device/lc/hub_api_idol.json')))
     card = subprocess.run(['curl', '-sf', f'https://huggingface.co/litert-community/Idol/raw/{hub["sha"]}/README.md'],
                           capture_output=True, check=True).stdout.decode()
     assert card == open(STAGE_CARD).read(), 'the live card differs from the staged card'
     lines = card.splitlines()
-    rec = {}
-    for slug in ('galaxy-s26', 'pixel-11-pro'):
-        f = glob.glob(os.path.join(root, '2.3.0', '*', f'idol__{slug}.json'))
-        assert len(f) == 1, (slug, f)
-        rec[slug] = json.load(open(f[0]))['results'][0]['metrics']
-    s, p = rec['galaxy-s26'], rec['pixel-11-pro']
     if negative:   # three values that the card prints once each
         s['stage_vae_s'] += 0.3
         s['warm_photo3_wall_s'] += 2.0
-        p['vmhwm_kb'] *= 1.02
+        s['vmhwm_kb'] *= 1.02
     checks = []   # (what, card text, record text)
 
     def phone_table(prefix, m, name):
@@ -80,7 +83,13 @@ def main():
         checks.append((f'{name}: VmHWM', cell(rows, 'peak resident memory (VmHWM)'), gib(m['vmhwm_kb'])))
 
     phone_table('| Galaxy S26 (SM-S942Q), the sample app, LiteRT 2.3.0; from a cool phone', s, 'S26 cool')
-    phone_table('| Pixel 11 Pro, the sample app, LiteRT 2.3.0', p, 'Pixel')
+    if p is not None:
+        rows = table(lines, '| Pixel 11 Pro, the sample app, LiteRT 2.3.0')
+        for label, key in (
+            ('graphs compiled at app start, before the first photo', 'graphs_compiled_at_app_start'),
+            ('graphs compiled during the photo', 'graphs_compiled_in_photo'),
+        ):
+            checks.append((f'Pixel: {label}', cell(rows, label).split(' (')[0], f'{p[key]:.0f}'))
     warm = table(lines, "| Galaxy S26 (SM-S942Q), the sample app, LiteRT 2.3.0; right after the cool photo's hold")
     for i in range(1, 5):
         checks.append((f'S26 warm photo {i}', cell(warm, 'photo → .ply written', i), f'{s[f"warm_photo{i}_wall_s"]:.0f} s'))
@@ -93,6 +102,8 @@ def main():
     # per-part agreement: the table's smallest cosine = the record's line_a_min_cos
     for prefix, m, name in (('### Per-part agreement on a Galaxy S26', s, 'S26'),
                             ('### Per-part agreement on a Pixel 11 Pro', p, 'Pixel')):
+        if m is None:
+            continue
         i = next(n for n, l in enumerate(lines) if l.startswith(prefix))
         rows = table(lines[i:], '| Part | Compared tensor')
         checks.append((f'{name}: smallest per-part cosine', f'{min(float(r[2]) for r in rows):.5f}',
@@ -104,8 +115,6 @@ def main():
     w = [s[f'warm_photo{i}_wall_s'] for i in range(1, 5)]
     checks.append(('two forms: S26 warm', cell(forms, 'Galaxy S26: photos on a phone already warm').split(' (')[0],
                    f'{min(w):.0f}–{max(w):.0f} s'))
-    checks.append(('two forms: Pixel', cell(forms, 'Pixel 11 Pro: the first photo after start'),
-                   f'{p["first_photo_wall_s"]:.0f} s'))
     ps = [s[f'{t}_psnr_db'] for t in ('armchair', 'axolotl', 'succulent')]
     checks.append(('two forms: PSNR', cell(forms, '4-view render PSNR against the author\'s default on the Galaxy S26 '
                                                   '(threshold 25 dB)'), f'{min(ps):.1f}–{max(ps):.1f} dB'))

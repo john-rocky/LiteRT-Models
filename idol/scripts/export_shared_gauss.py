@@ -1,6 +1,6 @@
 """The state lever for the Gaussian decoder (round 2): one graph for its six middle graphs gs_1 .. gs_6 (two blocks
 each, the same shapes), each graph's weights as runtime inputs, so the phone compiles it once per photo instead of six
-times (in the app the Pixel 11 Pro compiled each gs graph in 8.2-8.7 s, the Galaxy S26 in 1.3 s).
+times (in the app the Galaxy S26 compiled each gs graph in 1.3 s).
 
 Writes <out>/gs_mid.tflite (no weights; inputs h, latent, then the two blocks' weight inputs, each block in
 idol_graphs.GAUSS_BLOCK_WEIGHT_NAMES order), <out>/gs_w.f32 (little-endian float32, graphs 1..6 one after another,

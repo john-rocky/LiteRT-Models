@@ -9,7 +9,7 @@ CompiledModel GPU**. At **0.025 M params / 0.1 MB fp16** it is the **smallest mo
 | | |
 |---|---|
 | nodes on GPU | **135 / 135** LITERT_CL (full residency) |
-| inference | **~2 ms** (256×256) |
+| input | 256×256 |
 | fp16 size | **0.1 MB** |
 | accuracy | device-vs-PyTorch corr **0.99999**, no NaN |
 

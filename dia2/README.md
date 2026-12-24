@@ -85,12 +85,12 @@ python scripts/bake_prefix.py            # writes app/src/main/assets/dia2_prefi
 
 ## Performance and memory
 
-On a Pixel 8a a 4-second utterance takes ~190 s: 71 warm-up frames (temporal only, ×2 guidance
+On a Pixel 8a a 4-second utterance uses 71 warm-up frames (temporal only, ×2 guidance
 branches) plus ~67 generated frames, each running 2 temporal steps and 2×31 depformer stages.
 
-The process peaks at **~4.6 GB RSS** (3.0 GB fp32 temporal graph + 3×164 MB depformer + ~400 MB of
-baked fp32 tables and KV caches) and settles around 3.2 GB. On an 8 GB phone that leaves little head
-room — close other apps, or the kernel's low-memory killer may take the process mid-run.
+The process holds the 3.0 GB fp32 temporal graph, 3×164 MB of depformer graphs, baked fp32 tables
+and KV caches. On an 8 GB phone that leaves little headroom. Close other apps, or the kernel's
+low-memory killer may take the process mid-run.
 
 ## Validation
 

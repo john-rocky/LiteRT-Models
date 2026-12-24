@@ -14,7 +14,7 @@ import kotlin.math.hypot
  *
  * Pure CNN encoder-decoder (bilinear upsample, the only GPU re-authoring being align_corners=True->False).
  * The output is a "TP map": channel 0 = line-center heatmap, channels 1..4 = start/end displacement. The
- * decode (sigmoid + 3x3 NMS + displacement -> endpoints) runs here. ~2 ms / 512x512 on a Pixel 8a, fully GPU.
+ * decode (sigmoid + 3x3 NMS + displacement -> endpoints) runs here. The model runs fully on the Pixel 8a GPU with 512x512 input.
  */
 class MlsdDetector(ctx: Context) : Closeable {
 

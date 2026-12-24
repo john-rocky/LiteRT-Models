@@ -14,7 +14,7 @@ import java.io.File
  * Pure CNN. Two numerically-exact GPU re-authorings: the global `AdaptiveAvgPool2d(1)` -> `mean(3).mean(2)`,
  * and the ResNet stem `MaxPool2d(3,s2,p1)` (which pads with -inf -> a `PADV2` the Mali delegate won't
  * delegate) -> zero-pad + valid max-pool (exactly equal since the pool follows a ReLU, inputs >= 0).
- * ~2 ms / 224x224 on a Pixel 8a; device output == PyTorch (corr 1.0, top-1 match).
+ * On a Pixel 8a with 224x224 input, device output matches PyTorch (corr 1.0, top-1 match).
  */
 class PlacesClassifier(ctx: Context) : Closeable {
 

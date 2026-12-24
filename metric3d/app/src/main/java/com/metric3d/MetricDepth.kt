@@ -13,7 +13,7 @@ import java.io.File
  *
  * The DINOv2 ViT-S encoder + RAFT-DPT decoder run entirely on the GPU (CompiledModel / ML Drift):
  * the RAFT convex upsample is re-authored as a depth-to-space ZeroStuffConvT2d and GELU as the
- * accurate tanh approximation so every op is Mali-compatible. ~44 ms / inference on a Pixel 8a.
+ * accurate tanh approximation so every op is Mali-compatible.
  *
  * Metric scale note: the model outputs depth for a canonical camera (focal 1000 at the canonical
  * resolution). For a calibrated camera, multiply by (fx / 1000) — the de-canonical transform — using

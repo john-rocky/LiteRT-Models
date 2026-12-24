@@ -18,14 +18,6 @@
    ]
   },
   "t_grid_matches_fixture": true,
-  "seconds": {
-   "matting": 51.174050726,
-   "dinov3": 192.946556648,
-   "vae": 32.09659696,
-   "denoiser": 256.291356812,
-   "octree": 14.581956845,
-   "gaussian_decoder": 22.234032242
-  },
   "handoff": "host",
   "kind": "parity",
   "status": "done",
@@ -39,7 +31,6 @@
    "gpu_priority": "default",
    "dis_floor": 8
   },
-  "wall_s": 570.525111994,
   "summary": "27 arrays"
  },
  "matting": {

@@ -9,7 +9,7 @@ CompiledModel GPU**. The dense complement to the 5-point [YuNet](../yunet/) dete
 | | |
 |---|---|
 | nodes on GPU | **333 / 333** LITERT_CL (full residency) |
-| inference | **~4 ms** (256×256) |
+| input | 256×256 |
 | fp16 size | 33.6 MB |
 | accuracy | device-vs-PyTorch SimCC corr **0.9995**, 98 landmarks |
 

@@ -378,22 +378,6 @@ def harness_s26(p: dict, s: dict) -> str:
             "folder) and the other forms measured for the conversion's speed comparison.")
 
 
-def harness_p11p(p: dict, s: dict) -> str:
-    r = s["run"]
-    snip = J(p["ship"][0] / "snippet" / "DONE.json")
-    check(snip["status"] == "DONE" and "cos vs the reference feature1" in snip["snippet"], "Pixel: snippet run")
-    cos = re.search(r"cos vs the reference feature1 ([0-9.]+)", snip["snippet"])[1]
-    alpha = re.search(r"alpha \d+ values, min [0-9.]+ max [0-9.]+ mean ([0-9.]+)", snip["snippet"])[1]
-    g = J(K / "device/results/p11p/G/e2e_cool/e2e_cool.0.json")
-    return ("Harness: the same app, files and plan as the Galaxy S26 record, without a cool wait (thermal status "
-            f"{r['thermal_start']} at the photo's start, {r['thermal_end']} at its end). Not rows here: the parity "
-            "plan; the Kotlin blocks of this repo's card and of the DINOv3 repo's card, run as written in the same device run "
-            f"(plan snippet: BiRefNet on the CPU, mean alpha {alpha}; the DINOv3 graphs on the GPU, cosine {cos} "
-            "against the author's encoder output); the conversion's form G (the "
-            "same files except den_joint_mid at attention query chunk 512: "
-            f"{g['total']:.1f} s for its one photo on this phone) and the repo's first form.")
-
-
 PHONES = [
     {"slug": "galaxy-s26", "device": "Galaxy S26 (SM-S942Q)", "header_device": "SM-S942Q",
      "soc": "Qualcomm SM8850 (Adreno GPU, Hexagon v81 HTP)", "label": "galaxy-s26-idol-app",
@@ -407,15 +391,6 @@ PHONES = [
      "warm": (K / "device/results/s26/H_warm", "e2e_armchair", 4),
      "thermal": K / "contract/c_s26_H_cool_thermal.json",
      "harness": harness_s26},
-    {"slug": "pixel-11-pro", "device": "Pixel 11 Pro", "header_device": "Pixel 11 Pro",
-     "soc": "Google Tensor G6", "label": "pixel-11-pro-idol-app",
-     "ladder_device": "Pixel 11 Pro, the app",
-     "ship": (K / "device/results/p11p/H", "e2e_cool", 0),
-     "install_holds": [K / "device/results/p11p/H"],
-     "a": K / "contract/a_armchair_p11p_H.json",
-     "b": {"armchair": (K / "contract/b_armchair_p11p_H.json", K / "device/results/p11p/H/e2e_cool/e2e_cool.0.ply")},
-     "warm": None,
-     "harness": harness_p11p},
 ]
 
 

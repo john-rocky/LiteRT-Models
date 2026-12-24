@@ -3,7 +3,7 @@
 Real-time **portrait matting** running fully on the **LiteRT `CompiledModel` GPU**
 delegate. [MODNet](https://arxiv.org/abs/2011.11961) (AAAI 2022) predicts a **soft
 alpha matte** for a person — no trimap, no green screen — for background
-blur/replace (video calls, virtual backgrounds). ~79 ms/frame on a Pixel 8a.
+blur/replace (video calls, virtual backgrounds). Runs on the Pixel 8a GPU.
 
 - **Model:** [ZHKKKe/MODNet](https://github.com/ZHKKKe/MODNet) · Apache-2.0 · MobileNetV2 backbone
 - **Input:** `[1, 3, 512, 512]` NCHW, RGB, normalized to `[-1, 1]` (`(x/255 - 0.5)/0.5`)

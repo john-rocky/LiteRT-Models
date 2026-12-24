@@ -2,7 +2,7 @@
 
 Identify **1081 plant species** from a photo, fully on the LiteRT `CompiledModel`
 GPU. A [PlantNet-300K](https://github.com/plantnet/PlantNet-300K) (NeurIPS 2021)
-ResNet18 — the first fine-grained classifier in this zoo. ~16 ms/frame on a Pixel 8a.
+ResNet18 — the first fine-grained classifier in this zoo. Runs on the Pixel 8a GPU.
 
 - **Model:** [cpoisson/plantnet300k-resnet18](https://huggingface.co/cpoisson/plantnet300k-resnet18) · Apache-2.0
 - **Input:** `[1, 3, 224, 224]` NCHW, RGB, ImageNet-normalized

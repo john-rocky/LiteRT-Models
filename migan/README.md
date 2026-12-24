@@ -9,7 +9,7 @@ GPU**. A mobile-designed StyleGAN-style generator (separable convs, nearest-upsa
 | | |
 |---|---|
 | nodes on GPU | **509 / 509** LITERT_CL (full residency) |
-| inference | **~6 ms** (512×512) |
+| input | 512×512 |
 | fp16 size | 16.3 MB |
 | accuracy | device-vs-PyTorch corr **0.99998**, no NaN |
 

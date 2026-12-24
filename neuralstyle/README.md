@@ -9,7 +9,7 @@ GPU**. Four styles (**candy / mosaic / rain_princess / udnie**), each a **3.5 MB
 | | |
 |---|---|
 | nodes on GPU | **350 / 350** LITERT_CL (full residency) |
-| inference | **~9 ms** (256×256) |
+| input | 256×256 |
 | fp16 size | 3.5 MB per style |
 | accuracy | device-vs-PyTorch corr **0.9998–0.9999** (all 4 styles) |
 

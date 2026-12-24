@@ -2,8 +2,7 @@
 
 [Mimi](https://huggingface.co/kyutai/mimi) (the Kyutai/Moshi streaming neural codec, 24 kHz, 12.5 Hz
 frame rate) running on-device. The heavy **SEANet convolutional halves run on the LiteRT
-CompiledModel GPU** (ML Drift); the two 8-layer Transformers and the split RVQ run on CPU. A 2 s clip
-round-trips **faster than real-time** on a Pixel 8a.
+CompiledModel GPU** (ML Drift); the two 8-layer Transformers and the split RVQ run on CPU.
 
 The demo app round-trips a bundled clip and plays **original vs. reconstructed** so you can A/B by ear.
 
@@ -17,7 +16,7 @@ The demo app round-trips a bundled clip and plays **original vs. reconstructed**
 | **dec_tx** (upsample + decoder-transformer) | CPU | XNNPACK |
 | **deconly** (features → audio) | GPU | `220/220` LITERT_CL |
 
-encode ≈ 0.49 s · decode ≈ 0.18 s for a 2 s clip → **RTF ≈ 0.35** (faster than real-time).
+The Pixel 8a round-tripped a 2-second clip.
 Reconstruction sits at the codec's own quality floor (device-vs-input corr 0.935 = the PyTorch Mimi
 reference). Codes: 32 × 25 = **800 ints** for 2 s.
 
@@ -71,7 +70,7 @@ audio →[GPU enc_conv]→ feat →[CPU enc_tx]→ emb →[CPU RVQ.encode]→ co
    ./scripts/install_to_device.sh <dir-with-the-files>
    ```
    (The 4 tflites + 69 MB `mimi_rvq.bin` are too big to bundle; `test_audio.bin` is bundled.)
-3. Launch **Mimi Codec** — it compiles the GPU shaders (~10 s first launch), round-trips, and plays.
+3. Launch **Mimi Codec** — it compiles the GPU shaders on first launch, round-trips, and plays.
 
 ## Conversion
 

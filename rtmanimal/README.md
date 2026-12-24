@@ -9,7 +9,7 @@ keypoints** (eyes, nose, neck, tail root, and the four limbs' shoulder/hip → e
 | | |
 |---|---|
 | nodes on GPU | **333 / 333** LITERT_CL (full residency) |
-| inference | **~5 ms** (256×256) |
+| input | 256×256 |
 | fp16 size | 27.5 MB |
 | accuracy | device-vs-PyTorch SimCC corr **0.999**, 17/17 keypoints |
 

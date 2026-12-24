@@ -13,7 +13,7 @@ at FP32 (two images each, the two settings taking turns in one session). iris-3b
 
 <img src="docs/app_pixel8a.png" width="300" alt="The app on a Pixel 8a after generating an image from an English prompt">
 
-*"a cozy wooden cabin in a snowy pine forest at night, warm light in the windows", seed 7, made in the app on a Pixel 8a in 508.3 s (its first image after the install, with the screen being recorded).*
+*"a cozy wooden cabin in a snowy pine forest at night, warm light in the windows", seed 7, made in the app on a Pixel 8a (its first image after the install, with the screen being recorded).*
 
 A 13.6 s video of this run (prompt, Generate, image; the middle sped up) is in the [model card's Demo section](https://huggingface.co/litert-community/iris-3b-Turbo-LiteRT#demo).
 
@@ -24,7 +24,7 @@ A 13.6 s video of this run (prompt, Generate, image; the middle sped up) is in t
 | Graphs | 20 LiteRT graphs, 12.87 GB: fp16 weights (`DEQUANTIZE`) with fp32 activations; largest 909 MB. The int8 setting swaps six of them for int8-weight graphs (2.43 GB) |
 | On the phone | 24 files, 13.7 GB (graphs, bf16 embedding table, host tensors, tokenizer, config); 11.3 GB with the int8 setting |
 | Output | 768 × 768: the smallest of the sizes tried with the upstream PyTorch pipeline (256², 512², 768², 1024²) that comes out clean; 512² and 256² break up |
-| First image in this app | Galaxy S26: 212.6 s (text encoder 27.2 s compile + 2.2 s run, adapter 5.6 + 0.9 s, DiT 100.1 s compile + 74.4 s run, closing graphs 1.6 s). Pixel 8a: 468.8 s (38.0 + 5.6 s, 5.1 + 2.0 s, 267.1 + 141.5 s, closing 7.8 s). Each the app's first image after the install, thermal status 0 at the start |
+| First image in this app | Galaxy S26: 212.6 s (text encoder 27.2 s compile + 2.2 s run, adapter 5.6 + 0.9 s, DiT 100.1 s compile + 74.4 s run, closing graphs 1.6 s). The app's first image after the install, thermal status 0 at the start. The Pixel 8a also generated its first image after install. |
 | Quality vs PyTorch | all-fp32 upstream pipeline, same noise, 3 prompts, through this app's Generate path: Galaxy S26 106.84 / 74.02 / 72.57 dB PSNR, SSIM ≥ 0.99999; Pixel 8a 106.76 / 70.92 / 73.09 dB, SSIM 1.0 |
 | Int8 setting (Galaxy S26) | the apple prompt in 132.6 s and 128.3 s against 201.2 s and 264.0 s at FP32, the settings taking turns in one session through the app's `BenchActivity` (measured 2026-10-31); 12 prompts, 40 yes/no questions about what each asks for, answered by Qwen3-VL-4B-Instruct from the image: 39 pass, as with the all-fp32 images; the images differ (PSNR 12.8–27.6 dB vs the all-fp32 image). Not measured on the Pixel 8a |
 
@@ -93,9 +93,8 @@ for some prompts). On the 12 prompts tested, the int8 transformer setting kept w
 its Galaxy S26 images answered 39 of the 40 yes/no questions like the all-fp32 images did, at
 12.8–27.6 dB PSNR against them (the same seed gives a different picture).
 
-Memory: on a Pixel 8a, free memory (MemAvailable) was 3.6–3.8 GiB before an image and
-288–444 MiB at its lowest during one, and Android's low-memory killer closed 116–169 other
-processes during each image (never this app). The app reads MemAvailable every 200 ms and, when
+On the Pixel 8a, Android's low-memory killer closed other processes during generation.
+The app stayed open. The app reads MemAvailable every 200 ms and, when
 it falls below 200,000 kB (about 195 MiB), stops before the next graph and says so instead of being
 closed by Android.
 Close other apps before generating on a phone with that little free memory.

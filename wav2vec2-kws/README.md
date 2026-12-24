@@ -12,12 +12,12 @@ rides the GPU delegate.
 
 ## On-device (Pixel 8a, Tensor G3 — verified)
 
-| graph | nodes on GPU | time |
-|---|---|---|
-| **frontend** (waveform → features) | `134/134` LITERT_CL | ~2 ms |
-| **head** (features → logits) | `893/893` LITERT_CL | ~17 ms |
+| graph | nodes on GPU |
+|---|---|
+| **frontend** (waveform → features) | `134/134` LITERT_CL |
+| **head** (features → logits) | `893/893` LITERT_CL |
 
-End-to-end ~19 ms for a 1 s clip (**RTF ≈ 0.02**). Validated on real speech (macOS `say` of all 10
+End-to-end validation with 1-second clips used real speech (macOS `say` of all 10
 keywords → 10/10 correct; device-vs-CPU logits corr 0.9995).
 
 ## Why two graphs (and how it splits)
@@ -61,7 +61,7 @@ fp16-exact on the GPU (no CPU fallback).
    ./scripts/install_to_device.sh <dir-with-the-tflites>
    ```
    (The 9 MB + 181 MB tflites are too big to bundle; `test_audio.bin` is bundled.)
-3. Launch **Wav2Vec2 KWS** — it compiles the GPU shaders (~10 s first launch), classifies the bundled
+3. Launch **Wav2Vec2 KWS** — it compiles the GPU shaders on first launch, classifies the bundled
    clip, then the Record button captures 1 s from the mic and classifies it.
 
 ## Conversion

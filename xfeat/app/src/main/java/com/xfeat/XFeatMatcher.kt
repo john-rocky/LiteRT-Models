@@ -11,7 +11,7 @@ import kotlin.math.sqrt
 
 /**
  * XFeat (CVPR 2024, Apache-2.0) local feature extraction on the LiteRT CompiledModel GPU —
- * fully GPU (72/72 LITERT_CL, ~0.4 ms/frame on a Pixel 8a). Host: per-image normalization,
+ * fully GPU (72/72 LITERT_CL on a Pixel 8a). Host: per-image normalization,
  * keypoint decode (8x8-cell logits + dustbin), descriptor bilinear sampling, and
  * mutual-nearest-neighbor matching.
  */

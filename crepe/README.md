@@ -8,7 +8,7 @@ frame[1,1024] (16 kHz, per-frame zero-mean/unit-var) --[GPU CNN]--> activations[
 
 ## On-device (Pixel 8a, Tensor G3 — verified)
 
-CNN **49/49** nodes on the LiteRT GPU delegate (`LITERT_CL`), **1 partition** (single graph, no CPU fallback); ~75 ms/frame (full model); self-test (synthesized 440 Hz sine) → **A4, 440.4 Hz**. fp16 tflite-vs-PyTorch corr **1.000000**.
+CNN **49/49** nodes on the LiteRT GPU delegate (`LITERT_CL`), **1 partition** (single graph, no CPU fallback); self-test (synthesized 440 Hz sine) → **A4, 440.4 Hz**. fp16 tflite-vs-PyTorch corr **1.000000**.
 
 ## Model
 

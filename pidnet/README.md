@@ -3,7 +3,7 @@
 Real-time **semantic segmentation** running fully on the **LiteRT `CompiledModel`
 GPU** delegate. [PIDNet-S](https://arxiv.org/abs/2206.02066) (CVPR 2023) segments a
 road scene into the **19 Cityscapes classes** (road, sidewalk, building, car,
-person, sky, …) at ~17 FPS on a Pixel 8a.
+person, sky, …) on a Pixel 8a.
 
 - **Model:** [XuJiacong/PIDNet](https://github.com/XuJiacong/PIDNet) · MIT · 78.8% mIoU (Cityscapes val)
 - **Input:** `[1, 3, 1024, 1024]` NCHW, RGB, ImageNet-normalized

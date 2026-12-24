@@ -13,7 +13,7 @@ each graph contributes one stem. The **STFT runs inside the GPU graph** (windowe
 | | |
 |---|---|
 | nodes on GPU | **23 974 / 23 974** LITERT_CL (full residency, 1 partition — largest graph in this zoo) |
-| inference | **~4.5 s** per 12.06 s chunk per stem-graph (bandwidth-bound) |
+| inference | 12.06-second chunk per stem-graph (bandwidth-bound) |
 | fp16 size | 16.1 MB × 3 graphs |
 | accuracy | device-vs-PyTorch waveform corr **0.99987** (dialog 0.9999 / effect 0.9989 / music 0.9998) |
 

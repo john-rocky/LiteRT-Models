@@ -264,8 +264,8 @@ class GraphPool(
             event("evict", v, avail, est + reserveKb, "for" to name)
             val freed = footprintKb[v]
             release(v)
-            // A closed graph can return its GPU memory a few seconds late (Pixel 11 Pro, PowerVR: MemAvailable rose
-            // from 1.6 to 8.9 GB within 8 s of the closes); without this wait the loop closed every resident graph.
+            // On the Pixel 11 Pro’s PowerVR GPU, memory from a closed graph can become available after a delay.
+            // Without the wait, the eviction loop closed every resident graph.
             if (freed != null && freed > 0) awaitAvailable(avail + freed / 2, MAX_WAIT_EVICT_MS)
         }
     }

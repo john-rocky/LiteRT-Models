@@ -9,7 +9,7 @@ classification (it answers *what kind of place* a photo is). Runs **fully on the
 | | |
 |---|---|
 | nodes on GPU | **61 / 61** LITERT_CL (full residency) |
-| inference | **~2 ms** (224×224) |
+| input | 224×224 |
 | fp16 size | 22.8 MB |
 | accuracy | On the beach photo the sample bundled before, device-vs-PyTorch corr was **1.0** and both ranked "beach" first. On a Galaxy S26, the app ranked "beach" first on the current bundled picture. |
 

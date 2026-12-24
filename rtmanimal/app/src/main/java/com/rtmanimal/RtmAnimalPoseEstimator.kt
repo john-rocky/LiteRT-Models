@@ -11,7 +11,7 @@ import java.io.File
  *   image[1,3,256,256] (mmpose mean/std) -> simcc_x[1,17,512], simcc_y[1,17,512]
  *
  * Top-down: a square animal crop in, 17 AP-10K keypoints out, decoded by argmax over each 1D x/y SimCC
- * (bins = pixels x split=2). ~5 ms on a Pixel 8a, fully GPU. Output[0] is simcc_x, output[1] is simcc_y.
+ * (bins = pixels x split=2). Runs fully on the Pixel 8a GPU. Output[0] is simcc_x, output[1] is simcc_y.
  */
 class RtmAnimalPoseEstimator(ctx: Context, accelerator: Accelerator = Accelerator.GPU) : Closeable {
 

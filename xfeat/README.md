@@ -10,7 +10,7 @@ stitching, SLAM and image registration.
 | | |
 |---|---|
 | nodes on GPU | **72 / 72** LITERT_CL (full residency, 1 partition) |
-| inference | **~0.4 ms** per 640×480 image |
+| input | 640×480 image |
 | fp16 size | 1.4 MB |
 | accuracy | device-vs-PyTorch corr **0.9999** |
 
