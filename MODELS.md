@@ -93,7 +93,7 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [Bonsai Image 4B](bonsai_image/) | Text-to-image (ternary DiT, CPU) | Galaxy S26 (CPU) | 23.5 s per 256×256 image (app, 4 steps, 2026-10-09) | [🤗 HF](https://huggingface.co/litert-community/Bonsai-Image-ternary-4B) |
 | [iris-3b Turbo](#iris-3b-turbo) | Text-to-image (pixel-space DiT, GPU) | Galaxy S26 | 212.6 s per 768×768 image (app, 4 steps, first image after the install, 2026-10-21) | [🤗 HF](https://huggingface.co/litert-community/iris-3b-Turbo-LiteRT) |
 | [Idol](#idol-speridlabsidol--idol-turbo) | Image to 3D Gaussian splat (GPU; background removal on the CPU) | Galaxy S26 | 158 s per photo (app, 5 steps, 65,536 Gaussians, first photo after start on a cool phone; 329–351 s on a phone already warm; the first release's 262,144-Gaussian form, also in the repo: 267 s, 2026-11-10) | [🤗 HF](https://huggingface.co/litert-community/Idol) |
-| [MoGe-2 ViT-S](#moge-2-vit-s) | Monocular geometry (points, normals, depth) | Pixel 8a | ~522 ms | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v3/moge.tflite) |
+| [MoGe-2 ViT-S](#moge-2-vit-s) | Monocular geometry (points, normals, depth) | Pixel 8a | ~522 ms | Not public at the moment |
 | [Depth Anything 3 Small](#depth-anything-3-vit-s-small) | Monocular depth | Pixel 8a | ~1.8 s/image | [🤗 HF](https://huggingface.co/mlboydaisuke/Depth-Anything-3-Small-LiteRT) |
 | [Metric3D v2 ViT-S](#metric3d-v2-vit-s) | Metric depth | Pixel 8a | ~44 ms | [🤗 HF](https://huggingface.co/mlboydaisuke/Metric3D-v2-LiteRT) |
 | [TIPSv2-B/14 DPT](#tipsv2-b14-dpt-depth-normals-segmentation) | Depth + normals + segmentation | Pixel 8a | ~0.9 s/image | [🤗 HF](https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT) |
@@ -1729,9 +1729,11 @@ MoGe-2 (CVPR'25 Oral): Accurate monocular geometry estimation from a single imag
 
 Converted via **litert-torch** with five GPU-compat patches: DINOv2 attention rewrite (4D slice instead of 5D stack+unbind), encoder output add instead of stack+sum, baked position embeddings (eliminates GATHER_ND from bicubic interpolation), replicate→zeros Conv2d padding, and bicubic→bilinear interpolation.
 
+Our converted MoGe-2 files are not public at the moment: on December 11, 2026 the authors of [MoGe-2](https://huggingface.co/Ruicheng/moge-2-vits-normal) changed the license of their weights to CC BY-NC-SA 4.0 (non-commercial use only).
+
 | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
-| [moge.tflite](https://github.com/john-rocky/LiteRT-Models/releases/download/v3/moge.tflite) | 136 MB | Float32 [1, 3, 448, 448] NCHW | Points [1,448,448,3] + Normal [1,448,448,3] + Mask [1,448,448,1] + Scale [1,1,1,1] | [microsoft/MoGe](https://github.com/microsoft/MoGe) | [MIT](https://github.com/microsoft/MoGe/blob/main/LICENSE) (DINOv2: Apache-2.0) | [moge/](moge/) |
+| moge.tflite (not public at the moment) | 136 MB | Float32 [1, 3, 448, 448] NCHW | Points [1,448,448,3] + Normal [1,448,448,3] + Mask [1,448,448,1] + Scale [1,1,1,1] | [microsoft/MoGe](https://github.com/microsoft/MoGe) | [MIT](https://github.com/microsoft/MoGe/blob/main/LICENSE) (DINOv2: Apache-2.0) | [moge/](moge/) |
 
 **Preprocessing**: RGB normalized to 0-1 (divide by 255). NCHW planar layout. The DINOv2 encoder applies ImageNet normalization internally.
 

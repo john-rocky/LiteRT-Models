@@ -2,6 +2,8 @@
 
 Monocular 3D geometry estimation using MoGe-2 (CVPR'25 Oral) with LiteRT CompiledModel GPU.
 
+Our converted MoGe-2 files are not public at the moment: on December 11, 2026 the authors of [MoGe-2](https://huggingface.co/Ruicheng/moge-2-vits-normal) changed the license of their weights to CC BY-NC-SA 4.0 (non-commercial use only).
+
 ## Features
 
 - **Affine 3D point map, surface normals, depth, and metric scale** from a single image
@@ -11,7 +13,7 @@ Monocular 3D geometry estimation using MoGe-2 (CVPR'25 Oral) with LiteRT Compile
 
 ## Setup
 
-1. Download model from [Releases](https://github.com/john-rocky/LiteRT-Models/releases/tag/v3):
+1. The app needs this model file, which is not public at the moment:
    - `moge.tflite` (136 MB)
 2. Push to device (too large for APK assets):
    ```bash
