@@ -1,0 +1,6 @@
+.gradle/
+build/
+local.properties
+*.apk
+app/src/main/assets/models/*.tflite
+app/src/main/assets/models/characters.json

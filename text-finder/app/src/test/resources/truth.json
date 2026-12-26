@@ -1,0 +1,145 @@
+{
+ "01_wifi.png": [
+  "Guest Wi-Fi",
+  "Network: Lobby-Guest",
+  "Password: sunflower-42"
+ ],
+ "02_lostcat.jpg": [
+  "LOST CAT",
+  "Grey tabby, named Pepper",
+  "Please call 555-0142"
+ ],
+ "03_room.png": [
+  "Room 2B is closed",
+  "Monday, 9:00 to 11:00 AM",
+  "Please use Room 3A instead."
+ ],
+ "04_bikes.jpg": [
+  "Bike Repair Day",
+  "Saturday 10 AM to 2 PM",
+  "Free tune-ups"
+ ],
+ "05_parking.png": [
+  "Visitor Parking",
+  "Spaces 14 to 20",
+  "Max 2 hours"
+ ],
+ "06_plants.jpg": [
+  "Please water me",
+  "Twice a week",
+  "Not on Sundays"
+ ],
+ "07_printer.png": [
+  "Printer out of order",
+  "Use the one on floor 3",
+  "Code: 7710"
+ ],
+ "08_lockers.jpg": [
+  "Locker 48",
+  "Combination: 3 - 19 - 27"
+ ],
+ "09_choir.png": [
+  "Choir practice",
+  "Thursdays at 7 PM",
+  "Hall B"
+ ],
+ "10_recycle.jpg": [
+  "Paper only",
+  "No plastic bags",
+  "Pickup on Tuesday"
+ ],
+ "11_yoga.png": [
+  "Morning Yoga",
+  "Mats provided",
+  "Room 5, 7:30 AM"
+ ],
+ "12_keys.jpg": [
+  "Spare keys",
+  "Top drawer, left side"
+ ],
+ "13_label1.png": [
+  "FRAGILE",
+  "This side up",
+  "Box 3 of 5"
+ ],
+ "14_label2.jpg": [
+  "Kitchen",
+  "Plates and bowls",
+  "Box 2 of 5"
+ ],
+ "15_slide1.png": [
+  "Quarterly plan",
+  "Ship the beta in May",
+  "Hire two designers"
+ ],
+ "16_slide2.jpg": [
+  "Next steps",
+  "Fix the login bug",
+  "Write the release notes"
+ ],
+ "17_screen1.png": [
+  "Your code is 482913",
+  "It expires in 10 minutes."
+ ],
+ "18_screen2.jpg": [
+  "Meeting moved",
+  "New time: 3:30 PM",
+  "Same room"
+ ],
+ "19_menu.png": [
+  "Soup of the day",
+  "Tomato and basil",
+  "Bread on the side"
+ ],
+ "20_hours.jpg": [
+  "Opening hours",
+  "Mon to Fri 8 AM to 6 PM",
+  "Closed on weekends"
+ ],
+ "21_lost.png": [
+  "Found: blue umbrella",
+  "Ask at the desk"
+ ],
+ "22_quiet.jpg": [
+  "Quiet please",
+  "Exam in progress"
+ ],
+ "23_dog.png": [
+  "Dog walker wanted",
+  "Two walks a day",
+  "Call 555-0187"
+ ],
+ "24_sale.jpg": [
+  "Garage sale",
+  "Sunday from 9 AM",
+  "Books, lamps, chairs"
+ ],
+ "25_water.png": [
+  "Water off",
+  "Wednesday 1 PM to 4 PM",
+  "Sorry for the trouble"
+ ],
+ "26_class.jpg": [
+  "Math club",
+  "Room 12 after lunch",
+  "Everyone welcome"
+ ],
+ "27_box.png": [
+  "Return to sender",
+  "Order 55-2071"
+ ],
+ "28_fridge.jpg": [
+  "Label your food",
+  "Fridge is cleaned",
+  "every Friday"
+ ],
+ "29_door.png": [
+  "Please knock",
+  "Recording in studio"
+ ],
+ "30_tickets.jpg": [
+  "Ticket 0093",
+  "Row F, seat 12",
+  "Gate opens 6 PM"
+ ]
+}

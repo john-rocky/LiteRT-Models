@@ -1,0 +1,8 @@
+<resources>
+    <color name="paper">#F6F8F7</color>
+    <color name="ink">#16211D</color>
+    <color name="soft">#586660</color>
+    <color name="edge">#CFD8D3</color>
+    <color name="accent">#0B6B57</color>
+    <color name="found">#FFE48A</color>
+</resources>

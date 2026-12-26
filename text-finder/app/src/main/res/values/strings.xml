@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Text Finder</string>
+    <string name="choose_photos">Choose photos</string>
+    <string name="checking_models">Checking model files…</string>
+    <string name="ready">Choose photos, then search the text in them.</string>
+    <string name="reading">Reading %1$s…</string>
+    <string name="read_time">Read time: %1$.1f ms</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="no_text">No text found</string>
+    <string name="reading_failed">Could not read %1$s: %2$s</string>
+    <string name="run_saved">Run saved: %1$s</string>
+    <string name="run_failed">Run failed: %1$s</string>
+    <string name="complete">Reading complete.</string>
+    <string name="photo_description">Photo with detected text line boxes</string>
+    <string name="empty_inputs">No PNG or JPG files in filesDir/inputs/.</string>
+    <string name="search_hint">Search text in photos</string>
+    <string name="back_to_pile">All photos</string>
+    <string name="pile_reading">Reading %1$d / %2$d · %3$.1f s</string>
+    <string name="pile_complete">%1$d photos read in %2$.1f s</string>
+    <string name="pile_errors">%1$s · %2$d failed</string>
+    <string name="no_match">No photo has this text</string>
+    <string name="found_one">Found in 1 of %1$d photos</string>
+    <string name="pile_read_time">Read in %1$.1f s</string>
+    <string name="on_device">On device · no network</string>
+    <string name="tile_pending">%1$s, waiting to be read</string>
+    <string name="tile_read">%1$s, %2$d lines read</string>
+    <string name="tile_failed">%1$s, could not read</string>
+</resources>

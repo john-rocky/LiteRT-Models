@@ -1,0 +1,6 @@
+The five model files in this folder are PP-OCRv6 Small by PaddlePaddle, converted to LiteRT.
+
+Converted models: https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT/tree/a9b2febf2022fdd48ac2b5522115d6db3f8e214e
+Original models: https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_safetensors
+                 https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors
+License: Apache License 2.0, see LICENSE.txt in this folder.
