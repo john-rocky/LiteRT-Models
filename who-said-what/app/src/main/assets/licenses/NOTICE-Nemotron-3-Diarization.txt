@@ -1,0 +1,40 @@
+Nemotron-3-Diarization-LiteRT — notice of origin
+
+Origin
+  Model:     nvidia/Nemotron-3-Diarization (NVIDIA), https://huggingface.co/nvidia/Nemotron-3-Diarization
+  Revision:  f667ed73aee57d40cc39428eb768b4fd87a0a29e
+  Weights:   model.safetensors, 396,954,592 bytes,
+             sha256 c074d86335b3b794f8fa5edc25594558f128bdb3914d27806a3a5a2e44963cb6
+             (the same file at revision a435e9867d79e789e90053f9b6d6834053af564a)
+  License:   OpenMDW License Agreement, version 1.1 (OpenMDW-1.1); the agreement is in LICENSE.
+  The upstream repository carries no copyright line beyond its license statement; none is added here.
+
+What this repository contains
+  The model re-expressed as LiteRT graphs for the CompiledModel runtime, the host code that runs them, and the
+  scripts that produced and checked them:
+    nemotron3_diar_frontend.tflite                   mel -> chunk embeddings (float32)
+    nemotron3_diar_encoder_low_latency_fp16.tflite   encoder + head, streaming (fixed T = 541)
+    nemotron3_diar_encoder_offline_fp16.tflite       encoder + head, whole-file pass (fixed T = 684)
+    assets/                                          mel filter bank, window, silence embedding (float32)
+    conversion/                                      conversion, reference host, verification scripts
+    android/                                         Android sample app source
+
+What was changed relative to the origin
+  - The network graph was re-authored in plain PyTorch (conversion/nemotron3diar_model.py) from the transformers
+    implementation, for fixed input shapes. The checkpoint tensors are loaded unchanged (strict key map,
+    99,226,504 parameters).
+  - All 64 LayerNorms are computed in an algebraically equivalent form that keeps every intermediate within
+    float16 range (per row: scale by S = max(max|x| / 8, 1), normalize, divide eps by S^2).
+  - Rotary position tables and the attention bias are graph inputs; a row mask derived from the bias zeroes the
+    padding rows before the output convolution (equivalent to the end of the sequence in the original).
+  - Sigmoid, pooling and the speaker cache / FIFO (the streaming state) run as host code, ported from the
+    transformers implementation.
+  - The encoder weights are stored as float16 (ai-edge-quantizer FLOAT_CASTING; computation stays floating
+    point). Every checkpoint value is a bfloat16 value; 99.9945 % are exactly representable in float16 and the
+    rest change by at most 3.0e-8.
+  - No retraining, no fine-tuning, no integer quantization, no pruning.
+
+Toolchain
+  Python 3.12.13, torch 2.11.0, litert-torch 0.9.4 (litert-converter 0.4.0), ai-edge-quantizer 0.9.0,
+  ai-edge-litert 2.2.0, numpy 2.5.3; reference: transformers 5.18.0.dev0 at commit
+  4b28d51d0d5f17ec20c23a187d0475a8e68810c8. Android: LiteRT 2.2.0 (com.google.ai.edge.litert:litert).

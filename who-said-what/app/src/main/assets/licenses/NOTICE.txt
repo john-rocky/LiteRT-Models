@@ -1,0 +1,29 @@
+Who Said What: what comes from others
+
+Two models by NVIDIA, each under the OpenMDW License Agreement, version 1.1 (OpenMDW-1.1.txt in this folder):
+
+  Nemotron-3-Diarization
+    Origin: https://huggingface.co/nvidia/Nemotron-3-Diarization
+    Files:  nemotron3_diar_frontend.tflite, nemotron3_diar_encoder_offline_fp16.tflite, frontend_mel128_257.bin,
+            hann400.bin and silence_embeds.bin, unchanged from
+            https://huggingface.co/litert-community/Nemotron-3-Diarization-LiteRT
+            at commit 0508a6a5a68ab9e87abeee8185760e3a10cb67d5.
+            Its own notice of origin is NOTICE-Nemotron-3-Diarization.txt in this folder.
+
+  Nemotron 3.5 ASR Streaming 0.6B
+    Origin: https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b
+    Files:  nemotron_asr_mel.tflite, nemotron_asr_pre.tflite, nemotron_asr_conformer_f16_cpu.tflite,
+            nemotron_asr_decoder_i8.tflite and tokenizer.json, unchanged from
+            https://huggingface.co/litert-community/nemotron-3.5-asr-streaming-0.6b
+            at commit 49c343350343bf659d72455c5eeea2786fc0882f.
+
+NVIDIA has not made, reviewed or endorsed this app.
+
+Code
+  The files under speech/ that name Google LLC come from the speech recognition sample of
+  https://github.com/google-ai-edge/litert-samples (Apache License 2.0) and were changed for this app.
+  LiteRT, the library that runs the models, is by Google (Apache License 2.0).
+
+The example
+  example.m4a is an invented meeting. Its four voices were made on a computer with Kokoro-82M (Apache License 2.0),
+  https://huggingface.co/hexgrad/Kokoro-82M.

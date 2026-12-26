@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+*.apk
+app/src/main/assets/models/
+app/src/main/assets/tokenizer.json
+app/src/main/assets/*.bin
