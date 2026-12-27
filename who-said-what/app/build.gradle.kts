@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.johnrocky.whosaidwhat"
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
         ndk { abiFilters += if (project.hasProperty("emulator")) "x86_64" else "arm64-v8a" }
     }
     androidResources { if (project.hasProperty("light")) ignoreAssetsPattern = "models" }

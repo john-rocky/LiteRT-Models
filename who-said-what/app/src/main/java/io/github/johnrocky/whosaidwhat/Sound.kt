@@ -16,6 +16,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.concurrent.CancellationException
+import kotlin.math.abs
 import kotlin.math.round
 
 /** A file with pictures, or with nothing the phone can play. */
@@ -81,6 +82,58 @@ class Sound(val file: File) : Closeable {
     @Synchronized
     override fun close() = source.close()
 
+    fun peaks(bars: Int): FloatArray {
+        val peaks = scanPeaks(bars) { false }
+        val scale = peaks.max().coerceAtLeast(1).toFloat()
+        return FloatArray(bars) { peaks[it] / scale }
+    }
+
+    internal fun waveform(stopped: () -> Boolean) = Waveform(samples, scanPeaks(Waveform.BINS, stopped))
+
+    internal fun waveRows(wave: Waveform, pieces: List<VoicePiece>, stopped: () -> Boolean): Map<Int, FloatArray> =
+        RandomAccessFile(file, "r").use { wave.rows(pieces, RATE, PeakReader(it, stopped)::peak) }
+
+    private fun scanPeaks(bars: Int, stopped: () -> Boolean): IntArray {
+        require(bars > 0)
+        return RandomAccessFile(file, "r").use {
+            val reader = PeakReader(it, stopped)
+            IntArray(bars) { i -> reader.peak(i * samples / bars, (i + 1L) * samples / bars) }
+        }
+    }
+
+    private inner class PeakReader(private val file: RandomAccessFile, private val stopped: () -> Boolean) {
+        private val bytes = ByteArray(256 * 1024)
+        private val pcm = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        private val buffer = ShortArray(pcm.capacity())
+        private var start = 0L
+        private var end = 0L
+
+        fun peak(from: Long, to: Long): Int {
+            var peak = 0
+            var at = from
+            while (at < to) {
+                if (at < start || at >= end) load(at)
+                val next = minOf(to, end)
+                for (i in (at - start).toInt() until (next - start).toInt()) {
+                    peak = maxOf(peak, abs(buffer[i].toInt()))
+                }
+                at = next
+            }
+            return peak
+        }
+
+        private fun load(at: Long) {
+            checkStopped(stopped)
+            start = at / buffer.size * buffer.size
+            val count = minOf(buffer.size.toLong(), samples - start).toInt()
+            file.seek(data + 2 * start)
+            file.readFully(bytes, 0, 2 * count)
+            pcm.rewind()
+            pcm.get(buffer, 0, count)
+            end = start + count
+        }
+    }
+
     companion object {
         private const val RATE = 16000
         private const val PROGRESS_NS = 100_000_000L
@@ -116,7 +169,8 @@ class Sound(val file: File) : Closeable {
                     }
                     "data" -> if (data < 0) {
                         data = start
-                        size = if (count == 0L || count == 0xFFFFFFFFL) length - start else minOf(count, length - start)
+                        size = if (count == 0L || count == 0xFFFFFFFFL) length - start else count
+                        require(size in 2..length - start && size % 2 == 0L) { error }
                         if (count == 0L || count == 0xFFFFFFFFL) break
                     }
                 }
@@ -148,6 +202,7 @@ class Sound(val file: File) : Closeable {
                         }
                     }
                     val size = (wav.filePointer - 44).toInt()
+                    if (size == 0) throw NoSound()
                     val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
                     header.put("RIFF".toByteArray()).putInt(size + 36).put("WAVEfmt ".toByteArray())
                     header.putInt(16).putShort(1).putShort(1).putInt(RATE).putInt(RATE * 2).putShort(2).putShort(16)

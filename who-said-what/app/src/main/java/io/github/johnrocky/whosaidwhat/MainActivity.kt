@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.net.Uri
@@ -16,7 +15,6 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.format.DateUtils
 import android.text.style.BackgroundColorSpan
-import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -34,38 +32,54 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
 import io.github.johnrocky.whosaidwhat.people.Activity
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CancellationException
 import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity(), Work.Listener {
+    private class Input(val uri: Uri, val go: Boolean = false, val test: Boolean = false, val example: File? = null)
+
+    private companion object {
+        var cleanedExamples = false
+    }
+
     private val store by lazy { Store(File(filesDir, "transcripts")) }
     private val home by lazy { findViewById<View>(R.id.home) }
     private val page by lazy { findViewById<View>(R.id.page) }
     private val note by lazy { findViewById<TextView>(R.id.note) }
-    private val band by lazy { findViewById<BandView>(R.id.band) }
-    private val people by lazy { findViewById<LinearLayout>(R.id.people) }
+    private val recording by lazy { findViewById<RecordingView>(R.id.recording) }
+    private val splitButton by lazy { findViewById<View>(R.id.split) }
     private val list by lazy { findViewById<ListView>(R.id.turns) }
+    private val nothing by lazy { findViewById<TextView>(R.id.nothing) }
     private val state by lazy { findViewById<TextView>(R.id.state) }
     private val playButton by lazy { findViewById<ImageButton>(R.id.play) }
 
     private var past = emptyList<Transcript>()
-    private var waiting: Uri? = null // chosen before the models were ready
+    private var waiting: Input? = null // chosen before the models were ready, or while another one waited for its tap
     private var ready = false
     private var preparing = false
     private var work: Work? = null
-    private var stopQuestion: AlertDialog? = null
+    private var input: Input? = null
+    private var started = false
+    private var stopping = false
+    private var dialog: AlertDialog? = null
 
     // What the page shows. [open] stays null while the words are still being written.
     private var open: Transcript? = null
     private var words = emptyList<Word>()
     private var names = emptyMap<Int, String>()
     private var turns = emptyList<Turn>()
+    private var pieces = emptyList<VoicePiece>()
     private var only: Int? = null
     private var now = -1 // the word being heard
     private var player: Player? = null
     private var sound: Sound? = null
+    private var wave: Waveform? = null
+    private var waveThread: Thread? = null
+    private var rowThread: Thread? = null
     private var touched = 0L
 
     /** The earphones were pulled out: the phone's own speaker must not go on with it. */
@@ -73,20 +87,26 @@ class MainActivity : ComponentActivity(), Work.Listener {
         override fun onReceive(context: Context, intent: Intent) = pause()
     }
 
-    private val choose = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) start(uri) }
+    private val choose = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) start(Input(uri)) }
 
-    override fun onCreate(saved: Bundle?) {
-        super.onCreate(saved)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         findViewById<View>(R.id.open).setOnClickListener { choose.launch(arrayOf("audio/*", "video/*")) }
         findViewById<View>(R.id.example).setOnClickListener { example() }
         findViewById<View>(R.id.back).setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         findViewById<View>(R.id.share).setOnClickListener { share() }
         findViewById<View>(R.id.stop).setOnClickListener { askToStop() }
-        playButton.setOnClickListener { if (player?.playing == true) pause() else playFrom(if (band.position < 0) 0f else band.position) }
-        band.onSeek = { if (open != null) playFrom(it) }
+        splitButton.setOnClickListener {
+            started = true
+            buttons()
+            work?.go()
+        }
+        playButton.setOnClickListener { if (player?.playing == true) pause() else playFrom(recording.position) }
+        recording.onChoose = ::choosePerson
+        recording.onSeek = ::seek
         list.adapter = lines
-        list.emptyView = findViewById(R.id.nothing)
+        list.emptyView = nothing
         list.setOnTouchListener { _, event -> if (event.action != MotionEvent.ACTION_UP) touched = System.currentTimeMillis(); false }
         findViewById<ListView>(R.id.past).apply {
             adapter = pastRows
@@ -94,18 +114,24 @@ class MainActivity : ComponentActivity(), Work.Listener {
             setOnItemLongClickListener { _, _, i, _ -> askToDelete(past[i]); true }
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = when {
-                work != null -> askToStop()
-                page.visibility == View.VISIBLE -> goHome()
-                else -> finish()
+            override fun handleOnBackPressed() {
+                when {
+                    work != null -> if (started) askToStop() else stopWork()
+                    page.visibility == View.VISIBLE -> goHome()
+                    else -> finish()
+                }
             }
         })
         if (store.clean()) tell("The last recording was not written down to its end. Open it again.")
+        if (!cleanedExamples) {
+            cacheDir.listFiles { file -> file.isFile && file.name.startsWith("example-") }?.forEach { it.delete() }
+            cleanedExamples = true
+        }
         shared().deleteRecursively()
         goHome()
         prepare()
         // Opened again from the list of recent apps, it still carries the recording of last time.
-        if (saved == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) take(intent)
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) take(intent)
     }
 
     override fun onStart() {
@@ -126,7 +152,9 @@ class MainActivity : ComponentActivity(), Work.Listener {
     }
 
     override fun onDestroy() {
+        dismissDialog()
         work?.stop()
+        waiting?.example?.delete()
         closeSound()
         super.onDestroy()
     }
@@ -151,47 +179,64 @@ class MainActivity : ComponentActivity(), Work.Listener {
                 preparing = false
                 ready = problem == null
                 note.text = if (problem == null) getString(R.string.privacy) else if (Work.isFull(problem)) Work.NO_SPACE else problem.message
-                waiting?.let { waiting = null; if (ready) start(it) }
+                waiting?.let { waiting = null; if (ready) start(it) else it.example?.delete() }
             }
         }
     }
 
     /** A recording shared from another app, or, for tests, a file of our own named in the call. */
     private fun take(intent: Intent) {
-        val uri = when (intent.action) {
-            @Suppress("DEPRECATION") // its replacement needs Android 13
-            Intent.ACTION_SEND -> intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-            Intent.ACTION_VIEW -> intent.data
-            else -> intent.getStringExtra("file")?.let { Uri.fromFile(File(filesDir, "inputs/${File(it).name}")) }
+        when (intent.action) {
+            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { start(Input(it)) }
+            Intent.ACTION_VIEW -> intent.data?.let { start(Input(it)) }
+            else -> intent.getStringExtra("file")?.let {
+                val uri = Uri.fromFile(File(filesDir, "inputs/${File(it).name}"))
+                start(Input(uri, go = intent.getBooleanExtra("go", false), test = true))
+            }
         }
-        intent.action = null
-        if (uri != null) start(uri)
     }
 
-    private fun start(uri: Uri) {
-        if (work != null) return tell("One recording at a time. Open it again when this one is written down.")
-        if (!ready) {
-            waiting = uri
-            return prepare()
+    private fun start(input: Input) {
+        if (work != null && started && !stopping) {
+            input.example?.delete()
+            return tell("One recording at a time. Open it again when this one is written down.")
+        }
+        dismissDialog()
+        if (work != null || !ready) {
+            waiting?.example?.delete()
+            waiting = input
+            // Nothing of the one on the page is written yet: the new one takes its place as soon as it has let go.
+            return if (work != null) stopWork() else prepare()
         }
         closeSound()
+        this.input = input
+        started = input.go
         open = null
         words = emptyList()
         names = emptyMap()
+        pieces = emptyList()
         only = null
-        turnPage(nameOf(uri))
-        band.pieces = emptyList()
-        band.position = -1f
+        val title = if (input.example != null) "Open day planning" else nameOf(input.uri)
+        turnPage(title)
+        recording.show(0f)
+        recording.visibility = View.GONE
         refresh()
-        work = Work(applicationContext, uri, nameOf(uri), store, this)
+        work = Work(applicationContext, input.uri, title, store, this)
+        state.text = ""
+        if (started) work?.go()
         buttons()
     }
 
     /** Half a minute of a made-up meeting, for somebody who has no recording at hand. */
     private fun example() = saving {
-        val file = File(cacheDir, "Open day planning.m4a")
-        assets.open("example.m4a").use { from -> file.outputStream().use { from.copyTo(it) } }
-        start(Uri.fromFile(file))
+        val file = File.createTempFile("example-", ".m4a", cacheDir)
+        try {
+            assets.open("example.m4a").use { from -> file.outputStream().use { from.copyTo(it) } }
+        } catch (e: IOException) {
+            file.delete()
+            throw e
+        }
+        start(Input(Uri.fromFile(file), example = file))
     }
 
     private fun saving(what: () -> Unit) = try {
@@ -201,6 +246,19 @@ class MainActivity : ComponentActivity(), Work.Listener {
     }
 
     private fun tell(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+
+    private fun showDialog(next: AlertDialog) {
+        dismissDialog()
+        dialog = next
+        next.setOnDismissListener { if (dialog === next) dialog = null }
+        next.show()
+    }
+
+    private fun dismissDialog() {
+        val shown = dialog
+        dialog = null
+        shown?.dismiss()
+    }
 
     private fun nameOf(uri: Uri): String {
         val name = if (uri.scheme == "file") uri.lastPathSegment else runCatching {
@@ -213,16 +271,25 @@ class MainActivity : ComponentActivity(), Work.Listener {
 
     override fun onStep(step: Work.Step, part: Float) {
         val percent = "${(part * 100).toInt()}%"
+        if (step == Work.Step.PEOPLE) recording.listened = part
         state.text = when (step) {
             Work.Step.SOUND -> "Opening the sound… $percent"
-            Work.Step.PEOPLE -> "Telling the voices apart… $percent"
-            Work.Step.WORDS -> "Writing… $percent"
+            Work.Step.PEOPLE -> "Who speaks when…" + if ((work?.seconds ?: 0f) > 60) " $percent" else "" // the wave itself shows it; for a minute of sound the number would only flicker
+            Work.Step.WORDS -> "Writing the words… $percent"
         } + if ((work?.seconds ?: 0f) > 120) "\nKeep the app open" else ""
     }
 
-    override fun onPeople(sound: Sound, activity: Activity) {
-        band.seconds = sound.seconds
-        band.pieces = activity.stretches().map { BandView.Piece(it[0] / 100f, it[1] / 100f, it[2]) }
+    override fun onSound(sound: Sound, wave: Waveform) {
+        input?.example?.delete()
+        this.sound = sound
+        this.wave = wave
+        recording.show(sound.seconds, wave.bars)
+        recording.visibility = View.VISIBLE
+        buttons()
+    }
+
+    override fun onPeople(pieces: List<VoicePiece>, bars: Map<Int, FloatArray>) {
+        showPieces(pieces, animate = true, bars = bars)
     }
 
     override fun onWords(words: List<Word>) {
@@ -230,27 +297,50 @@ class MainActivity : ComponentActivity(), Work.Listener {
         refresh()
     }
 
-    override fun onDone(transcript: Transcript, sound: Sound) {
+    override fun onDone(transcript: Transcript) {
         val times = work?.times
         work = null
-        stopQuestion?.dismiss()
-        this.sound = sound
-        show(transcript)
-        if (intent.hasExtra("file")) record(transcript, times.orEmpty())
+        dismissDialog()
+        open = transcript
+        words = transcript.words
+        if (pieces != transcript.voicePieces) showPieces(transcript.voicePieces)
+        refresh()
+        buttons()
+        if (player?.playing != true) list.setSelection(0) // the last lines were in sight while it wrote; reading begins at the first
+        if (input?.test == true) record(transcript, times.orEmpty())
+        input = null
     }
 
     override fun onStopped(problem: String?) {
         work = null
+        stopping = false
+        val input = input
+        this.input = null
+        input?.example?.delete()
         if (isDestroyed) return
-        stopQuestion?.dismiss()
         goHome()
-        if (problem != null && intent.hasExtra("file")) File(filesDir, "runs").apply { mkdirs() }.resolve("stopped.txt").writeText(problem)
-        if (problem != null) AlertDialog.Builder(this).setTitle("This recording could not be written down").setMessage(problem).setPositiveButton("OK", null).show()
+        waiting?.let { waiting = null; return start(it) }
+        if (problem != null && input?.test == true) File(filesDir, "runs").apply { mkdirs() }.resolve("stopped.txt").writeText(problem)
+        if (problem != null) showDialog(AlertDialog.Builder(this).setTitle("This recording could not be written down")
+            .setMessage(problem).setPositiveButton("OK", null).create())
     }
 
     private fun askToStop() {
-        stopQuestion = AlertDialog.Builder(this).setTitle("Stop writing?").setMessage("What is written so far will be lost.")
-            .setPositiveButton(R.string.stop) { _, _ -> work?.stop() }.setNegativeButton("Go on", null).show()
+        val running = work ?: return
+        val t = open
+        if (stopping) return
+        showDialog(AlertDialog.Builder(this).setTitle("Stop writing?").setMessage("What is written so far will be lost.")
+            .setPositiveButton(R.string.stop) { shown, _ ->
+                if (dialog === shown && work === running && open === t) stopWork()
+            }.setNegativeButton("Go on", null).create())
+    }
+
+    private fun stopWork() {
+        val running = work ?: return
+        dismissDialog()
+        stopping = true
+        pause()
+        running.stop()
     }
 
     /** For tests: what a run gave and how long its parts took. */
@@ -263,18 +353,45 @@ class MainActivity : ComponentActivity(), Work.Listener {
     // ---- the page
 
     private fun show(t: Transcript) {
+        dismissDialog()
+        if (work != null) return
+        val sound = runCatching { Sound(store.soundOf(t.id)) }.getOrNull()
+            ?: return tell("The sound of this recording cannot be read.")
+        waiting?.example?.delete()
+        waiting = null
+        closeSound()
         open = t
         words = t.words
         names = t.names
         only = null
-        now = -1
-        if (sound == null) sound = Sound(store.soundOf(t.id))
+        this.sound = sound
         turnPage(t.title)
-        band.seconds = t.seconds
-        band.position = 0f
+        recording.show(sound.seconds)
+        recording.visibility = View.VISIBLE
+        showPieces(t.voicePieces)
         refresh()
         buttons()
         list.setSelection(0)
+        waveThread = thread(name = "Wave") {
+            val result = try {
+                sound.waveform { Thread.currentThread().isInterrupted }
+            } catch (_: CancellationException) {
+                return@thread
+            } catch (_: IOException) {
+                null
+            }
+            runOnUiThread {
+                if (this.sound !== sound) return@runOnUiThread
+                if (result == null) {
+                    goHome()
+                    tell("The sound of this recording cannot be read.")
+                } else {
+                    wave = result
+                    recording.showWave(result.bars)
+                    drawRows()
+                }
+            }
+        }
     }
 
     private fun turnPage(title: String) {
@@ -284,6 +401,7 @@ class MainActivity : ComponentActivity(), Work.Listener {
     }
 
     private fun goHome() {
+        dismissDialog()
         closeSound()
         open = null
         past = store.all()
@@ -296,70 +414,104 @@ class MainActivity : ComponentActivity(), Work.Listener {
 
     /** Words, names or the chosen person changed. */
     private fun refresh() {
+        val before = turns.firstOrNull { now in it.first..it.last }?.first
         val all = turnsOf(words)
         turns = if (only == null) all else all.filter { it.who == only }
-        if (open != null) band.pieces = all.map { BandView.Piece(words[it.first].start, words[it.last].end, it.who) }
-        band.only = only
-        list.transcriptMode = if (open == null) AbsListView.TRANSCRIPT_MODE_ALWAYS_SCROLL else AbsListView.TRANSCRIPT_MODE_DISABLED
-        findViewById<TextView>(R.id.nothing).text = if (open == null) "" else getString(R.string.nothing)
+        val playing = player?.playing == true
+        if (playing) now = wordAt(recording.position)
+        scrollMode()
+        nothing.text = when {
+            open == null -> ""
+            only != null -> getString(R.string.nothing_for_person)
+            else -> getString(R.string.nothing)
+        }
         lines.notifyDataSetChanged()
-        val spoken = all.groupBy { it.who }.mapValues { (_, t) -> t.sumOf { (words[it.last].end - words[it.first].start).toDouble() } }
-        val total = spoken.values.sum()
-        people.visibility = if (all.isEmpty()) View.INVISIBLE else View.VISIBLE
-        val chips = listOf<Triple<Int?, String, Int>>(Triple(null, getString(R.string.everyone), getColor(R.color.ink))) +
-            spoken.toSortedMap().map { (who, s) -> Triple(who, "${Math.round(s / total * 100)}%", colorOf(who)) }
-        while (people.childCount > chips.size) people.removeViewAt(people.childCount - 1)
-        chips.forEachIndexed { i, (who, part, color) ->
-            val chip = people.getChildAt(i) as TextView? ?: chip().also { people.addView(it) }
-            val chosen = who == only
-            chip.text = if (who == null) part else "${names[who] ?: who + 1}  $part"
-            chip.contentDescription = if (who == null) part else "${name(who)}, $part"
-            chip.setTextColor(if (chosen) getColor(R.color.card) else color)
-            chip.background = GradientDrawable().apply {
-                cornerRadius = dp(18)
-                setColor(if (chosen) color else getColor(R.color.card))
-                setStroke(dp(1).toInt(), if (chosen) color else getColor(R.color.line))
-            }
-            chip.setOnClickListener { if (open != null) choosePerson(who) }
+        labelMarks()
+        if (playing) {
+            val turn = turns.indexOfFirst { now in it.first..it.last }
+            if (turns.getOrNull(turn)?.first != before) follow(turn)
         }
     }
 
-    private fun chip() = TextView(this).apply {
-        gravity = Gravity.CENTER
-        textSize = 15f
-        typeface = Typeface.DEFAULT_BOLD
-        minHeight = dp(36).toInt()
-        setPadding(dp(10).toInt(), 0, dp(10).toInt(), 0)
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36).toInt()).apply { marginEnd = dp(6).toInt() }
+    private fun showPieces(pieces: List<VoicePiece>, animate: Boolean = false, bars: Map<Int, FloatArray>? = null) {
+        this.pieces = pieces
+        recording.showPieces(pieces, animate)
+        labelMarks()
+        if (bars == null) drawRows() else recording.showBars(bars) // until the new rows are drawn, the old ones stay
+    }
+
+    private fun drawRows() {
+        rowThread?.interrupt()
+        val sound = sound ?: return
+        val wave = wave ?: return
+        val pieces = pieces
+        if (pieces.isEmpty()) return
+        rowThread = thread(name = "Voice rows") {
+            val bars = try {
+                sound.waveRows(wave, pieces) { Thread.currentThread().isInterrupted }
+            } catch (_: IOException) {
+                return@thread
+            } catch (_: CancellationException) {
+                return@thread
+            }
+            runOnUiThread { if (this.sound === sound && this.pieces === pieces) recording.showBars(bars) }
+        }
+    }
+
+    private fun labelMarks() {
+        val spoken = pieces.groupBy { it.who }.mapValues { (_, spans) -> spans.sumOf { (it.end - it.start).toDouble() } }
+        recording.labelMarks(only, names, spoken)
     }
 
     /** One person alone: only their lines, and only their voice when it plays. */
     private fun choosePerson(who: Int?) {
-        val playing = player?.playing == true
+        selectPerson(who)
+        if (player?.playing == true) playFrom(if (who == null) recording.position else pieces.first { it.who == who }.start)
+    }
+
+    private fun selectPerson(who: Int?) {
         only = who
         refresh()
         list.setSelection(0)
-        if (who != null && playing) playFrom(words[turns.first().first].start) else if (playing) playFrom(band.position)
     }
 
     private fun name(who: Int) = names[who] ?: "Speaker ${who + 1}"
 
     private fun buttons() {
-        val writing = work != null
-        findViewById<View>(R.id.stop).visibility = if (writing) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.share).visibility = if (writing) View.INVISIBLE else View.VISIBLE
+        val working = work != null && (started || sound == null)
+        splitButton.visibility = if (work != null && !working) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.stop).visibility = if (working) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.stop).isEnabled = !stopping
+        splitButton.isEnabled = !stopping
+        findViewById<View>(R.id.share).visibility = if (open == null) View.INVISIBLE else View.VISIBLE
         val playing = player?.playing == true
-        playButton.visibility = if (writing) View.GONE else View.VISIBLE
+        playButton.visibility = if (sound == null) View.GONE else View.VISIBLE
+        playButton.isEnabled = !stopping
         playButton.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
         playButton.contentDescription = getString(if (playing) R.string.pause else R.string.play)
-        if (writing || playing) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (working || playing) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if (!writing) state.text = clock(maxOf(band.position, 0f)) + " / " + clock(band.seconds)
+        if (!working) showTime()
+        scrollMode()
+    }
+
+    private fun showTime() {
+        state.text = clock(recording.position) + " / " + clock(recording.seconds)
+    }
+
+    private fun scrollMode() {
+        list.transcriptMode = if (work != null && player?.playing != true) AbsListView.TRANSCRIPT_MODE_ALWAYS_SCROLL
+        else AbsListView.TRANSCRIPT_MODE_DISABLED
     }
 
     private fun closeSound() {
         player?.close()
         player = null
+        waveThread?.interrupt()
+        waveThread = null
+        rowThread?.interrupt()
+        rowThread = null
+        wave = null
         sound?.close()
         sound = null
         now = -1
@@ -367,37 +519,69 @@ class MainActivity : ComponentActivity(), Work.Listener {
 
     // ---- playing
 
+    private fun seek(who: Int?, at: Float) {
+        if (stopping) return
+        if (who != only) selectPerson(who)
+        val from = if (who == null) at else {
+            val spans = pieces.filter { it.who == who }
+            val next = spans.firstOrNull { it.end > at } ?: spans.firstOrNull() ?: return
+            if (at < next.end) maxOf(at, next.start) else next.start
+        }
+        playFrom(from)
+    }
+
     private fun playFrom(from: Float) {
+        if (stopping) return
         val sound = sound ?: return
-        val pieces = if (only == null) null else turns.map { maxOf(0f, words[it.first].start - 0.35f)..words[it.last].end + 0.1f }
+        val ranges = when {
+            only == null -> null
+            open != null && open?.pieces == null -> turns.map { maxOf(0f, words[it.first].start - 0.35f)..words[it.last].end + 0.1f }
+            else -> pieces.filter { it.who == only }.map { it.start..it.end }
+        }
         val player = player ?: Player(sound, ::heard, ::ended).also { player = it }
-        player.play(from, pieces)
+        player.play(from, ranges)
         touched = 0
+        heard(player.position, seeking = true)
         buttons()
     }
 
     private fun pause() {
-        player?.pause()
+        player?.let {
+            val playing = it.playing
+            it.pause()
+            if (playing) heard(it.position)
+        }
         buttons()
     }
 
-    private fun ended() {
-        now = -1
-        band.position = 0f
-        lines.notifyDataSetChanged()
+    private fun ended(finished: Boolean) {
+        if (finished) {
+            now = -1
+            recording.position = 0f
+            lines.notifyDataSetChanged()
+        }
         buttons()
     }
 
-    private fun heard(at: Float) {
-        band.position = at
-        state.text = clock(at) + " / " + clock(band.seconds)
-        val word = words.indexOfLast { it.start - 0.3f <= at }.let { if (it >= 0 && at > words[it].end + 1f) -1 else it }
-        if (word == now) return
+    private fun heard(at: Float, seeking: Boolean = false) {
+        recording.position = at
+        if (work == null || !started) showTime()
+        val word = wordAt(at)
+        if (word == now && !seeking) return
         val before = turns.indexOfFirst { now in it.first..it.last }
         now = word
         val turn = turns.indexOfFirst { now in it.first..it.last }
         for (i in setOf(before, turn)) if (i >= 0) list.getChildAt(i - list.firstVisiblePosition)?.let { lines.getView(i, it, list) }
-        if (turn >= 0 && turn != before && System.currentTimeMillis() - touched > 4000) list.smoothScrollToPositionFromTop(turn, dp(90).toInt(), 300)
+        if (turn != before || seeking) follow(turn)
+    }
+
+    private fun wordAt(at: Float): Int = words.indexOfLast { (only == null || it.who == only) && it.start - 0.3f <= at }
+        .let { if (it >= 0 && at > words[it].end + 1f) -1 else it }
+
+    private fun follow(turn: Int) {
+        if (turn >= 0 && System.currentTimeMillis() - touched > 4000) {
+            list.smoothScrollToPositionFromTop(turn, dp(90).toInt(), 300)
+        }
     }
 
     // ---- corrections
@@ -407,43 +591,60 @@ class MainActivity : ComponentActivity(), Work.Listener {
         val t = open ?: return
         val field = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            setText(names[who] ?: "")
+            setText(t.names[who] ?: "")
             hint = "Name"
             setSelection(text.length)
         }
         val frame = LinearLayout(this).apply { setPadding(dp(22).toInt(), dp(8).toInt(), dp(22).toInt(), 0); addView(field, LinearLayout.LayoutParams(-1, -2)) }
-        val dialog = AlertDialog.Builder(this).setTitle("Who is ${name(who)}?").setView(frame)
-            .setPositiveButton(R.string.save) { _, _ ->
-                val typed = field.text.toString().trim()
-                val same = names.entries.firstOrNull { it.key != who && it.value.equals(typed, ignoreCase = true) }?.key
-                if (typed.isNotEmpty() && same != null) for (w in words) if (w.who == who) w.who = same
-                keep(t, if (typed.isEmpty() || same != null) names - who else names + (who to typed))
+        val next = AlertDialog.Builder(this).setTitle("Who is ${name(who)}?").setView(frame)
+            .setPositiveButton(R.string.save) { shown, _ ->
+                if (dialog === shown && open === t) rename(t, who, field.text.toString().trim())
             }.setNegativeButton(R.string.cancel, null).create()
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        dialog.show()
+        next.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        showDialog(next)
         field.requestFocus()
+    }
+
+    private fun rename(t: Transcript, who: Int, typed: String) {
+        val same = t.names.entries.firstOrNull { it.key != who && it.value.equals(typed, ignoreCase = true) }?.key
+        val words = if (same == null) t.words else t.words.map { if (it.who == who) it.copy(who = same) else it }
+        val pieces = if (same == null || t.pieces == null) t.pieces
+            else t.voicePieces.map { if (it.who == who) it.copy(who = same) else it }
+        val names = if (typed.isEmpty() || same != null) t.names - who else t.names + (who to typed)
+        keep(t, words, names, pieces)
     }
 
     /** Gives one line to somebody else. */
     private fun giveLine(turn: Turn) {
         val t = open ?: return
-        val known = words.map { it.who }.distinct().sorted()
+        val known = t.voicePieces.map { it.who }.distinct().sorted()
         val free = (0 until Activity.MAX_PEOPLE).firstOrNull { it !in known }
         val choices = known + listOfNotNull(free)
-        AlertDialog.Builder(this).setTitle("Who said this?")
-            .setItems(choices.map { if (it == free) "Somebody else" else name(it) }.toTypedArray()) { _, i ->
-                for (w in turn.first..turn.last) words[w].who = choices[i]
-                keep(t, names)
-            }.show()
+        showDialog(AlertDialog.Builder(this).setTitle("Who said this?")
+            .setItems(choices.map { if (it == free) "Somebody else" else name(it) }.toTypedArray()) { shown, i ->
+                if (dialog !== shown || open !== t) return@setItems
+                val who = choices[i]
+                if (who != turn.who) {
+                    val pieces = moveVoice(t.voicePieces, t.words, turn, who, t.seconds)
+                    val words = t.words.mapIndexed { i, w -> if (i in turn.first..turn.last) w.copy(who = who) else w }
+                    keep(t, words, if (who == free) t.names - who else t.names, pieces)
+                }
+            }.create())
     }
 
-    private fun keep(t: Transcript, names: Map<Int, String>) {
-        val changed = Transcript(t.id, t.title, t.made, t.seconds, words, names)
-        saving { store.save(changed) }
+    private fun keep(t: Transcript, words: List<Word>, names: Map<Int, String>, pieces: List<VoicePiece>?) = saving {
+        if (open !== t) return@saving
+        val changed = Transcript(t.id, t.title, t.made, t.seconds, words, names, pieces)
+        store.save(changed)
         open = changed
+        this.words = words
         this.names = names
-        if (words.none { it.who == only }) only = null
+        val voices = changed.voicePieces
+        val wasOnly = only
+        if (voices.none { it.who == only }) only = null
+        if (this.pieces != voices) showPieces(voices)
         refresh()
+        if (wasOnly != null) player?.takeIf { it.playing }?.let { playFrom(it.position) }
     }
 
     private fun share() = saving {
@@ -463,8 +664,14 @@ class MainActivity : ComponentActivity(), Work.Listener {
     private fun shared() = File(cacheDir, "share")
 
     private fun askToDelete(t: Transcript) {
-        AlertDialog.Builder(this).setTitle("Delete “${t.title}”?").setMessage("The text and this app's copy of the sound go. Your own recording stays where it is.")
-            .setPositiveButton(R.string.delete) { _, _ -> store.delete(t.id); shared().deleteRecursively(); goHome() }.setNegativeButton(R.string.cancel, null).show()
+        showDialog(AlertDialog.Builder(this).setTitle("Delete “${t.title}”?").setMessage("The text and this app's copy of the sound go. Your own recording stays where it is.")
+            .setPositiveButton(R.string.delete) { shown, _ ->
+                if (dialog !== shown || open != null || past.none { it === t }) return@setPositiveButton
+                stopWork()
+                store.delete(t.id)
+                shared().deleteRecursively()
+                goHome()
+            }.setNegativeButton(R.string.cancel, null).create())
     }
 
     // ---- lists
@@ -480,7 +687,7 @@ class MainActivity : ComponentActivity(), Work.Listener {
             val turn = turns[i]
             val color = colorOf(turn.who)
             view.findViewById<TextView>(R.id.face).apply {
-                text = names[turn.who]?.take(1)?.uppercase() ?: "${turn.who + 1}"
+                text = names[turn.who]?.let(::initial) ?: "${turn.who + 1}"
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
                 contentDescription = "Change who said this"
                 setOnClickListener { giveLine(turn) }
@@ -517,7 +724,7 @@ class MainActivity : ComponentActivity(), Work.Listener {
         override fun getView(i: Int, old: View?, parent: ViewGroup): View {
             val view = old ?: layoutInflater.inflate(R.layout.past, parent, false)
             val t = past[i]
-            val count = t.words.map { it.who }.distinct().size
+            val count = t.voicePieces.map { it.who }.distinct().size
             view.findViewById<TextView>(R.id.title).text = t.title
             view.findViewById<TextView>(R.id.about).text =
                 "$count ${if (count == 1) "person" else "people"} · ${clock(t.seconds)} · ${ago(t.made)}"

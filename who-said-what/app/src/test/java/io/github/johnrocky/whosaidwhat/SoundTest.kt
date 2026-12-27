@@ -57,10 +57,51 @@ class SoundTest {
         assertThrows(IllegalArgumentException::class.java) { Sound(wav(channels = 2)).close() }
     }
 
-    private fun wav(channels: Int = 1, dataSize: Int = samples.size * 2, extensible: Boolean = false): File {
+    @Test
+    fun refusesTruncatedAudio() {
+        assertThrows(IllegalArgumentException::class.java) { Sound(wav(dataSize = 12)).close() }
+    }
+
+    @Test
+    fun waveformTakesAbsolutePeaksAndNormalizes() {
+        Sound(wav()).use { sound ->
+            assertArrayEquals(floatArrayOf(1f, 32767 / 32768f), sound.peaks(2), 0f)
+            assertArrayEquals(floatArrayOf(1f, 0.5f, 0f, 0.5f, 32767 / 32768f), sound.peaks(5), 0f)
+        }
+    }
+
+    @Test
+    fun waveformKeepsPeaksBetweenTheOldSampleWindows() {
+        val pcm = ShortArray(400_000).apply { this[401] = -32768 }
+        Sound(wav(pcm = pcm)).use { sound ->
+            assertArrayEquals(floatArrayOf(1f, 0f), sound.peaks(2), 0f)
+        }
+    }
+
+    @Test
+    fun twoPeopleInTheSameFineBinOnlyGetTheirOwnPeaks() {
+        val pcm = ShortArray(160 * 32 * 16).apply {
+            this[2] = 8192
+            this[7] = -16384
+            this[12] = -32768
+        }
+        Sound(wav(pcm = pcm)).use { sound ->
+            val wave = sound.waveform { false }
+            val rows = sound.waveRows(wave, listOf(
+                VoicePiece(0f, 5 / 16000f, 0),
+                VoicePiece(5 / 16000f, 10 / 16000f, 1),
+            )) { false }
+            assertEquals(1f, wave.bars[0], 0f)
+            assertEquals(0.25f, rows.getValue(0)[0], 0f)
+            assertEquals(0.5f, rows.getValue(1)[0], 0f)
+            assertEquals(0f, rows.getValue(1)[1], 0f)
+        }
+    }
+
+    private fun wav(channels: Int = 1, extensible: Boolean = false, pcm: ShortArray = samples, dataSize: Int = pcm.size * 2): File {
         val extra = if (extensible) 24 else 0
         val encoding = if (extensible) 0xFFFE else 1
-        val bytes = ByteBuffer.allocate(58 + extra + samples.size * 2).order(ByteOrder.LITTLE_ENDIAN)
+        val bytes = ByteBuffer.allocate(58 + extra + pcm.size * 2).order(ByteOrder.LITTLE_ENDIAN)
         bytes.put("RIFF".toByteArray()).putInt(bytes.capacity() - 8).put("WAVEfmt ".toByteArray())
         bytes.putInt(16 + extra).putShort(encoding.toShort()).putShort(channels.toShort()).putInt(16000)
         bytes.putInt(32000 * channels).putShort((2 * channels).toShort()).putShort(16)
@@ -70,7 +111,7 @@ class SoundTest {
         }
         bytes.put("LIST".toByteArray()).putInt(5).put("INFOx".toByteArray()).put(0)
         bytes.put("data".toByteArray()).putInt(dataSize)
-        for (sample in samples) bytes.putShort(sample)
+        for (sample in pcm) bytes.putShort(sample)
         return folder.newFile().also { it.writeBytes(bytes.array()) }
     }
 }

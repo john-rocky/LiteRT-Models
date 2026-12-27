@@ -7,7 +7,9 @@
     <string name="privacy">What was said stays on this phone: the app has no internet permission.</string>
     <string name="preparing">Getting ready, only this once: %1$d%%</string>
     <string name="everyone">All</string>
+    <string name="split">Who said what?</string>
     <string name="nothing">No English speech was found in this recording.</string>
+    <string name="nothing_for_person">No words were found for this person.</string>
     <string name="back">Back</string>
     <string name="share">Share the text</string>
     <string name="play">Play</string>

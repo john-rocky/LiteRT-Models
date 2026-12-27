@@ -1,6 +1,6 @@
 # How Who Said What works
 
-The app first finds who speaks when, then writes the words. Both models run with the LiteRT `CompiledModel` API on the CPU.
+When you tap **Who said what?**, the app first finds who speaks when, then writes the words. Both models run with the LiteRT `CompiledModel` API on the CPU.
 
 - **Who speaks:** Nemotron-3-Diarization takes the sound in chunks of 27.2 seconds, with a memory of the voices heard so far, so a person keeps the same number to the end. This part comes from our sample [nemotron3diar](../nemotron3diar).
 - **The words:** Nemotron 3.5 ASR Streaming 0.6B takes 320 ms of new sound at a time and is set to English. This part comes from the speech recognition sample of [litert-samples](https://github.com/google-ai-edge/litert-samples) (Apache-2.0).
@@ -22,6 +22,6 @@ The microphone on the table loses words, not people: the number of people was ri
 
 ## On the phone
 
-On a Snapdragon Galaxy S26, the example of 31 seconds took 4.5 s from opening the file to the last word, and the app used up to 2.8 GB of memory. One of the AMI meetings, 15 min 44 s long, took 2 min 40 s.
+On a Snapdragon Galaxy S26, with the 31-second example playing, it took 2.0 s from the tap on **Who said what?** to a row for each person, and 5.5 s to the last word. The app used up to 2.8 GB of memory. One of the AMI meetings, 15 min 44 s long, took 2 min 40 s in version 0.1, from opening the file to the last word.
 
-The example is an invented meeting. Its four voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and chosen so that the app can tell them apart, so it is not an accuracy test.
+The example is an invented meeting. Its four voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0). We chose the voices and the pauses between them so that the app gets every word right: the example is not an accuracy test.

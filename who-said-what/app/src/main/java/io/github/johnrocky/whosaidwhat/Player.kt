@@ -8,7 +8,7 @@ import android.os.Looper
 import java.io.IOException
 import kotlin.math.roundToLong
 
-class Player(private val sound: Sound, private val onPosition: (Float) -> Unit, private val onEnd: () -> Unit) {
+class Player(private val sound: Sound, private val onPosition: (Float) -> Unit, private val onEnd: (Boolean) -> Unit) {
     private val main = Handler(Looper.getMainLooper())
     private var current: Playback? = null
     private var lastPosition = 0L
@@ -61,7 +61,11 @@ class Player(private val sound: Sound, private val onPosition: (Float) -> Unit, 
     fun pause() {
         val playback = current ?: return
         current = null
-        playback.track?.pause()
+        try {
+            playback.track?.pause()
+        } catch (_: RuntimeException) {
+            // The output may already have lost its device.
+        }
         if (!playback.ended) lastPosition = playback.frame()
     }
 
@@ -108,21 +112,17 @@ class Player(private val sound: Sound, private val onPosition: (Float) -> Unit, 
                 synchronized(this) {
                     if (current === playback) {
                         lastPosition = if (ended) playback.pieces.lastOrNull()?.end ?: playback.start else playback.frame()
-                        playback.ended = ended
-                        if (ended) {
-                            main.post {
-                                synchronized(this) {
+                        playback.ended = true
+                        main.post {
+                            synchronized(this) {
+                                if (current === playback) {
+                                    onPosition(position)
                                     if (current === playback) {
-                                        onPosition(position)
-                                        if (current === playback) {
-                                            current = null
-                                            onEnd()
-                                        }
+                                        current = null
+                                        onEnd(ended)
                                     }
                                 }
                             }
-                        } else {
-                            current = null
                         }
                     }
                     playback.track = null
@@ -183,14 +183,18 @@ class Player(private val sound: Sound, private val onPosition: (Float) -> Unit, 
 
         fun framesPlayed(): Long {
             val head = track?.playbackHeadPosition ?: return heard
-            heard += (head.toLong() - heard) and 0xFFFFFFFFL
+            heard = maxOf(heard, head.toLong() and 0xFFFFFFFFL)
             return heard
         }
 
         fun frame(): Long {
             if (pieces.isEmpty()) return start
-            val frames = framesPlayed()
-            while (pieceIndex < pieces.lastIndex && frames >= pieces[pieceIndex].outputEnd) pieceIndex++
+            val frames = try {
+                framesPlayed()
+            } catch (_: RuntimeException) {
+                heard
+            }
+            while (pieceIndex < pieces.lastIndex && frames > pieces[pieceIndex].outputEnd) pieceIndex++
             val piece = pieces[pieceIndex]
             return piece.start + (frames - piece.offset).coerceIn(0, piece.end - piece.start)
         }

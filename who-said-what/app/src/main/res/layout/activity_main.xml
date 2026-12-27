@@ -121,32 +121,33 @@
                 android:src="@drawable/ic_share" />
         </LinearLayout>
 
-        <io.github.johnrocky.whosaidwhat.BandView
-            android:id="@+id/band"
-            android:layout_width="match_parent"
-            android:layout_height="34dp"
-            android:layout_marginHorizontal="18dp" />
-
-        <HorizontalScrollView
+        <io.github.johnrocky.whosaidwhat.RecordingView
+            android:id="@+id/recording"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:clipToPadding="false"
-            android:paddingHorizontal="14dp"
-            android:scrollbars="none">
+            android:visibility="gone" />
 
-            <LinearLayout
-                android:id="@+id/people"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal" />
-        </HorizontalScrollView>
+        <Button
+            android:id="@+id/split"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="18dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/pill"
+            android:minHeight="56dp"
+            android:stateListAnimator="@null"
+            android:text="@string/split"
+            android:textAllCaps="false"
+            android:textColor="@color/card"
+            android:textSize="19sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <ListView
             android:id="@+id/turns"
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:layout_marginTop="8dp"
             android:layout_weight="1"
             android:clipToPadding="false"
             android:divider="@null"
@@ -165,8 +166,9 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="76dp"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="76dp"
             android:paddingHorizontal="18dp">
 
             <ImageButton
@@ -189,9 +191,10 @@
             <TextView
                 android:id="@+id/stop"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:background="?android:selectableItemBackgroundBorderless"
                 android:gravity="center"
+                android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:text="@string/stop"
                 android:textColor="@color/ink"

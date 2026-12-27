@@ -74,10 +74,10 @@ class People(private val graphs: PeopleGraphs, private val mel: MelFrontend, pri
     var have = 0 // rows computed so far, counted from the beginning
     var start = 0
     while (start < total) {
-      onPart(start.toFloat() / total)
       val end = minOf(start + CHUNK, total)
       val until = minOf(end + AHEAD, total)
       while (have < until) {
+        onPart(have.toFloat() / total)
         val count = minOf(BLOCK, total - have)
         block(have / BLOCK, samples, read).copyInto(window, (have - start) * HIDDEN, 0, count * HIDDEN)
         have += count

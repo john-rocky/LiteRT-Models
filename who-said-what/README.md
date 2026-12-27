@@ -1,24 +1,25 @@
 # Who Said What with Nemotron-3-Diarization and Nemotron 3.5 ASR
 
-Open a recording of a meeting, and the app writes down who said what: each line stands under the person who said it, in a color of their own. Tap a word to play from there. Tap a person at the top to read and play only their parts. Tap a name to change it.
+Open a recording of a meeting with everyone talking, tap **Who said what?**, and the app writes each line under the person who said it, in a color of their own. Tap a word to play from there. Tap a person at the top to read and play only their parts. Tap a name to change it.
 
-It makes mistakes. People with similar voices can end up as one person, and a word next to a change of speaker can go to the wrong one. Where people talk over each other, words are missing. Names and numbers can be wrong. It works in English only.
+It makes mistakes. People with similar voices can end up as one person, and a word next to a change of speaker can go to the wrong one. Overlapping voices stay mixed: where people talk over each other, words are missing. Names and numbers can be wrong. It works in English only.
 
 In a test on a computer with four meetings of real people ([AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/corpus/license.shtml)), recorded with one microphone on the table, 60% of the spoken words were written correctly, and 98% of those stood under the right person.
 
-It runs two NVIDIA models on the phone's CPU with LiteRT 2.3.0: [Nemotron-3-Diarization](https://huggingface.co/litert-community/Nemotron-3-Diarization-LiteRT) tells up to eight people apart, and [Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/litert-community/nemotron-3.5-asr-streaming-0.6b) writes the words. The models are inside the app, and the app has no internet permission. It was tested on a Snapdragon Galaxy S26 (Android 16).
+It runs two NVIDIA models on the phone's CPU with LiteRT 2.3.0: [Nemotron-3-Diarization](https://huggingface.co/litert-community/Nemotron-3-Diarization-LiteRT) tells up to eight people apart, and [Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/litert-community/nemotron-3.5-asr-streaming-0.6b) writes the words. The models are inside the app, and the app has no internet permission. It was tested on a Snapdragon Galaxy S26 (Android 16). The released file also ran its built-in example on a Pixel 11 Pro (Android 17).
 
 ## Install
 
 You need a phone with Android 12 or newer, an arm64 processor and about 4.5 GB of free space (3 GB once you delete the download).
 
-1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/who-said-what-0.1) and download `who-said-what-0.1.apk` (1.5 GB) under **Assets**.
+1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/who-said-what-0.2) and download `who-said-what-0.2.apk` (1.5 GB) under **Assets**.
 2. Open the downloaded file. The first time, Android says that your phone is not allowed to install apps from this source: tap **Settings**, turn on **Allow from this source**, then tap **Install**.
-3. Open **Who Said What**. The first start takes a few seconds. Tap **Open a recording** and choose a sound or video file, or tap **Try an example** for a made-up 31-second meeting. Keep the app open while it writes.
+3. Open **Who Said What**. The first start takes a few seconds. Tap **Open a recording** and choose a sound or video file, or tap **Try an example** for a made-up 31-second meeting with computer-made voices, chosen so that every word comes out right.
+4. Tap **Who said what?** and keep the app open while it writes.
 
 On a Galaxy phone, [Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) stops apps from outside the stores, and commands over a USB cable, while it is on.
 
-From a computer instead: download the APK there and run `adb install who-said-what-0.1.apk`.
+From a computer instead: download the APK there and run `adb install who-said-what-0.2.apk`.
 
 ## How it works
 

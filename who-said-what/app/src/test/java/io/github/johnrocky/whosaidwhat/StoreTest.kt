@@ -16,7 +16,8 @@ class StoreTest {
     fun roundTripsNamesAndOddCharacters() {
         val store = Store(folder.root)
         val record = Transcript(store.newId(), "Team \"雪\"\n📎", 1234567890123, 6.25f,
-            listOf(Word("yes\\no\t🙂", 0.125f, 0.25f, 3)), mapOf(0 to "Mia", 3 to "Éva\n李"))
+            listOf(Word("yes\\no\t🙂", 0.125f, 0.25f, 3)), mapOf(0 to "Mia", 3 to "Éva\n李"),
+            listOf(VoicePiece(0.1f, 0.3f, 3)))
         store.save(record)
         val saved = requireNotNull(store.load(record.id))
         assertEquals(record.id, saved.id)
@@ -24,6 +25,7 @@ class StoreTest {
         assertEquals(record.made, saved.made)
         assertEquals(record.seconds, saved.seconds, 0f)
         assertEquals(record.names, saved.names)
+        assertEquals(record.pieces, saved.pieces)
         assertEquals(1, saved.words.size)
         val word = saved.words.single()
         assertEquals("yes\\no\t🙂", word.text)
@@ -44,6 +46,7 @@ class StoreTest {
         assertNull(store.load("broken"))
         assertNull(store.load("trailing"))
         assertEquals(listOf("a", "b", "z"), store.all().map { it.id })
+        assertNull(store.load("a")?.pieces)
     }
 
     @Test

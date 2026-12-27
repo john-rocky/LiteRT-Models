@@ -22,6 +22,11 @@ class Store(private val folder: File) {
         for (word in t.words) words.put(JSONArray().put(word.text).put(word.start.toDouble()).put(word.end.toDouble()).put(word.who))
         val json = JSONObject().put("title", t.title).put("made", t.made).put("seconds", t.seconds.toDouble())
             .put("names", names).put("words", words)
+        t.pieces?.let { pieces ->
+            val spans = JSONArray()
+            for (p in pieces) spans.put(JSONArray().put(p.start.toDouble()).put(p.end.toDouble()).put(p.who))
+            json.put("pieces", spans)
+        }
         val part = File.createTempFile("transcript-", ".part", folder)
         try {
             part.writeText(json.toString())
@@ -44,7 +49,13 @@ class Store(private val folder: File) {
                 val word = storedWords.getJSONArray(i)
                 Word(word.getString(0), word.getDouble(1).toFloat(), word.getDouble(2).toFloat(), word.getInt(3))
             }
-            return Transcript(id, json.getString("title"), json.getLong("made"), json.getDouble("seconds").toFloat(), words, names)
+            val pieces = json.optJSONArray("pieces")?.let { spans ->
+                List(spans.length()) { i ->
+                    val p = spans.getJSONArray(i)
+                    VoicePiece(p.getDouble(0).toFloat(), p.getDouble(1).toFloat(), p.getInt(2))
+                }
+            }
+            return Transcript(id, json.getString("title"), json.getLong("made"), json.getDouble("seconds").toFloat(), words, names, pieces)
         } catch (_: IOException) {
             return null
         } catch (_: JSONException) {
