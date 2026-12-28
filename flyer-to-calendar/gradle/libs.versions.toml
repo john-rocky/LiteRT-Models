@@ -1,0 +1,17 @@
+[versions]
+agp = "8.13.2"
+kotlin = "2.4.0"
+litertlm = "0.20.1"
+activity = "1.10.1"
+fragment = "1.8.6"
+junit = "4.13.2"
+
+[libraries]
+litertlm = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertlm" }
+androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity" }
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

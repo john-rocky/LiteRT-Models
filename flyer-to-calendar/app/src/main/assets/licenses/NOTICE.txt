@@ -1,0 +1,24 @@
+Flyer to Calendar: what comes from others
+
+The model: Ternary-Bonsai-2-2B by Prism ML (Apache License 2.0, Apache-2.0.txt in this folder)
+  Origin: https://huggingface.co/prism-ml/Ternary-Bonsai-2-2B-mlx-2bit
+  File:   Ternary-Bonsai-2-2B_int2_gpu.litertlm, unchanged from
+          https://huggingface.co/litert-community/Ternary-Bonsai-2-2B
+          at commit 593e7fd356334a7ed892adf21c81aeab4d4b7f96.
+  Its own notice:
+    This software is copyright 2026-present Prism ML, Inc. It is available under the Apache 2.0 license.
+    This software is built from Qwen3.5-2B, Copyright 2026 Alibaba Cloud, which is available under the
+    Apache 2.0 License: https://huggingface.co/Qwen/Qwen3.5-2B/blob/main/LICENSE
+  Created using Bonsai by Prism ML.
+
+Prism ML has not made, reviewed or endorsed this app.
+
+Code
+  LiteRT-LM and LiteRT, the libraries that run the model, are by Google (Apache License 2.0).
+
+The example
+  example.jpg is a made-up flyer for an invented event, put together on a computer. The wooden wall
+  behind it is the photo "Old shed wall in close-up" by Zbysiu Rodak (CC0):
+  https://commons.wikimedia.org/wiki/File:Old_shed_wall_in_close-up_(Unsplash).jpg
+  The drawing of the books is from The Lamp, March 1903, page 127 (public domain):
+  https://commons.wikimedia.org/wiki/File:Illustration_of_books_from_The_Lamp.jpg
