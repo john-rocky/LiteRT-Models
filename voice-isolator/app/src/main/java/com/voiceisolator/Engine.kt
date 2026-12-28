@@ -69,7 +69,11 @@ object Engine {
         val fallback = obtain(dir, cpu, "offline CPU backup", status)
         status("Preparing the GPU…")
         val graph = try {
-            Graph(CompiledModel.create(fast.path, CompiledModel.Options(Accelerator.GPU), null), "GPU")
+            // The same GPU draws the app's screen. At a low priority the model leaves it room, so the clock and the play line keep moving.
+            val options = CompiledModel.Options(Accelerator.GPU).apply {
+                gpuOptions = CompiledModel.GpuOptions(priority = CompiledModel.GpuOptions.Priority.LOW)
+            }
+            Graph(CompiledModel.create(fast.path, options, null), "GPU")
         } catch (error: LiteRtException) {
             Log.w("VoiceIsolator", "GPU preparation failed", error)
             status("GPU unavailable · preparing CPU (8 threads)…")

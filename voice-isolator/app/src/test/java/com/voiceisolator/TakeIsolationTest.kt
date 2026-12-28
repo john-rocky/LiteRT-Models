@@ -7,6 +7,7 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.robolectric.shadows.ShadowAudioRecord
 import org.robolectric.shadows.ShadowLog
+import org.robolectric.util.ReflectionHelpers
 import java.util.concurrent.CountDownLatch
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -108,6 +109,39 @@ class TakeIsolationTest : ActivityFixture() {
             gate.countDown()
             drain()
             checkPublication(records().single())
+        } finally {
+            gate.countDown()
+            drain()
+            controller.pause().stop().destroy()
+        }
+    }
+
+    @Test fun originalPlaysOnWhileItsVoiceIsIsolated() {
+        val ctx = RuntimeEnvironment.getApplication()
+        ctx.getSystemService(android.media.AudioManager::class.java)!!.setStreamVolume(android.media.AudioManager.STREAM_MUSIC,0,0)
+        Audio.write(input, FloatArray(5 * 48000) { .15f })
+        controller = Robolectric.buildActivity(MainActivity::class.java, Intent().putExtra("input", input.path)
+            .putExtra("silent_play",true)).setup()
+        val gate = CountDownLatch(1)
+        try {
+            drain()
+            val playback = ReflectionHelpers.getField<Playback>(activity, "playback")
+            tap("Play Original")
+            main.idleFor(Duration.ofMillis(500))
+            Engine.worker.execute { gate.await(10, TimeUnit.SECONDS) }
+            tap("Isolate voice")
+            main.idleFor(Duration.ofMillis(500))
+            assertEquals(Track.ORIGINAL, playback.playing)
+            gate.countDown()
+            drain()
+            main.idleFor(Duration.ofMillis(550))
+            drain()
+            assertNotNull(find("Send"))
+            // Another track must stop: its file is about to be written anew.
+            assertEquals(Track.VOICE, playback.playing)
+            choose("Isolate again")
+            assertNull(playback.playing)
+            drain()
         } finally {
             gate.countDown()
             drain()

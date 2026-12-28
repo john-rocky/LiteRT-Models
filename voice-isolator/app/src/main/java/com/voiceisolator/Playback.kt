@@ -10,7 +10,8 @@ import java.io.File
 /** Manual listening uses the player position. Silent playback, used for screen recordings, follows the monotonic clock. */
 internal class Playback(private val view: View, private val head: (Track?, Float?) -> Unit,
                         private val error: (String) -> Unit) {
-    private var playing: Track? = null
+    var playing: Track? = null
+        private set
     private var tick: Runnable? = null
     private var player: MediaPlayer? = null
 

@@ -267,8 +267,8 @@ class MainActivity : Activity() {
     private fun update(message: String) = runOnUiThread {
         if (!isDestroyed) scene.message(preparation?.let { "$it · $message" } ?: message)
     }
-    private fun work(message: String, opening: Boolean = false, job: () -> Unit) {
-        playback.stop()
+    private fun work(message: String, opening: Boolean = false, keepOriginal: Boolean = false, job: () -> Unit) {
+        if (!keepOriginal || playback.playing != Track.ORIGINAL) playback.stop()
         busy = true
         if (opening && !hasResult) showPreparation(message) else scene.message(message)
         refresh()
@@ -496,7 +496,8 @@ class MainActivity : Activity() {
         val device = if (engine.backend == "GPU") "On-device GPU" else "GPU unavailable · CPU"
         scene.working(t0,device)
         clearResult()
-        work(device) {
+        // The original may play on while its voice is isolated.
+        work(device, keepOriginal = true) {
             val x = Audio.read(output.original).mono
             val size = x.size
             val times = JSONArray()

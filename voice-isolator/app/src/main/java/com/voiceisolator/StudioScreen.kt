@@ -324,7 +324,7 @@ class StudioScreen(context: Context) : ViewGroup(context) {
     }
     fun playhead(track: Track?, fraction: Float?) {
         rows.playhead(track, fraction)
-        if (phase == Phase.IDLE) picture.playhead(fraction)
+        if (phase != Phase.RESULT) picture.playhead(fraction)
     }
     override fun onDetachedFromWindow() {
         removeCallbacks(timer)
