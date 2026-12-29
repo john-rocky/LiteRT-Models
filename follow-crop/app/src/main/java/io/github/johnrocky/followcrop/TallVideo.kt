@@ -3,10 +3,10 @@ package io.github.johnrocky.followcrop
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Matrix
+import android.media.MediaExtractor
+import android.media.MediaFormat
 import android.net.Uri
-import android.os.Environment
 import android.os.Handler
-import android.os.HandlerThread
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Log
@@ -46,16 +46,15 @@ private class TallCrop(private val path: CropPath, val durationUs: Long) : Matri
 }
 
 @UnstableApi
-class TallVideo(
-    uri: Uri, fromUs: Long, toUs: Long, crop: Double, samples: List<Sample>,
-    val frames: Int, val found: Int, private val hasAudio: Boolean
-) {
-    val durationUs = toUs - fromUs
-    private val clip = MediaItem.ClippingConfiguration.Builder()
-        .setStartPositionUs(fromUs).setEndPositionUs(toUs).build()
-    val item: MediaItem = MediaItem.Builder().setUri(uri).setClippingConfiguration(clip).build()
-    private val path = finalPath(samples.map { it.copy(timeUs = it.timeUs - fromUs) },
-        crop, 0, durationUs, 30)
+class TallVideo(uri: Uri, val clip: Clip) {
+    val frames = clip.frames
+    val found = clip.found
+    val durationUs = clip.toUs - clip.fromUs
+    private val range = MediaItem.ClippingConfiguration.Builder()
+        .setStartPositionUs(clip.fromUs).setEndPositionUs(clip.toUs).build()
+    val item: MediaItem = MediaItem.Builder().setUri(uri).setClippingConfiguration(range).build()
+    private val path = finalPath(clip.samples.map { it.copy(timeUs = it.timeUs - clip.fromUs) },
+        clip.crop, 0, durationUs, 30)
 
     // Presentation keeps a mutable matrix. Give each GL context its own instance.
     fun effects(): List<Effect> = listOf(
@@ -63,10 +62,10 @@ class TallVideo(
         Presentation.createForWidthAndHeight(1080, 1920, Presentation.LAYOUT_STRETCH_TO_FIT)
     )
 
-    fun composition(): Composition {
+    fun composition(withSound: Boolean): Composition {
         val edited = EditedMediaItem.Builder(item)
             .setEffects(Effects(emptyList(), effects())).build()
-        val sequence = if (hasAudio) EditedMediaItemSequence.withAudioAndVideoFrom(listOf(edited))
+        val sequence = if (withSound) EditedMediaItemSequence.withAudioAndVideoFrom(listOf(edited))
             else EditedMediaItemSequence.withVideoFrom(listOf(edited))
         return Composition.Builder(sequence)
             .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
@@ -78,19 +77,23 @@ class TallVideo(
 class Save(
     private val context: Context,
     private val video: TallVideo,
+    private val request: Session,
+    private val recovery: Recovery,
     private val progress: (Int) -> Unit,
-    private val finished: (Uri?) -> Unit
+    private val finished: (Session, Boolean) -> Unit
 ) : Transformer.Listener {
-    private val thread = HandlerThread("Save tall video").apply { start() }
-    private val worker = Handler(thread.looper)
+    private val worker = Handler(exportWorker.looper)
     private val started = SystemClock.elapsedRealtime()
     private val holder = ProgressHolder()
     private var transformer: Transformer? = null
     private var file: File? = null
-    @Volatile private var cancelled = false
+    @Volatile var encoding = false
+        private set
+    private val publication = Publication(checkNotNull(request.export))
 
     fun start() {
         worker.post {
+            if (publication.stopped) return@post close()
             try {
                 val output = File.createTempFile("follow-", ".mp4", context.cacheDir)
                 file = output
@@ -106,95 +109,132 @@ class Save(
                     .addListener(this)
                     .build()
                 transformer = writer
-                writer.start(video.composition(), output.absolutePath)
+                writer.start(video.composition(request.withSound), output.absolutePath)
+                encoding = transformer != null
                 poll()
             } catch (e: Exception) {
                 Log.e(TAG, "Starting export", e)
-                close(null)
+                close(request.transformFailure(e))
             }
         }
     }
 
     private fun poll() {
-        if (cancelled) return
-        if (transformer?.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) {
-            progress(holder.progress.coerceIn(0, 99))
+        if (publication.stopped || !encoding) return
+        try {
+            if (transformer?.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) {
+                progress(holder.progress.coerceIn(0, 99))
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Reading export progress", e)
+            return
         }
         worker.postDelayed({ poll() }, 100)
     }
 
     override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-        var saved: Uri? = null
+        if (transformer == null) return
+        if (publication.stopped) return close()
+        encoding = false
+        var failure: Failure? = null
         try {
             progress(99)
             val output = checkNotNull(file)
-            saved = publish(output)
-            if (saved != null) {
-                val ms = SystemClock.elapsedRealtime() - started
-                Log.i(TAG, "saved ${exportResult.width}x${exportResult.height}, " +
-                    "${exportResult.approximateDurationMs} ms of video in $ms ms, ${output.length()} bytes")
+            failure = request.publishChecked({ trackTypes(output) }, { output.hasAudioSamples() }) {
+                if (publish(output) != null) {
+                    val ms = SystemClock.elapsedRealtime() - started
+                    Log.i(TAG, "saved ${exportResult.width}x${exportResult.height}, " +
+                        "${exportResult.approximateDurationMs} ms of video in $ms ms, ${output.length()} bytes")
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Publishing video", e)
+            failure = Failure(Problem.SAVE, e.toString().take(1500))
         } finally {
-            close(saved)
+            close(failure)
         }
     }
 
     override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
         Log.e(TAG, "Exporting video", exportException)
-        close(null)
+        close(request.transformFailure(exportException))
+    }
+
+    private fun trackTypes(output: File): List<String?> {
+        val tracks = MediaExtractor()
+        try {
+            tracks.setDataSource(output.absolutePath)
+            return (0 until tracks.trackCount).map {
+                tracks.getTrackFormat(it).getString(MediaFormat.KEY_MIME)
+            }
+        } finally {
+            tracks.release()
+        }
     }
 
     private fun publish(output: File): Uri? {
         val store = context.contentResolver
         val values = ContentValues().apply {
-            put(MediaStore.Video.Media.DISPLAY_NAME, "Follow Crop ${System.currentTimeMillis()}.mp4")
+            put(MediaStore.Video.Media.DISPLAY_NAME, request.displayName)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/Follow Crop")
+            put(MediaStore.Video.Media.RELATIVE_PATH, MOVIES)
             put(MediaStore.Video.Media.IS_PENDING, 1)
         }
         val uri = checkNotNull(store.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values))
-        var published = false
-        try {
-            checkNotNull(store.openOutputStream(uri)).use { dest ->
-                output.inputStream().use { source ->
-                    val buffer = ByteArray(256 * 1024)
-                    while (!cancelled) {
-                        val count = source.read(buffer)
-                        if (count < 0) break
-                        dest.write(buffer, 0, count)
-                    }
+        val published = request.publishPending(publication, uri.toString(),
+            record = { recovery.write(it) },
+            copyMovie = { copyMovie(output, uri) },
+            update = {
+                values.clear()
+                values.put(MediaStore.Video.Media.IS_PENDING, 0)
+                store.update(uri, values, null, null) == 1
+            },
+            removeIfPending = {
+                if (store.delete(uri, "${MediaStore.Video.Media.IS_PENDING}=1", null) != 1) {
+                    Log.e(TAG, "Pending movie not removed")
                 }
             }
-            if (cancelled) return null
-            values.clear()
-            values.put(MediaStore.Video.Media.IS_PENDING, 0)
-            check(store.update(uri, values, null, null) == 1)
-            published = true
-            return uri
-        } finally {
-            if (!published) store.delete(uri, null, null)
+        )
+        return uri.takeIf { published }
+    }
+
+    private fun copyMovie(output: File, uri: Uri) {
+        checkNotNull(context.contentResolver.openOutputStream(uri)).use { dest ->
+            output.inputStream().use { source ->
+                val buffer = ByteArray(256 * 1024)
+                while (!publication.stopped) {
+                    val count = source.read(buffer)
+                    if (count < 0) break
+                    dest.write(buffer, 0, count)
+                }
+            }
         }
     }
 
     fun cancel() {
-        cancelled = true
+        if (!publication.stop()) return
         worker.post {
             try {
                 transformer?.cancel()
             } catch (e: Exception) {
                 Log.e(TAG, "Cancelling export", e)
             } finally {
-                close(null)
+                close()
             }
         }
     }
 
-    private fun close(uri: Uri?) {
+    private fun close(failure: Failure? = null) {
+        val outcome = publication.finish(failure) ?: return
+        encoding = false
+        transformer = null
         worker.removeCallbacksAndMessages(null)
-        file?.delete()
-        thread.quitSafely()
-        if (!cancelled) finished(uri)
+        try {
+            if (file?.delete() == false) Log.e(TAG, "Temporary movie not removed")
+        } catch (e: Exception) {
+            Log.e(TAG, "Removing temporary movie", e)
+        }
+        val terminal = request.terminal(outcome)
+        finished(terminal, recovery.write(terminal))
     }
 }

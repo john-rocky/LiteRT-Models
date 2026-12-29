@@ -1,6 +1,6 @@
 # Follow Crop with EdgeTAM
 
-Tap one thing in a wide video and get a vertical video that follows it. Tap **Save the tall video** when you have enough: the part since your tap is saved as a 9:16 MP4, with the video's sound, in `Movies/Follow Crop`.
+Tap one thing in a wide video and get a vertical video that follows it. Tap **Save the tall video** when you have enough: the part since your tap is saved as a 9:16 MP4 in `Movies/Follow Crop`, with the video's sound. If the phone cannot play or save that sound, the app asks before it leaves it out.
 
 It takes wide videos only, follows one subject at a time, and stops by itself 60 seconds after the tap. It can lose a small or hidden subject. A subject wider than the vertical frame is cut.
 
@@ -10,13 +10,13 @@ It runs Meta's [EdgeTAM](https://huggingface.co/litert-community/MediaPipe-MaskT
 
 You need a phone with Android 12 or newer and an arm64 processor.
 
-1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/follow-crop-0.1) and download `follow-crop-0.1.apk` (85 MB) under **Assets**. If Chrome warns you, tap **Download anyway**.
-2. Open the downloaded file. If Android says that your phone is not allowed to install apps from this source, tap **Settings** and turn on the switch. Then tap **Install**.
+1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/follow-crop-0.2) and download `follow-crop-0.2.apk` (85 MB) under **Assets**. If Chrome warns you, tap **Download anyway**.
+2. Open the downloaded file. If Android says that your phone is not allowed to install apps from this source, tap **Settings** and turn on the switch. Then tap **Install**, or **Update** if you have 0.1.
 3. Open **Follow Crop** and tap the cat in the built-in video. For a wide video of your own, tap **Open**, or share it to Follow Crop from another app.
 
 On a Galaxy phone, [Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) stops apps from outside the stores, and commands over a USB cable, while it is on.
 
-From a computer instead: download the APK there and run `adb install follow-crop-0.1.apk`.
+From a computer instead: download the APK there and run `adb install -r follow-crop-0.2.apk`.
 
 ## How it works
 

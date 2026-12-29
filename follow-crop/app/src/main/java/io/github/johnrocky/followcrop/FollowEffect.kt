@@ -18,11 +18,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.roundToInt
 
-const val LIMIT_US = 60_000_000L
-
-class Tap(val x: Float, val y: Float, val timeUs: Long, val atMs: Long = SystemClock.elapsedRealtime())
-class Frame(val tap: Tap, val timeUs: Long, val found: Boolean, val sample: Sample?, val stats: String?)
-
 @UnstableApi
 class FollowEffect(
     val width: Int, val height: Int, val gap: Int,
