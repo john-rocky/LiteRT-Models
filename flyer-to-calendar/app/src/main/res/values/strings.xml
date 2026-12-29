@@ -1,21 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Flyer to Calendar</string>
-    <string name="intro">Choose a photo of a flyer in English. Your phone reads the event and fills in your calendar.</string>
+    <string name="intro">Choose a photo of a flyer or a schedule in English. Your phone reads it and fills in your calendar.</string>
     <string name="privacy">The photo stays on this phone: the app has no internet permission.</string>
-    <string name="example">Try an example ›</string>
+    <string name="example">Try a flyer ›</string>
+    <string name="schedule">Try a schedule ›</string>
     <string name="choose">Choose a photo</string>
     <string name="add">Add to calendar</string>
     <string name="unpacking">Getting the model ready: %1$d%%</string>
     <string name="loading">Loading the model… The first time takes longer.</string>
     <string name="reading">Reading the flyer…</string>
     <string name="done">Read in %1$.1f s on this phone. Check it, then add it.</string>
+    <string name="several">Read in %1$.1f s on this phone. Tap one to add just that.</string>
+    <string name="one_of_several">Just this one. Tap it again for all %1$d.</string>
+    <string name="add_all">Add all %1$d</string>
     <string name="weekday">The flyer says %1$s, which does not fit the date. Please check it.</string>
     <string name="nothing">No date was found in this photo. The app reads flyers in English.</string>
     <string name="stopped">The model stopped. %1$s</string>
     <string name="no_model">The model did not start on this phone. %1$s</string>
     <string name="no_photo">This photo could not be opened.</string>
     <string name="no_calendar">No calendar app was found.</string>
+    <string name="one_by_one">The calendar on this phone takes one event at a time. Tap one.</string>
     <string name="no_title">No title found</string>
     <string name="no_date">No date found</string>
     <string name="no_time">No time found</string>

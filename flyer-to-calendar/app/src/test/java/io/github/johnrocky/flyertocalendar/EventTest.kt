@@ -150,6 +150,85 @@ class EventTest {
         assertNull(findTimes("Car show at 10"))
     }
 
+    @Test fun readsHoursAndDaysTheWayPeoplePrintThem() {
+        fun event(day: String, hours: String, monthFirst: Boolean = false) = readEvent("Harvest Fair\n$day\n$hours\nTown Hall", LocalDate.of(2026, 12, 29), monthFirst).let { Triple(it.date, it.start, it.end) }
+        assertEquals(Triple(LocalDate.of(2027, 6, 5), time(6), time(14)), event("June 5, 2027", "06:00 - 14:00", true))
+        assertEquals(Triple(LocalDate.of(2027, 4, 10), time(15), time(17, 30)), event("10.04.2027", "15h00 – 17h30"))
+        assertEquals(Triple(LocalDate.of(2027, 4, 10), time(9), time(13)), event("10 April 2027", "9–13 h"))
+        assertEquals(Triple(LocalDate.of(2027, 5, 27), time(19, 30), null), event("27 May", "19.30"))
+        assertEquals(Triple(LocalDate.of(2027, 3, 5), time(21), null), event("5 March", "Doors 7pm, film 9pm"))
+        assertEquals(Triple(LocalDate.of(2027, 3, 5), time(20, 30), null), event("5 March", "Doors 19.00 / Show 20.30"))
+        assertEquals(Triple(LocalDate.of(2027, 5, 17), time(10), null), event("17th–21st May", "10am"))
+        assertEquals(Triple(LocalDate.of(2027, 6, 5), time(18, 30), null), event("Friday 5 June 18:30", "Free entry"))
+        assertEquals(Triple(LocalDate.of(2027, 9, 12), time(19), null), event("Sepember 12", "7 PM", true))
+        assertEquals(Triple(LocalDate.of(2027, 12, 5), null, null), event("05/12 • to 7.30 am", "Bring your own mat"))
+        assertEquals(Triple(null, null, null), event("Open 24/7", "", true))
+    }
+
+    @Test fun startsAfterTheHoursPeopleComeEarlyFor() {
+        fun hours(vararg lines: String) = readEvent("Lantern Night\nFriday 5 March\n${lines.joinToString("\n")}\nTown Hall", LocalDate.of(2026, 12, 29), false).let { it.start to it.end }
+        assertEquals(time(9, 30) to time(11, 30), hours("9:00 AM sign-in", "9:30–11:30 AM workshop"))
+        assertEquals(time(19) to null, hours("Be in your seats by 6.50pm", "Curtain up 7pm"))
+        assertEquals(time(20) to null, hours("8pm • Music starts", "7.15pm • Doors"))
+        assertEquals(time(10) to null, hours("Race office opens 07:00", "Warm-up 09:40", "START GUN 10:00"))
+        assertEquals(time(16) to null, hours("Please arrive by 15.45", "16.00 performance"))
+        assertEquals(time(7) to null, hours("Doors 7am"))
+        assertEquals(time(18) to null, hours("Stallholders from 4.30pm", "Public from 6pm"))
+        assertEquals(time(6) to null, hours("Assembly 5.15 am", "Flag-off 6 am"))
+        assertEquals(time(10) to null, hours("Compulsory briefing 9.15", "Splash off 10.00"))
+        assertEquals(time(10) to null, hours("Roads closed from 8 am", "Parade moves off 10 am"))
+    }
+
+    @Test fun joinsWhatCameOnTwoLines() {
+        fun event(vararg lines: String) = readEvent(lines.joinToString("\n"), LocalDate.of(2026, 12, 29), false)
+        assertEquals("Songs of the High Moor", event("The Two Rivers Choir presents", "Songs of the", "High Moor", "6 March • 7.30pm", "Town Hall").title)
+        assertEquals("Harbour Run 10K", event("Harbour Run", "10K", "6 March • 9am", "Old Quay").title)
+        assertEquals("The Station Hotel, Fermoy", event("Barn Dance", "6 March • 8pm", "Live @ The Station Hotel,", "Fermoy", "Tickets €10").place)
+        assertEquals(time(17, 30), event("Regatta", "6 March", "First race 2 pm • Finish", "5.30 pm", "Town Quay").end)
+        // An invitation is no part of the name.
+        assertEquals("Garden Tour", event("You are warmly invited to the", "Garden Tour", "6 March • 2pm", "Manor House, Selby").title)
+    }
+
+    @Test fun readsHoursInWords() {
+        fun hours(line: String) = readEvent("Lantern Walk\nSaturday 6 March\n$line\nTown Hall", LocalDate.of(2026, 12, 29), false).let { it.start to it.end }
+        assertEquals(time(15) to time(17), hours("3 to 5 in the afternoon"))
+        assertEquals(time(11) to time(16), hours("11 in the morning to 4 in the afternoon"))
+        assertEquals(time(20, 30) to null, hours("Half eight in the evening"))
+        assertEquals(time(10, 15) to null, hours("Quarter past ten in the morning"))
+        assertEquals(time(11) to time(17), hours("11–17 hrs"))
+        assertEquals(time(14) to null, readEvent("Free Throw Contest\nSaturday at 2\nSchool Gym", LocalDate.of(2026, 12, 29)).let { it.start to it.end })
+    }
+
+    @Test fun takesTheNextDayOfAWeeklyEvent() {
+        val today = LocalDate.of(2026, 12, 29)
+        assertEquals(Event("Open Mic", LocalDate.of(2027, 1, 1), time(19), time(21), "The Corner Library"), readEvent("Open Mic\nEvery Friday • 7–9 pm\nThe Corner Library", today))
+        assertNull(readEvent("City Pool\nOpening hours\nEvery Friday 7–9 pm", today).date)
+    }
+
+    @Test fun prefersANameToASlogan() {
+        fun title(vararg lines: String) = readEvent(lines.joinToString("\n"), LocalDate.of(2026, 12, 29), false).title
+        assertEquals("River Food Drive", title("Give what you can!", "River Food Drive", "a day for everyone", "6 March • 10am", "Town Hall"))
+        assertEquals("Harbour Parade", title("Ready, steady, sail!", "6 March • Harbour Parade", "11am", "Old Quay"))
+        assertEquals("Midwinter Service", title("CANDLE DAY • 6 MARCH 2027", "Midwinter Service", "St Anne's Church", "6pm"))
+        assertEquals("Repair Café: Lamps", title("Repair Café:", "Lamps", "6 March", "Town Hall"))
+        assertEquals("The Last Ferry", title("Mill Street Players", "presents", "The Last Ferry", "6 March • 7.30pm", "Town Hall"))
+        assertEquals("Westfield Rovers v Old Town", title("Westfield Rovers v Old Town", "SPRING CUP • 6 MARCH", "Kick-off 3pm", "Memorial Ground, Selby"))
+        assertEquals("English Quiz Night", title("Put your phones away!", "6 March", "English Quiz Night", "Station Hall, Selby"))
+    }
+
+    @Test fun takesTheNameOfThePlaceAlone() {
+        fun event(vararg lines: String) = readEvent(lines.joinToString("\n"), LocalDate.of(2026, 12, 29), false).let { it.title to it.place }
+        assertEquals("Sunday Bird Walk" to "Riverside Visitor Centre", event("Sunday Bird Walk", "7 Feb. • 9:30–11:30am", "Meet outside Riverside Visitor Centre"))
+        assertEquals("Meet the Candidates" to "All Saints Hall", event("THURSDAY 6TH MAY", "Meet the Candidates", "All Saints Hall • 7pm", "Questions from the floor"))
+        assertEquals("April Showers" to "Book Loft, Church Street", event("April Showers", "03/04/27 • 6.30–8.30 pm", "Book Loft, Church Street", "Read a poem or just listen"))
+        assertEquals("Harvest Supper" to "Priory Barn, Malvern", event("Harvest Supper at Priory Barn, Malvern", "6 March • 7pm", "Bring a pudding"))
+        assertEquals("Farm Sale" to "12 Mill Lane, Harrow", event("Farm Sale", "12 Mill Lane, Harrow", "6 March", "10am auction start", "Terms • Cash or card"))
+        assertEquals("Dawn Walk" to "Priory Park, Malvern", event("Dawn Walk", "Meet at the back gate", "6 March • 5.30 a.m.", "Priory Park, Malvern"))
+        assertEquals("Wind Trio" to "Kurhaus, Bad Ems", event("Wind Trio", "27.02.2027 / Kurhaus, Bad Ems", "Concert 20:00"))
+        assertNull(event("Twelve Angry Men", "11-13 Feb", "Evenings 7.30pm", "Place: Not specified in the image.").second)
+        assertEquals("How Rivers Bend", event("The event is titled \"How Rivers Bend,\" held on May 12, 2027 at 19:00.").first)
+    }
+
     @Test fun keepsOnlyTheFirstAnswerOfARepeatedOne() {
         assertEquals("CEILING\nJune 15th", Reader.clean("CEILING\nJune 15th\n</think>\n\nCEILING\nJune 15th"))
         assertEquals("CEILING", Reader.clean("</think>\n\nCEILING"))
@@ -157,5 +236,8 @@ class EventTest {
         assertTrue(Reader.goesInCircles("ZERO\nBLUE\nBLUE\nBLUE\nBL"))
         assertFalse(Reader.goesInCircles("ZERO\nBLUE\nBLUE\nBLUE"))
         assertFalse(Reader.goesInCircles("</think>\n\nCEILING\nJune"))
+        // On a schedule the same hour may stand on many lines.
+        assertFalse(Reader.goesRound("June 4\n7 pm\nJune 5\n7 pm\nJune 6\n7 pm\nJu"))
+        assertTrue(Reader.goesRound("June 4\n7 pm\nHall A\n7 pm\nHall A\n7 pm\nHall A\n7"))
     }
 }

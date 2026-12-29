@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.johnrocky.flyertocalendar"
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
         // -Pcpu: for an emulator, which has no GPU driver for the model. It takes the int4 file of the same model.
         buildConfigField("boolean", "CPU", project.hasProperty("cpu").toString())
         ndk { abiFilters += if (project.hasProperty("emulator")) "x86_64" else "arm64-v8a" }

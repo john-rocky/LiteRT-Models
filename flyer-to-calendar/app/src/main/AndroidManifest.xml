@@ -32,5 +32,13 @@
                 <data android:scheme="content" android:mimeType="image/*" />
             </intent-filter>
         </activity>
+        <!-- Hands a list of events to the phone's calendar as one file. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/files" />
+        </provider>
     </application>
 </manifest>

@@ -16,9 +16,9 @@ Prism ML has not made, reviewed or endorsed this app.
 Code
   LiteRT-LM and LiteRT, the libraries that run the model, are by Google (Apache License 2.0).
 
-The example
-  example.jpg is a made-up flyer for an invented event, put together on a computer. The wooden wall
-  behind it is the photo "Old shed wall in close-up" by Zbysiu Rodak (CC0):
+The examples
+  example.jpg and schedule.jpg are made-up flyers for invented events, put together on a computer. The
+  wooden wall behind them is the photo "Old shed wall in close-up" by Zbysiu Rodak (CC0):
   https://commons.wikimedia.org/wiki/File:Old_shed_wall_in_close-up_(Unsplash).jpg
-  The drawing of the books is from The Lamp, March 1903, page 127 (public domain):
+  The drawing of the books in example.jpg is from The Lamp, March 1903, page 127 (public domain):
   https://commons.wikimedia.org/wiki/File:Illustration_of_books_from_The_Lamp.jpg
