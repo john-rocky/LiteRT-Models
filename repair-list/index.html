@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair List</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root { --ink: #16181d; --soft: #5d6470; --line: #e0e3e9; --blue: #1f6feb; --pale: #eef3fc; --none: #c0c6d0 }
+body { min-height: 100vh; background: #f1f3f6; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column }
+.in { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 20px }
+header { background: #fff; border-bottom: 1px solid var(--line) }
+header .in { display: flex; align-items: center; min-height: 100px; gap: 16px }
+h1 { font-size: 42px; font-weight: 800; letter-spacing: -.5px }
+button { font: 700 28px/1 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 18px 28px; border: 0; border-radius: 16px; background: var(--blue); color: #fff; cursor: pointer }
+button:active { background: #1558c0 }
+button:disabled { background: #e6e9ee; color: var(--soft); cursor: default }
+button.quiet { background: none; color: var(--soft); font-size: 20px; font-weight: 600; padding: 8px 0 }
+#go { margin-left: auto }
+main { flex: 1; padding-top: 4px !important }
+.row { display: grid; grid-template-columns: 290px 1fr; gap: 24px; background: #fff; border: 1px solid var(--line); border-radius: 20px; margin-top: 14px; padding: 15px }
+.row.now { border: 4px solid var(--blue); padding: 12px }
+.photo { width: 100%; height: 294px; object-fit: cover; border-radius: 12px; display: block; background: #ddd }
+.side { min-width: 0; display: flex; flex-direction: column }
+.note { display: flex; align-items: center; gap: 14px; color: var(--soft); font-size: 24px }
+.play { flex: none; width: 48px; height: 48px; border-radius: 50%; padding: 0; background: var(--blue); display: grid; place-items: center }
+.play::after { content: ""; border-left: 17px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; margin-left: 5px }
+.play:disabled { background: #aab3c2 }
+.wave { flex: 1; height: 44px; display: flex; align-items: center; gap: 4px }
+.wave i { flex: 1; min-height: 4px; background: #c5cbd6; border-radius: 3px }
+.wave i.on { background: var(--blue) }
+.said { font-size: 28px; line-height: 1.25; color: #3c424d; min-height: 35px; margin-top: 8px }
+h2 { font-size: 46px; line-height: 1.12; font-weight: 800; letter-spacing: -.5px; min-height: 52px; margin: 0 0 12px; overflow-wrap: anywhere }
+.seen { font-size: 19px; line-height: 1.35; font-weight: 700; color: var(--soft); letter-spacing: .5px; margin-top: 9px }
+.cells { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 12px; margin-top: auto }
+.cells div { background: var(--pale); border-radius: 13px; padding: 9px 13px 12px; font-size: 32px; line-height: 1.2; font-weight: 700; min-height: 84px; overflow-wrap: anywhere }
+.cells small { display: block; font-size: 19px; line-height: 1.35; color: var(--soft); letter-spacing: .5px }
+.none { color: var(--none) }
+.caret { position: absolute; width: 4px; height: .95em; background: var(--blue); margin: .1em 0 0 4px }
+.record { align-self: flex-start; background: #fff; color: var(--blue); border: 2px solid var(--blue); font-size: 22px; padding: 12px 20px }
+.record.on { background: #c62828; border-color: #c62828; color: #fff }
+#drop { margin-top: 24px; border: 4px dashed #aab3c2; border-radius: 24px; background: #fff; min-height: 560px; padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; font-size: 36px; font-weight: 700 }
+#drop p { font-size: 24px; line-height: 1.45; font-weight: 400; color: var(--soft) }
+body.over #drop { border-color: var(--blue); background: var(--pale) }
+#trouble { margin-top: 16px; background: #fdecea; color: #8c1d18; border-radius: 14px; padding: 16px 20px; font-size: 22px; line-height: 1.45; white-space: pre-wrap }
+#trouble:empty { display: none }
+footer .in { display: flex; align-items: center; gap: 20px; min-height: 58px; margin-bottom: 28px; font-size: 20px; color: var(--soft) }
+#where { font-size: 22px; font-weight: 600; color: var(--ink) }
+footer label { margin-left: auto; display: flex; align-items: center; gap: 8px }
+footer input { width: 20px; height: 20px }
+[contenteditable=plaintext-only] { cursor: text }
+[contenteditable]:focus { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 4px }
+[hidden] { display: none !important }
+@media (max-width: 720px) { .row { grid-template-columns: 1fr } header .in { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px } h1 { font-size: 32px } h2 { font-size: 32px } button { font-size: 22px; padding: 14px 20px } .cells div { font-size: 22px } }
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="title">Repair list</h1><button id="go" hidden></button></div></header>
+<main class="in">
+  <div id="trouble" role="alert"></div>
+  <div id="drop">Drop photos and voice notes here
+    <p>One photo of what is broken, and a few spoken words: where it is, who fixes it, and by when.<br>A photo and a voice note with the same file name belong together.</p>
+    <button id="choose">Choose files</button><button id="example" class="quiet">Try the example</button></div>
+  <div id="rows"></div>
+</main>
+<footer><div class="in"><span id="where"></span><span id="hint" hidden>Click a word to correct it</span><button id="clear" class="quiet" hidden>Clear</button><label><input id="aloud" type="checkbox" checked>Play the voice notes</label></div></footer>
+<input id="files" type="file" accept="image/*,audio/*" multiple hidden>
+<script>
+// Repair List: a photo and a short voice note become one row of a repair list. The page asks a model that sees and hears,
+// through the server of LiteRT-LM on this computer; start.sh starts it.
+const from = new URLSearchParams(location.search), SERVER = from.get('server') || 'http://localhost:9379/v1';
+let MODEL = from.get('model');
+const SIDE = 896;      // the model looks at a square of this many pixels
+const RATE = 16000;    // and listens to one channel at this rate
+const FORM = `You get one photo and one short voice note from a person who walks through a building. Write one entry for the repair list. Use exactly these four lines:
+WHERE: the place that the voice names
+FIX: what is broken in the photo, in at most six plain words, with the name of the thing
+WHO: the person or trade that the voice names
+BY: the day that the voice names
+Write only what you see and hear. Look at the photo first: is something in it really broken, torn, leaking, worn, or marked by water, rust or mould? If everything in it looks whole, write - after FIX, even when the voice asks for somebody. If the voice names no place, no person or no day, write - there. Always write all four lines.`;
+const WORDS = 'Write down what the person says, word for word. Write only the words. If nobody speaks, write only -';
+const $ = id => document.getElementById(id), items = [];
+let busy = false, copied = false;
+
+// ---- the model
+async function ask(content, seen) {
+  const r = await fetch(SERVER + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: MODEL, stream: true, temperature: 0, max_tokens: 120, messages: [{ role: 'system', content: 'You are a careful assistant.' }, { role: 'user', content }] }) });
+  if (!r.ok) throw new Error(`The model's server answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = '', text = '';
+  for (;;) {
+    const { value, done } = await reader.read(); if (done) break;
+    const lines = (rest + value).split('\n'); rest = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+      const part = JSON.parse(line.slice(5)); if (part.error) throw new Error(part.error.message || JSON.stringify(part.error));
+      text += part.choices?.[0]?.delta?.content || ''; seen(plain(text));
+    }
+  }
+  return plain(text);
+}
+const plain = t => t.replace(/<\|[^|>]*\|>/g, '').replace(/<\|[^>]*$/, '');                      // no control words of the model
+const words = t => t.trim().replace(/^["“]+|["”]+$/g, '');
+const PARTS = ['WHERE', 'FIX', 'WHO', 'BY'];
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const NUMBER = new RegExp(`\\b(flat|apartment|unit|room|suite|house|door|gate|block|building|number|floor)\\s+(?:(${TENS.join('|')})(?:[\\s-]+(${ONES.slice(1, 10).join('|')}))?|(${ONES.join('|')}))\\b(?![\\s-]+(?:hundred|thousand|oh|${[...ONES, ...TENS].join('|')})\\b)`, 'gi');
+const digits = t => t?.replace(NUMBER, (_, place, ten, one, n) => `${place} ${n ? ONES.indexOf(n.toLowerCase()) : TENS.indexOf(ten.toLowerCase()) * 10 + 20 + Math.max(0, ONES.indexOf((one || '').toLowerCase()))}`);  // "Flat two" and "Flat 2" are written one way
+const fields = t => Object.fromEntries(PARTS.map(k => [k, t.match(new RegExp(`^\\s*${k}:[ \\t]*(.*)$`, 'mi'))?.[1].trim()]).map(([k, v]) => [k, k === 'WHERE' ? digits(v) : v]));
+const complete = f => PARTS.every(k => f[k]);
+
+async function write(item) {
+  item.state = 'now'; item.said = ''; item.answer = {}; draw(item);
+  item.row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const played = $('aloud').checked ? play(item) : null;                                         // meanwhile the model listens and looks
+  const sound = { type: 'input_audio', input_audio: { data: item.sound.data, format: 'wav' } }, photo = { type: 'image_url', image_url: { url: item.square } };
+  await ask([{ type: 'text', text: WORDS }, sound], t => { item.said = words(t); draw(item); });
+  for (let tries = 0; tries < 2 && !complete(item.answer); tries++) {
+    await ask([{ type: 'text', text: FORM }, photo, sound], t => { item.answer = fields(t); draw(item); });
+  }
+  await played; item.state = 'done'; draw(item);
+}
+
+async function writeAll() {
+  busy = true; copied = false; $('trouble').textContent = ''; head();
+  try { MODEL ||= await model(); for (const item of items) if (item.sound && item.state !== 'done') await write(item); }
+  catch (e) { for (const i of items) if (i.state === 'now') { i.state = ''; draw(i); } trouble(e); }
+  busy = false; head();
+}
+
+async function model() {
+  const list = (await (await fetch(SERVER + '/models')).json()).data.map(m => m.id);
+  const id = list.find(i => /minicpm-o/i.test(i)) || list[0]; if (!id) throw new Error('The server has no model yet: start.sh downloads it.');
+  return id;
+}
+const here = () => ['localhost', '127.0.0.1'].includes(new URL(SERVER, location).hostname);
+function trouble(e) {
+  $('trouble').textContent = e instanceof TypeError ? `No answer from ${SERVER}. Start the model with start.sh, in the folder of this page.` : e.message;
+}
+
+// ---- photos and voice notes
+async function square(file) {                                                                       // the whole photo on a black square
+  const b = await createImageBitmap(file), k = SIDE / Math.max(b.width, b.height), c = new OffscreenCanvas(SIDE, SIDE), g = c.getContext('2d');
+  g.fillRect(0, 0, SIDE, SIDE); g.imageSmoothingQuality = 'high'; g.drawImage(b, (SIDE - b.width * k) / 2, (SIDE - b.height * k) / 2, b.width * k, b.height * k);
+  return dataUrl(await c.convertToBlob({ type: 'image/jpeg', quality: .93 }));
+}
+async function listen(file) {                                                                       // any sound file as a 16 kHz WAV, with its shape for the picture
+  const raw = await new OfflineAudioContext(1, RATE, RATE).decodeAudioData(await file.arrayBuffer());
+  const o = new OfflineAudioContext(1, Math.ceil(raw.duration * RATE), RATE), s = o.createBufferSource(); s.buffer = raw; s.connect(o.destination); s.start();
+  const x = (await o.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + x.length * 2)), put = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  put(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); put(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, 'data'); v.setUint32(40, x.length * 2, true);
+  let top = 0; x.forEach((a, i) => { top = Math.max(top, Math.abs(a)); v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, a)) * 32767, true); });
+  const n = 36, bars = Array.from({ length: n }, (_, i) => { let m = 0; for (let j = Math.floor(i * x.length / n); j < (i + 1) * x.length / n && j < x.length; j++) m = Math.max(m, Math.abs(x[j])); return m / (top || 1); });
+  const wav = new Blob([v], { type: 'audio/wav' });
+  return { data: (await dataUrl(wav)).split(',')[1], player: new Audio(URL.createObjectURL(wav)), seconds: x.length / RATE, bars, silent: top < .01 };
+}
+const dataUrl = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+
+async function add(files) {
+  $('trouble').textContent = ''; const bad = [], stem = f => f.name.replace(/\.[^.]*$/, '').toLowerCase(), order = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  const photo = f => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name), note = f => f.type.startsWith('audio/') || /\.(wav|m4a|mp3|aac|ogg|webm|flac)$/i.test(f.name);
+  const open = async (list, read) => { const out = []; for (const f of list.sort(order)) try { out.push({ f, got: await read(f) }); } catch (e) { bad.push(`${f.name}: ${e.name === 'Error' ? e.message : 'this browser cannot open it (use JPEG, PNG or WebP for photos, WAV, M4A, MP3 or FLAC for notes)'}`); } return out; };
+  items.push(...(await open(files.filter(photo), square)).map(({ f, got }) => ({ name: stem(f), url: URL.createObjectURL(f), square: got, answer: {}, said: '', state: '' })));
+  const notes = await open(files.filter(f => !photo(f) && note(f)), heard), give = (list, pick) => list.filter(({ f, got }) => { const item = items.find(i => !i.sound && pick(i, f)); if (item) item.sound = got; return !item; });
+  let rest = give(notes, (i, f) => i.name === stem(f));                                            // a note goes to the photo of its own name
+  if (rest.length === notes.length) rest = give(rest, () => true);                                 // no name fits: in their order
+  for (const { f } of rest) bad.push(`${f.name}: there is no photo for it`);
+  for (const f of files) if (!photo(f) && !note(f)) bad.push(`${f.name}: not a photo or a voice note`);
+  if (bad.length) trouble(new Error(`Left out\n${bad.join('\n')}`));
+  rows(); head();
+}
+async function heard(file) { const s = await listen(file); if (s.silent) throw new Error('there is no voice in it'); if (s.seconds > 30) throw new Error('it is longer than 30 seconds'); return s; }
+async function record(item, button) {
+  if (item.recorder) { item.recorder.stop(); return; }
+  try {
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: true }), r = item.recorder = new MediaRecorder(mic), parts = [];
+    r.ondataavailable = e => parts.push(e.data);
+    r.onstop = async () => { mic.getTracks().forEach(t => t.stop()); item.recorder = null; try { item.sound = await heard(new File(parts, 'your note')); } catch (e) { trouble(e); } rows(); head(); };
+    r.start(); button.textContent = 'Stop'; button.classList.add('on');
+  } catch (e) { trouble(new Error(`No microphone: ${e.message}`)); }
+}
+function play(item) {
+  const a = item.sound.player; a.currentTime = 0; const over = new Promise(ok => { a.onended = a.onpause = () => { a.onended = a.onpause = null; draw(item); ok(); }; });
+  const tick = () => { bars(item, a.currentTime / a.duration); say(item); if (!a.paused && !a.ended) requestAnimationFrame(tick); };
+  return a.play().then(() => { tick(); return over; }, () => {});
+}
+
+// ---- the page
+const WHOLE = 'Nothing broken seen', first = s => s ? s[0].toUpperCase() + s.slice(1) : s, clock = s => `0:${String(Math.max(1, Math.round(s))).padStart(2, '0')}`;
+function rows() {
+  $('drop').hidden = items.length > 0; $('clear').hidden = !items.length;
+  $('rows').replaceChildren(...items.map(item => {
+    const row = item.row = document.createElement('section'); row.className = 'row';
+    row.innerHTML = `<img class="photo" alt=""><div class="side"><div class="note"><button class="play" aria-label="Play the voice note"></button><div class="wave">${'<i></i>'.repeat(36)}</div><span class="time"></span></div><button class="record">Record: where, who, by when</button><p class="said"></p><p class="seen">IN THE PHOTO</p><h2></h2><div class="cells">${['Where', 'Who', 'By when'].map(n => `<div><small>${n.toUpperCase()}</small><span></span></div>`).join('')}</div></div>`;
+    row.querySelector('.photo').src = item.url; row.querySelector('.note').hidden = !item.sound; const rec = row.querySelector('.record'); rec.hidden = !!item.sound; rec.onclick = () => record(item, rec);
+    if (item.sound) { row.querySelectorAll('.wave i').forEach((b, i) => { b.style.height = `${Math.round(8 + 92 * item.sound.bars[i])}%`; }); row.querySelector('.time').textContent = clock(item.sound.seconds); row.querySelector('.play').onclick = () => play(item); }
+    draw(item); return row;
+  }));
+}
+function bars(item, part) { item.row.querySelectorAll('.wave i').forEach((b, i) => b.classList.toggle('on', i / 36 < part)); }
+// While a row is written and its note is played, the words appear as they are spoken and the three boxes when the voice is over. The model has them earlier.
+const speaking = ({ state, sound }) => state === 'now' && !!sound && !sound.player.paused && !sound.player.ended;
+function say(item) {
+  const { said, sound } = item; let text = said;
+  if (speaking(item)) {
+    const at = sound.player.currentTime / sound.seconds * sound.bars.length; let all = 0, now = 0;
+    sound.bars.forEach((b, i) => { if (b > .12) { all++; now += Math.max(0, Math.min(1, at - i)); } });                   // the part of the voice that is over, without its pauses
+    text = now >= all ? said : said.slice(0, Math.max(0, said.lastIndexOf(' ', Math.ceil(now / all * said.length))));
+  }
+  const el = item.row.querySelector('.said'), shown = !text ? '' : text === said ? `“${said}”` : `“${text}`; if (el.textContent !== shown) el.textContent = shown;
+}
+function draw(item) {
+  const { row, answer, state } = item, now = state === 'now', wait = speaking(item), put = (el, text, writing, empty) => { const none = !text || text === '-'; if (el !== document.activeElement) el.textContent = none ? (state === 'done' ? empty : '') : first(text); el.classList.toggle('none', none); if (writing) el.append(Object.assign(document.createElement('i'), { className: 'caret' })); };
+  row.classList.toggle('now', now); if (state === 'done') bars(item, 1);
+  say(item);
+  const at = !now ? '' : PARTS.reduce((last, k) => answer[k] !== undefined ? k : last, ''), cell = row.querySelectorAll('.cells span');
+  for (const [el, k] of [[row.querySelector('h2'), 'FIX'], [cell[0], 'WHERE'], [cell[1], 'WHO'], [cell[2], 'BY']]) {
+    put(el, wait && k !== 'FIX' ? '' : answer[k], wait ? k === 'FIX' && at === k : at === k, k === 'FIX' ? WHOLE : '–'); el.contentEditable = state === 'done' ? 'plaintext-only' : 'false';                        // a finished row can be corrected by hand
+    el.onfocus = () => { if (el.classList.contains('none')) el.textContent = ''; }; el.onblur = () => draw(item);                      // an empty place is typed into
+    el.oninput = () => { answer[k] = el.textContent.trim() || '-'; el.classList.toggle('none', answer[k] === '-'); copied = false; head(); };
+  }
+}
+function head() {
+  const n = items.length, notes = items.filter(i => i.sound).length, done = items.filter(i => i.state === 'done').length, all = notes > 0 && done === notes, go = $('go'), many = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  $('title').textContent = !n || busy || done ? 'Repair list' : `${many(n, 'photo')}, ${many(notes, 'voice note')}`;
+  $('hint').hidden = busy || !done;
+  go.hidden = !notes; go.disabled = busy; go.textContent = busy ? 'Looking and listening…' : !all ? 'Write the list' : copied ? 'Copied ✓' : 'Copy list';
+  go.onclick = all ? copy : writeAll;
+}
+async function copy() {
+  const done = items.filter(i => i.state === 'done').map(i => Object.fromEntries(PARTS.map(k => [k, i.answer[k] || '-']))), said = a => [a.WHO, a.BY].filter(v => v !== '-').join(', '), what = a => a.FIX === '-' ? WHOLE : first(a.FIX), line = a => `${first(a.WHERE)}: ${what(a)}.${said(a) ? ` ${first(said(a))}.` : ''}`, safe = t => first(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const table = '<table><tr><th>Where</th><th>What to fix</th><th>Who</th><th>By when</th></tr>' + done.map(a => `<tr>${[a.WHERE, what(a), a.WHO, a.BY].map(t => `<td>${safe(t)}</td>`).join('')}</tr>`).join('') + '</table>';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([done.map(line).join('\n')], { type: 'text/plain' }), 'text/html': new Blob([table], { type: 'text/html' }) })]);
+    copied = true; $('trouble').textContent = '';
+  } catch (e) { trouble(new Error(`The list was not copied: ${e.message}`)); }
+  head();
+}
+async function example() {
+  const files = await Promise.all(['1.jpg', '1.wav', '2.jpg', '2.wav', '3.jpg', '3.wav'].map(async n => { const b = await (await fetch('example/' + n)).blob(); return new File([b], n, { type: b.type }); }));
+  await add(files);
+}
+$('choose').onclick = () => $('files').click(); $('files').onchange = e => add([...e.target.files]); $('example').onclick = example;
+$('clear').onclick = () => { if (!busy) { items.length = 0; copied = false; rows(); head(); } };
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); }); addEventListener('dragleave', () => document.body.classList.remove('over'));
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); if (!busy) add([...e.dataTransfer.files]); });
+rows(); head();
+model().then(id => { MODEL ||= id; $('where').textContent = `${id.split('/').pop().replace('_', '.').replace(/-(\d)/, ' $1')} ${here() ? 'on this computer' : 'on ' + new URL(SERVER, location).hostname}`; }, () => {});
+if (from.has('example')) example();
+</script>
+</body>
+</html>
