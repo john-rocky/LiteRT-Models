@@ -1,152 +1,101 @@
-# Pocket TTS on LiteRT CompiledModel (full-GPU)
+# Pocket TTS
 
-[Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (Kyutai, ~100M params) running
-on-device with LiteRT `CompiledModel`. Pocket TTS is a **flow-matching LM over continuous
-32-dim Mimi latents**: per 12.5 Hz frame a 6-layer/1024-wide causal transformer conditions a
-6-block AdaLN MLP flow head that turns one Gaussian draw into the next latent (Lagrangian
-Self Distillation, 1 step — no diffusion loop); a 20M tiny Mimi (×16 ConvTranspose upsample +
-2-layer transformer + SEANet) decodes latents to 24 kHz audio. No FFT anywhere in the
-pipeline, which is exactly why this architecture fits the GPU delegate.
+English speech on an arm64 Android phone running Android 8 or later.
+Six voices, CPU inference, 24 kHz mono audio and 80 ms pieces.
+The download is about 218 MB. Speech generation stays on the phone.
 
-This is the first flow-matching LM in this zoo, and the first TTS here whose **entire
-pipeline — language model, flow head and codec decoder — runs on the GPU**.
+## Build
 
-| | |
-|---|---|
-| Model | [kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) (CC-BY-4.0); ungated weights: [pocket-tts-without-voice-cloning](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) |
-| Converted | [mlboydaisuke/Pocket-TTS-LiteRT](https://huggingface.co/mlboydaisuke/Pocket-TTS-LiteRT) |
-| Backbone | 6-layer transformer, d=1024, 16 heads, GELU FFN ×4, LayerNorm, RoPE |
-| Flow head | SimpleMLPAdaLN, 6 res blocks × 512, 2 time conditions (LSD) |
-| Codec | pocket Mimi: quantizer-free 32-dim latents, ×16 upsample, 2-layer transformer (context 250), SEANet (ratios 6·5·4) |
-| Rates | 12.5 Hz latent frames · 1920 samples/frame · 24 kHz mono |
-| Voices | precomputed prompt-state KV caches (alba, marius, javert, charles, mary, eve — CC-BY-4.0/CC0 only) |
-| App | `com.pockettts` — pick a voice, type text, generate, play |
+Use JDK 17 and Android SDK 36. Set `ANDROID_HOME` to the SDK's folder.
 
-## Graphs and placement
-
-Every graph is stateless; KV caches, RoPE tables, the token-embedding lookup, the
-32→1024 latent projection, noise draws and EOS logic live in Kotlin
-(`PocketTtsSynthesizer.kt`) — the dia2/vibevoice packed-KV pattern.
-
-| graph | I/O | fp16 size |
-|---|---|---|
-| `pt_flowlm_fused` | emb[1,1,1024] + cos/sin[1,1,1,64] + mask[1,16,1,513] + pk/pv[1,96,512,64] + noise[1,32] → [1,12321] = eos ∣ latent ∣ new-k ∣ new-v | 169 MB |
-| `pt_mimi_dec_tx` | lat[1,65,32] → feat[1,512,1024] | 17 MB |
-| `pt_mimi_deconly` | feat[1,512,4096] → audio[1,1,491520] | 11 MB |
-| `pt_flowlm_step` / `pt_flow_head` | the same frame split into two graphs (cond exposed) — reference variant, not loaded by the app | 151 + 18 MB |
-
-The app runs the **fused** frame graph: on Mali the per-frame cost is dispatch/sync-bound,
-not FLOP-bound.
-With the split graphs, the readback hides the asynchronous GPU completion, spread over
-four separate output reads, and the head needs a second invocation. Fusing the head and
-concatenating everything into one output removes one invocation and three readbacks per
-frame (tested on an 8 s utterance).
-
-**Placement: the Mimi decoder transformer (`pt_mimi_dec_tx`) ships on CPU.** Every graph
-compiles fully on the GPU (`Replacing N out of N node(s) with delegate (LITERT_CL)`) on
-both devices tried, but on the Pixel 8a's Mali the GPU OUTPUT of that one graph is audibly
-degraded — gravelly, hissy voicing. Measured on the alba voice: HNR 0.9 dB and −32 dB
-high-band noise on GPU vs **2.8 dB / −37 dB on CPU, which matches the fp32 desktop eager
-reference exactly**; requesting `GpuOptions(precision = FP32)` does NOT recover it (0.6 dB),
-so this is not fp16 rounding — the same decoder-transformer behavior the mimi/ module
-documents, and the σ-VAE class of finding from vibevoice/. The SEANet graph on GPU is
-clean (CPU-pinning it changes nothing but speed), as are the LM and flow head. The
-transformer is 7 small calls per utterance.
-`force_gpu.txt` containing `dectx` restores the all-GPU placement for experiments.
-
-Measured with LiteRT 2.1.6, decode included, app process warm:
-
-* The shipped placement on the Pixel 8a (Tensor G3, Mali-G715) generated an
-  8.8-second and a 12.5-second utterance. The longer utterance used three chunks.
-  Each 78-MMAC step uploads 25 MB of packed KV and dispatches about 500 kernels.
-  The shipped placement keeps the LM on the GPU.
-* Samsung SM-S942Q (Snapdragon SM8850, Adreno): **4.3–5.0× real-time** (8.2 s in 1.63 s;
-  13.0 s in 3.05 s over 3 chunks) — measured with the all-GPU placement and the split
-  step+head graphs before the placement change.
-
-Whisper-transcribing the on-device WAVs reproduces the input text on both devices. The
-KV-step `FULLY_CONNECTED` shapes are the class Mali rejects on LiteRT 2.1.3 and accepts
-from 2.1.5, hence the 2.1.6 pin here.
-
-## Re-authoring (numerically equivalent except one op)
-
-| op | rewrite |
-|---|---|
-| erf-GELU | fitted odd tanh-polynomial `tanh(z(c1+z²(c3+z²(c5+z²c7))))`, max gelu err 7.1e-5 — ~15× closer than the classic tanh-GELU (which measurably shifted latents); z clamped to ±5.5 with RELUs so fp16 never sees big powers |
-| interleaved RoPE | de-interleave permutation baked into the QKV projection rows (bit-exact: q and k share it, so q·k is unchanged); host feeds per-step cos/sin |
-| rank-5 QKV reshape | slice the packed projection into thirds (GPU max rank is 4) |
-| attention mask | runtime additive input, host-expanded to [1,16,1,513] (fp16-safe −1e4) |
-| causal/banded mask (Mimi) | baked const additive bias [1,1,S,S], window 250 |
-| ConvTranspose1d (×16 depthwise, SEANet) | ZeroStuffConvT1d (nearest-upsample × const stuff-mask + flipped grouped conv), streaming-trim reproduced by cropping |
-| streaming conv state | constant left zero-pad (= fresh-state streaming, pad_mode constant) |
-| ELU | `relu(x) − relu(1 − exp(min(x,0)))` (SELECT-free, exact) |
-| LayerNorm (Mimi tx) | scaled-reduction form (exact; guards fp16 var against \|x\|≈59 activations) |
-| LayerScale (Mimi tx) | baked into out_proj / linear2 rows |
-| LSD time embeddings | s=0, t=1 are constants → folded into the flow head's cond bias; the +noise integration is in-graph |
-
-## Three things that are easy to get wrong
-
-**1. The Mimi decoder transformer's receptive field stacks.** Its sliding window is 250
-positions, but with 2 layers a kept output needs 2·249 = 498 positions of exact left
-context. Decoding in 512-position blocks with a 256-position overlap looks right and is
-subtly wrong everywhere after the first block (corr 0.999, max err 0.5). Blocks here are
-1024 positions (64 frames) sliding by 32 frames, keeping the right 512 — 512 ≥ 498 ⇒
-exact (verified corr 1.000000 against full-sequence eager).
-
-**2. The ×16 upsample reaches one frame back.** Kernel 32, stride 16: the first 16
-positions of a block depend on the *previous* latent frame. Slot 0 of the dec_tx input is
-that context frame; for the very first block the host passes the neutral latent
-`−emb_mean/emb_std`, whose denormalized features are exactly zero — the algebraic
-equivalent of "no frame". Feeding zeros instead injects `emb_mean` and corrupts the seam.
-
-**3. The text prompt also "generates".** The reference implementation samples (and
-discards) one latent right after prompting the text; the first real latent comes from the
-BOS embedding, not from the last text position. Replaying text tokens per-step through the
-same KV graph reproduces the batched prompt exactly (causal), but the BOS input is
-`input_linear(bos_emb)`, a host-side constant.
-
-## Build and run
-
-```bash
-cd pockettts/
-# graphs + assets + parity (needs a pocket-tts clone on PYTHONPATH and the
-# litert-torch conversion env; downloads the ungated english weights)
-PYTHONPATH=/path/to/pocket-tts python scripts/build_pockettts.py all
-./scripts/install_to_device.sh          # pushes scripts/out -> device files dir
-./gradlew :app:installDebug
+```sh
+git clone --depth 1 https://github.com/john-rocky/LiteRT-Models
+cd LiteRT-Models/pockettts
+sh ./gradlew :app:assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-Environment this was built in, re-run 2026-09-18: Python 3.10, torch 2.12.1, litert-torch 0.9.3,
-ai-edge-litert 2.1.6, ai-edge-quantizer 0.8.0, plus pocket-tts' own requirements (sentencepiece,
-safetensors, huggingface_hub, scipy); pocket-tts clone at `001cf6e`. `all` takes about 3 minutes
-on an M4 Max: it downloads the ungated `kyutai/pocket-tts-without-voice-cloning` weights, writes
-every file the HF repo carries into `scripts/out/` (the re-run was byte-identical to the published
-files — sha256 of all 20 LFS files matched), and prints the tflite-vs-eager numbers of the
-Validation table below. Stages run individually (`flowlm`, `head`, `fused`, `dectx`, `deconly`,
-`assets`, `pipeline`); `PT_OUT=<dir>` redirects the output.
+The project uses AGP 8.13.2, Kotlin 2.2.21 and LiteRT 2.5.0.
+The LiteRT API AAR has Kotlin 2.4 metadata, so the build enables
+`-Xskip-metadata-version-check`.
 
-First launch before the push fails with "Missing pt_..." by design; run the app once,
-push, relaunch. Everything (fp16 graphs + assets + 6 voices ≈ 225 MB) loads from the
-app's external files dir.
+## Models
 
-## Validation
+The download screen uses the
+[Pocket TTS LiteRT page](https://huggingface.co/mlboydaisuke/Pocket-TTS-LiteRT).
+To copy the files from a computer instead, install the app, open it once
+(Android then makes its folder) and run the lines below.
+`hf` comes with `pip install huggingface_hub`.
 
-| check | result |
-|---|---|
-| flow-LM step vs eager (teacher-forced, 41 steps) | cond corr 1.000000, latent max\|d\| 1.4e-2 (all from the GELU polynomial; erf-GELU control: 1.7e-5) |
-| flow head vs eager `lsd_decode` | max\|d\| 2.4e-7 |
-| fused frame graph vs split step+head modules (12 free-run steps) | max\|d\| 0.0 (identical); tflite corr 1.000000 |
-| dec_tx blocks vs full-sequence eager | corr 1.000000, max\|d\| 5.2e-4 |
-| dec_tx + SEANet vs eager `decode_from_latent` | corr 1.000000, max\|d\| 2.0e-4 |
-| full tflite pipeline vs eager, same noise | audio corr 0.997, identical EOS step |
-| tokenizer port vs sentencepiece | 613/613 strings exact |
-| on-device WAV → Whisper | input text reproduced |
+```sh
+hf download mlboydaisuke/Pocket-TTS-LiteRT --local-dir pocket --include "english_2026-10/*"
+bash scripts/install_to_device.sh pocket/english_2026-10
+```
 
-## Voice cloning (not included)
+After copying, swipe the app away from the recent apps and open it again:
+the button then reads Speak, not Download.
+Choose a voice, enter text and tap Speak. Stop ends playback.
+Save WAV opens the system document picker. Share WAV opens the share sheet.
 
-Voice cloning needs the Mimi *encoder*, and its weights ship only in the **gated**
-[kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) repo — the ungated bundle
-zeroes them. Accepting Kyutai's terms there unlocks the missing piece; the encoder is the
-same SEANet re-authoring as the decoder (the mimi/ module in this zoo already has the
-recipe), plus a per-step replay of the projected latents to warm the KV cache — the graphs
-here would not change.
+The first tap on Speak also opens the files: 1.3 s on a Snapdragon Galaxy S26
+the first time. The "First sound after" time on the screen
+includes it.
+
+## Use the class
+
+Copy `PocketTts.kt` and add the LiteRT dependency and compiler flag from
+`app/build.gradle.kts`. Open and run the engine on a worker thread.
+
+```kotlin
+PocketTts(folder, threads = 4, cacheDir = cacheDir).use { engine ->
+    val result = engine.speak("Good morning.", voice = "alba", seed = 0) { samples ->
+        playOrStore(samples)
+        true
+    }
+    println("${result.firstMs} ms, ${result.seconds} s")
+}
+```
+
+The callback receives a new array of 1,920 floats. Return false to stop.
+Keep an engine open for repeated requests. A second call while one is running
+throws `IllegalStateException`.
+
+`overlap = true` uses up to two CPU threads per graph and starts a second
+worker after the first piece. On a Snapdragon Galaxy S26 it made
+3.4 seconds of speech in 0.37 s instead of 0.45 s. A text of 8.2 seconds took 1.33 s
+either way. The first sound comes later with it: 55 instead of 39 ms for the
+3.4 seconds. The default is off.
+
+## Tests
+
+```sh
+sh ./gradlew :app:testDebugUnitTest -PpocketModels="$PWD/pocket/english_2026-10"
+```
+
+The tests read the tokenizer and decoder RoPE table from that folder.
+
+For a silent device check, put an array like this in `cases.json`:
+
+```json
+[{"id":"hello","text":"Hi.","voice":"alba","seed":0}]
+```
+
+```sh
+D=/sdcard/Android/data/com.pockettts/files
+adb push cases.json "$D/"
+adb shell am start -n com.pockettts/.CheckActivity --ei warm 1 --ei rounds 5
+```
+
+The screen says "Checking speech…" and closes when the files are written. Then fetch them:
+
+```sh
+D=/sdcard/Android/data/com.pockettts/files
+adb pull "$D/result.json"
+adb pull "$D/out_hello.wav"
+```
+
+The check activity requires shell-level `DUMP` permission. It records
+first-piece time, generation time, graph calls, graph times, peak process
+memory, token groups and the longest gap between pieces.
+
+Pocket TTS is by Kyutai. The linked LiteRT model distribution is CC BY 4.0.

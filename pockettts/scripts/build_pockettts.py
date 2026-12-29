@@ -37,6 +37,7 @@ Numerics: the only non-exact rewrite is erf-GELU -> fitted tanh-polynomial
 Run:  PYTHONPATH=<pocket-tts clone> python build_pockettts.py [stage]
       stage in {flowlm, head, fused, dectx, deconly, assets, pipeline, all}
       PT_OUT=<dir> redirects the output (default: scripts/out/)
+      PT_MODEL=<version> picks Kyutai's English model (default: english_2026-10)
 """
 import math
 import os
@@ -51,6 +52,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get("PT_OUT", os.path.join(HERE, "out"))
 os.makedirs(OUT, exist_ok=True)
 torch.manual_seed(0)
+
+# The voices are stored states of one model version: take both from the same one.
+MODEL = os.environ.get("PT_MODEL", "english_2026-10")
 
 # ---------------------------------------------------------------- constants
 D_MODEL = 1024
@@ -237,7 +241,7 @@ class ZeroStuffConvT1d(nn.Module):
 
 def load_eager():
     from pocket_tts import TTSModel
-    model = TTSModel.load_model()
+    model = TTSModel.load_model(MODEL)
     model.eval()
     return model
 
@@ -710,8 +714,8 @@ def load_voice_state(name):
     from huggingface_hub import hf_hub_download
     import safetensors
     p = hf_hub_download("kyutai/pocket-tts-without-voice-cloning",
-                        f"languages/english/embeddings/{name}.safetensors",
-                        revision="e81d79e8194ad4c7ce879c87a4258ef20cbf2487")
+                        f"languages/{MODEL}/embeddings/{name}.safetensors",
+                        revision="a7056f505a4a8ca72d8b5fb1440071d6f1a35739")
     ks, vs, off = [], [], None
     with safetensors.safe_open(p, framework="pt") as f:
         for li in range(N_LAYERS):
@@ -751,7 +755,7 @@ def stage_flowlm(model):
     # teacher-forced replay of a recorded reference trajectory
     rec, ref_audio = record_reference(model, "alba",
                                       "Hello world. I am Pocket TTS running on a phone.")
-    tokens = rec["tokens"][0].tolist()
+    tokens = rec["tokens"].reshape(-1).tolist()
     print(f"tokens={len(tokens)} latents={len(rec['latents'])} noises={len(rec['noise'])}")
 
     ks, vs, off0 = load_voice_state("alba")
@@ -1013,7 +1017,7 @@ def stage_pipeline(model):
     print("\n=== full pipeline on tflite (CPU CompiledModel) ===")
     text = "Hello world. I am Pocket TTS running on a phone."
     rec, ref_audio = record_reference(model, "alba", text, seed=1234)
-    tokens = rec["tokens"][0].tolist()
+    tokens = rec["tokens"].reshape(-1).tolist()
     n_gen = len(rec["latents"]) - 1
 
     step = CM(os.path.join(OUT, "pt_flowlm_step.tflite"))
