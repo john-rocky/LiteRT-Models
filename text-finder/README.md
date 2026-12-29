@@ -10,8 +10,8 @@ It runs [litert-community/PP-OCRv6-Small-LiteRT](https://huggingface.co/litert-c
 
 You need a phone with Android 12 or newer and an arm64 processor.
 
-1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/text-finder-0.1) and download `text-finder-0.1.apk` (about 90 MB) under **Assets**.
-2. Open the downloaded file. The first time, Android says that your phone is not allowed to install apps from this source: tap **Settings**, turn on **Allow from this source**, then tap **Install**.
+1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/text-finder-0.1) and download `text-finder-0.1.apk` (about 90 MB) under **Assets**. If Chrome warns you, tap **Download anyway**.
+2. Open the downloaded file. The first time, Android says that your phone is not allowed to install apps from this source: tap **Settings**, turn on the switch, then tap **Install**.
 3. Open **Text Finder**. The first start takes a few seconds: when **Choose photos** appears, tap it and pick photos.
 
 On a Galaxy phone, [Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) stops apps from outside the stores, and commands over a USB cable, while it is on.

@@ -12,8 +12,8 @@ It runs two NVIDIA models on the phone's CPU with LiteRT 2.3.0: [Nemotron-3-Diar
 
 You need a phone with Android 12 or newer, an arm64 processor and about 4.5 GB of free space (3 GB once you delete the download).
 
-1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/who-said-what-0.2) and download `who-said-what-0.2.apk` (1.5 GB) under **Assets**.
-2. Open the downloaded file. The first time, Android says that your phone is not allowed to install apps from this source: tap **Settings**, turn on **Allow from this source**, then tap **Install**.
+1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/who-said-what-0.2) and download `who-said-what-0.2.apk` (1.5 GB) under **Assets**. If Chrome warns you, tap **Download anyway**.
+2. Open the downloaded file. The first time, Android says that your phone is not allowed to install apps from this source: tap **Settings**, turn on the switch, then tap **Install**.
 3. Open **Who Said What**. The first start takes a few seconds. Tap **Open a recording** and choose a sound or video file, or tap **Try an example** for a made-up 31-second meeting with computer-made voices, chosen so that every word comes out right.
 4. Tap **Who said what?** and keep the app open while it writes.
 

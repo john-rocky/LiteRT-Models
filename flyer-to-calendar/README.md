@@ -12,8 +12,8 @@ It runs Prism ML's [Ternary-Bonsai-2-2B](https://huggingface.co/litert-community
 
 You need a phone with Android 12 or newer, an arm64 processor, a GPU with OpenCL and about 6 GB of free space (about 4 GB once you delete the download).
 
-1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/flyer-to-calendar-0.1) and download `flyer-to-calendar-0.1.apk` (1.7 GB) under **Assets**.
-2. Open the downloaded file. If Android says that your phone is not allowed to install apps from this source, tap **Settings** and turn on **Allow from this source**. Then tap **Install**.
+1. On the phone, open the [release page](https://github.com/john-rocky/LiteRT-Models/releases/tag/flyer-to-calendar-0.1) and download `flyer-to-calendar-0.1.apk` (1.7 GB) under **Assets**. If Chrome warns you, tap **Download anyway**.
+2. Open the downloaded file. If Android says that your phone is not allowed to install apps from this source, tap **Settings** and turn on the switch. Then tap **Install**.
 3. Open **Flyer to Calendar**. The first start took about 13 s on a Snapdragon Galaxy S26, later ones about 7 to 9 s. Tap **Choose a photo**, or tap **Try an example** for a made-up flyer.
 
 On a Galaxy phone, [Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) stops apps from outside the stores, and commands over a USB cable, while it is on.
