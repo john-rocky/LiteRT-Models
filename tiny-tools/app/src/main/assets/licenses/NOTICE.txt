@@ -1,0 +1,15 @@
+Tiny Tools: what comes from others
+
+The model: Qwen3.5-4B by Qwen (Apache License 2.0, Apache-2.0.txt in this folder)
+  It is not part of the app file: the app downloads it once.
+  Origin: https://huggingface.co/Qwen/Qwen3.5-4B
+  File:   Qwen3.5-4B_mixed_int4_fp16_gpu_composite_v0200.litertlm from
+          https://huggingface.co/litert-community/Qwen3.5-4B
+          at commit 598393e9548d831df216fe6b528be305769f1119.
+
+Qwen has not made, reviewed or endorsed this app.
+
+Code
+  LiteRT-LM and LiteRT, the libraries that run the model, and Gson are by Google. Jetpack Compose and
+  the other AndroidX libraries are by the Android Open Source Project. The Kotlin libraries are by
+  JetBrains. All of them are published under the Apache License 2.0.

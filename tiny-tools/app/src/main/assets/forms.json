@@ -1,0 +1,210 @@
+{
+ "pick": {
+  "system": "Someone wishes for a small tool. Which kind fits? Answer with one word.\ntimer: steps that take time, one after another\ncounter: one more each time, maybe towards a goal, no amount per tap\ntotal: each thing adds its own amount to one running total every time it happens, such as money or points\nchooser: one thing picked at random from a few\ncalculator: a number worked out now from other numbers, such as a cost, a share or a size\ncountdown: the days until a date\nchecklist: things to tick off\ndice: dice to roll\nnone: anything else: a question, a reminder or an alarm at a time of day, a text to write, or something the phone would have to look up, measure or recognize by itself\n\nthe area of a room -> calculator\nstart a countdown of 5 minutes -> timer\ncount the birds in my garden: sparrows and crows -> counter\nhow long until New Year -> countdown\nremind me at 6 to water the plants -> none\nhow much is 50 dollars in yen today -> none\nwhat I need for a picnic -> checklist\nroll for a role-playing game -> dice\nswear jar: $1 for each swear -> total\nwho does the dishes tonight: Ann, Ben or Cem -> chooser\nroll a d20 to pick a number -> dice\nwhat each of us pays for the taxi -> calculator\nwrite a thank-you note to my aunt -> none\nread for 20 minutes, then stretch for 5 -> timer\npoints for Ann and Bob -> counter\nadd up 3.50, 2 and 4.25 for me -> calculator\nthe price after a discount in percent -> calculator\nticket sales: $8 per adult, $4 per child -> total\ndays left until the exam on March 3 -> countdown\nmy push-ups, twenty a day -> counter\nevery lesson I tap adds 45 minutes to my practice time -> total\nhow do you say thank you in Greek -> none\nbread, milk and eggs, let me tick them off -> checklist\nhow much for 3 adult tickets at $8 and 2 child tickets at $4 -> calculator\nquiz score: 10 points for a hit, lose 2 for a miss -> total\ncount my steps while I walk -> none\ntwo dice, a new roll whenever I tap -> dice\nthree tallies: cars, vans and bikes -> counter\nthree rounds: 1 minute rope, 30 seconds break -> timer\nturn on the torch -> none\nwhich cinema still has seats -> none\na tea is 1.50 and a cake is 3 euros, tap for each one we sell -> total\npizza or pasta, you decide -> chooser\ncount the tickets sold, goal 100 -> counter\none round in the park is 3 km, add up my runs -> total\na stopwatch -> none\nwhat time does the library open -> none",
+  "regex": "(timer|counter|chooser|calculator|countdown|checklist|dice|total|none)",
+  "examples": [
+   [
+    "boil pasta for 9 minutes",
+    "timer"
+   ],
+   [
+    "what is the capital of France",
+    "none"
+   ],
+   [
+    "heads or tails",
+    "chooser"
+   ]
+  ]
+ },
+ "kinds": {
+  "timer": {
+   "system": "Fill in a timer. Its steps run one after another; the whole row of steps runs `rounds` times. Only the steps the wish names: a wish with one time has one step. Give each step's time in minutes and seconds.",
+   "schema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"rounds\":{\"type\":\"integer\",\"minimum\":0},\"steps\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"say\":{\"type\":\"string\"},\"minutes\":{\"type\":\"integer\",\"minimum\":0},\"seconds\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"say\",\"minutes\",\"seconds\"],\"additionalProperties\":false},\"minItems\":1,\"maxItems\":12}},\"required\":[\"title\",\"rounds\",\"steps\"],\"additionalProperties\":false}",
+   "examples": [
+    [
+     "boil pasta for 9 minutes",
+     "{\"title\":\"Pasta\",\"rounds\":1,\"steps\":[{\"say\":\"Boil\",\"minutes\":9,\"seconds\":0}]}"
+    ],
+    [
+     "plank for 40 seconds and rest for 20, five times",
+     "{\"title\":\"Plank\",\"rounds\":5,\"steps\":[{\"say\":\"Plank\",\"minutes\":0,\"seconds\":40},{\"say\":\"Rest\",\"minutes\":0,\"seconds\":20}]}"
+    ],
+    [
+     "dough: knead 10 minutes, let 300 grams rest for 90 seconds, then fold for 2 and a half minutes",
+     "{\"title\":\"Dough\",\"rounds\":1,\"steps\":[{\"say\":\"Knead\",\"minutes\":10,\"seconds\":0},{\"say\":\"Let 300 grams rest\",\"minutes\":1,\"seconds\":30},{\"say\":\"Fold\",\"minutes\":2,\"seconds\":30}]}"
+    ],
+    [
+     "This tool: {\"title\":\"Plank\",\"rounds\":5,\"steps\":[{\"say\":\"Plank\",\"minutes\":0,\"seconds\":40},{\"say\":\"Rest\",\"minutes\":0,\"seconds\":20}]}\nChange it: rest for 30 seconds",
+     "{\"title\":\"Plank\",\"rounds\":5,\"steps\":[{\"say\":\"Plank\",\"minutes\":0,\"seconds\":40},{\"say\":\"Rest\",\"minutes\":0,\"seconds\":30}]}"
+    ]
+   ]
+  },
+  "counter": {
+   "system": "Fill in a counter: one line for each thing the wish names, no more. The goal is the number the wish gives for it, else 0.",
+   "schema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"counters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"goal\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"name\",\"goal\"],\"additionalProperties\":false},\"minItems\":1,\"maxItems\":8}},\"required\":[\"title\",\"counters\"],\"additionalProperties\":false}",
+   "examples": [
+    [
+     "cars and bikes that go by",
+     "{\"title\":\"Traffic\",\"counters\":[{\"name\":\"Cars\",\"goal\":0},{\"name\":\"Bikes\",\"goal\":0}]}"
+    ],
+    [
+     "my push-ups, twenty a day",
+     "{\"title\":\"Push-ups\",\"counters\":[{\"name\":\"Push-ups\",\"goal\":20}]}"
+    ],
+    [
+     "tap each time the phone rings",
+     "{\"title\":\"Phone\",\"counters\":[{\"name\":\"Rings\",\"goal\":0}]}"
+    ],
+    [
+     "postcards to write: 30 from Rome, 12 from Paris",
+     "{\"title\":\"Postcards\",\"counters\":[{\"name\":\"Rome\",\"goal\":30},{\"name\":\"Paris\",\"goal\":12}]}"
+    ],
+    [
+     "This tool: {\"title\":\"Traffic\",\"counters\":[{\"name\":\"Cars\",\"goal\":0},{\"name\":\"Bikes\",\"goal\":0}]}\nChange it: buses too",
+     "{\"title\":\"Traffic\",\"counters\":[{\"name\":\"Cars\",\"goal\":0},{\"name\":\"Bikes\",\"goal\":0},{\"name\":\"Buses\",\"goal\":0}]}"
+    ],
+    [
+     "This tool: {\"title\":\"Postcards\",\"counters\":[{\"name\":\"Rome\",\"goal\":30},{\"name\":\"Paris\",\"goal\":12}]}\nChange it: no goal for Paris",
+     "{\"title\":\"Postcards\",\"counters\":[{\"name\":\"Rome\",\"goal\":30},{\"name\":\"Paris\",\"goal\":0}]}"
+    ]
+   ]
+  },
+  "total": {
+   "system": "Fill in a running total. Each tap adds one line's amount to it. Give the unit first: a money sign, a short word like points, or an empty string. One line for each thing named, with its amount each time. It can be a fraction or negative, never zero.",
+   "schema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"unit\":{\"type\":\"string\"},\"lines\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"amount\":{\"type\":\"number\"}},\"required\":[\"name\",\"amount\"],\"additionalProperties\":false},\"minItems\":1,\"maxItems\":8}},\"required\":[\"title\",\"unit\",\"lines\"],\"additionalProperties\":false}",
+   "examples": [
+    [
+     "ticket sales: $8 per adult, $4.50 per child",
+     "{\"title\":\"Ticket sales\",\"unit\":\"$\",\"lines\":[{\"name\":\"Adult\",\"amount\":8},{\"name\":\"Child\",\"amount\":4.5}]}"
+    ],
+    [
+     "each tray holds 12 candles, add up what I pour",
+     "{\"title\":\"Candles\",\"unit\":\"candles\",\"lines\":[{\"name\":\"Tray\",\"amount\":12}]}"
+    ],
+    [
+     "quiz score: 10 points for a hit, lose 2 for a miss",
+     "{\"title\":\"Quiz score\",\"unit\":\"points\",\"lines\":[{\"name\":\"Hit\",\"amount\":10},{\"name\":\"Miss\",\"amount\":-2}]}"
+    ],
+    [
+     "This tool: {\"title\":\"Quiz score\",\"unit\":\"points\",\"lines\":[{\"name\":\"Hit\",\"amount\":10},{\"name\":\"Miss\",\"amount\":-2}]}\nChange it: a miss loses 5",
+     "{\"title\":\"Quiz score\",\"unit\":\"points\",\"lines\":[{\"name\":\"Hit\",\"amount\":10},{\"name\":\"Miss\",\"amount\":-5}]}"
+    ]
+   ]
+  },
+  "chooser": {
+   "system": "Fill in a chooser. It picks one at random of the choices the wish names.",
+   "schema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"choices\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"minItems\":1,\"maxItems\":20}},\"required\":[\"title\",\"choices\"],\"additionalProperties\":false}",
+   "examples": [
+    [
+     "heads or tails",
+     "{\"title\":\"Heads or tails\",\"choices\":[\"Heads\",\"Tails\"]}"
+    ],
+    [
+     "who starts: Eva, Jon or Max",
+     "{\"title\":\"Who starts\",\"choices\":[\"Eva\",\"Jon\",\"Max\"]}"
+    ],
+    [
+     "This tool: {\"title\":\"Who starts\",\"choices\":[\"Eva\",\"Jon\",\"Max\"]}\nChange it: Zoe plays as well",
+     "{\"title\":\"Who starts\",\"choices\":[\"Eva\",\"Jon\",\"Max\",\"Zoe\"]}"
+    ]
+   ]
+  },
+  "calculator": {
+   "system": "Fill in a calculator. One input for each number that can change, with a one-word name and its value: the wish's own number, else a usual one. The result is no input. The formula uses only the input names, numbers, + - * / and ( ). The unit is what the result is measured in, such as percent, minutes, km or MB: the one the wish asks for, if it names one. It is an empty string for a sum of money or a bare number.",
+   "schema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"inputs\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"number\"}},\"required\":[\"name\",\"value\"],\"additionalProperties\":false},\"minItems\":1,\"maxItems\":6},\"formula\":{\"type\":\"string\"},\"unit\":{\"type\":\"string\"}},\"required\":[\"title\",\"inputs\",\"formula\",\"unit\"],\"additionalProperties\":false}",
+   "examples": [
+    [
+     "the area of a room",
+     "{\"title\":\"Room area\",\"inputs\":[{\"name\":\"length\",\"value\":5},{\"name\":\"width\",\"value\":4}],\"formula\":\"length * width\",\"unit\":\"square meters\"}"
+    ],
+    [
+     "share the taxi between us",
+     "{\"title\":\"Taxi\",\"inputs\":[{\"name\":\"fare\",\"value\":30},{\"name\":\"people\",\"value\":3}],\"formula\":\"fare / people\",\"unit\":\"each\"}"
+    ],
+    [
+     "the price after a discount in percent",
+     "{\"title\":\"Discount\",\"inputs\":[{\"name\":\"price\",\"value\":50},{\"name\":\"percent\",\"value\":20}],\"formula\":\"price * (1 - percent / 100)\",\"unit\":\"\"}"
+    ],
+    [
+     "300 g of rice feed 4 people, how much for 7",
+     "{\"title\":\"Rice\",\"inputs\":[{\"name\":\"rice\",\"value\":300},{\"name\":\"people\",\"value\":4},{\"name\":\"wanted\",\"value\":7}],\"formula\":\"rice / people * wanted\",\"unit\":\"grams\"}"
+    ],
+    [
+     "my weight in pounds as kilograms",
+     "{\"title\":\"Pounds to kilograms\",\"inputs\":[{\"name\":\"pounds\",\"value\":150}],\"formula\":\"pounds * 0.4536\",\"unit\":\"kilograms\"}"
+    ],
+    [
+     "what part of 80 is 12, in percent",
+     "{\"title\":\"Part in percent\",\"inputs\":[{\"name\":\"part\",\"value\":12},{\"name\":\"whole\",\"value\":80}],\"formula\":\"part / whole * 100\",\"unit\":\"percent\"}"
+    ],
+    [
+     "6 shelves of 80 cm each, how many meters of wood",
+     "{\"title\":\"Wood\",\"inputs\":[{\"name\":\"shelves\",\"value\":6},{\"name\":\"length\",\"value\":80}],\"formula\":\"shelves * length / 100\",\"unit\":\"meters\"}"
+    ],
+    [
+     "This tool: {\"title\":\"Taxi\",\"inputs\":[{\"name\":\"fare\",\"value\":30},{\"name\":\"people\",\"value\":3}],\"formula\":\"fare / people\",\"unit\":\"each\"}\nChange it: we are four",
+     "{\"title\":\"Taxi\",\"inputs\":[{\"name\":\"fare\",\"value\":30},{\"name\":\"people\",\"value\":4}],\"formula\":\"fare / people\",\"unit\":\"each\"}"
+    ]
+   ]
+  },
+  "countdown": {
+   "system": "Fill in a countdown. Today is 2026-12-26. The date is the next such day, as YYYY-MM-DD.",
+   "schema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"date\":{\"type\":\"string\",\"pattern\":\"20[0-9][0-9]-[01][0-9]-[0-3][0-9]\"}},\"required\":[\"title\",\"date\"],\"additionalProperties\":false}",
+   "examples": [
+    [
+     "how long until New Year",
+     "{\"title\":\"New Year\",\"date\":\"2027-01-01\"}"
+    ],
+    [
+     "days until my trip on March 5",
+     "{\"title\":\"Trip\",\"date\":\"2027-03-05\"}"
+    ],
+    [
+     "This tool: {\"title\":\"Trip\",\"date\":\"2027-03-05\"}\nChange it: the trip is one day later",
+     "{\"title\":\"Trip\",\"date\":\"2027-03-06\"}"
+    ]
+   ]
+  },
+  "checklist": {
+   "system": "Fill in a checklist. When the wish names the things itself, the items are exactly those, all of them, in the same order. When it only names an occasion, the items are the six to twelve things it usually needs.",
+   "schema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"minItems\":1,\"maxItems\":20}},\"required\":[\"title\",\"items\"],\"additionalProperties\":false}",
+   "examples": [
+    [
+     "bread, milk and eggs, let me tick them off",
+     "{\"title\":\"Shopping\",\"items\":[\"Bread\",\"Milk\",\"Eggs\"]}"
+    ],
+    [
+     "before the guests come: sweep the hall, set the table, light the candles",
+     "{\"title\":\"Before the guests come\",\"items\":[\"Sweep the hall\",\"Set the table\",\"Light the candles\"]}"
+    ],
+    [
+     "what I need for a picnic",
+     "{\"title\":\"Picnic\",\"items\":[\"Blanket\",\"Bread\",\"Fruit\",\"Water\",\"Cups\",\"Napkins\"]}"
+    ],
+    [
+     "This tool: {\"title\":\"Picnic\",\"items\":[\"Blanket\",\"Bread\",\"Fruit\",\"Water\",\"Cups\",\"Napkins\"]}\nChange it: there is a baby with us",
+     "{\"title\":\"Picnic\",\"items\":[\"Blanket\",\"Bread\",\"Fruit\",\"Water\",\"Cups\",\"Napkins\",\"Diapers\",\"Baby food\"]}"
+    ]
+   ]
+  },
+  "dice": {
+   "system": "Fill in the dice: how many, and how many sides each has (6 when nothing is said).",
+   "schema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"dice\":{\"type\":\"integer\",\"minimum\":0},\"sides\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"title\",\"dice\",\"sides\"],\"additionalProperties\":false}",
+   "examples": [
+    [
+     "roll a twenty-sided die",
+     "{\"title\":\"Twenty-sided die\",\"dice\":1,\"sides\":20}"
+    ],
+    [
+     "three dice",
+     "{\"title\":\"Three dice\",\"dice\":3,\"sides\":6}"
+    ],
+    [
+     "This tool: {\"title\":\"Three dice\",\"dice\":3,\"sides\":6}\nChange it: take four",
+     "{\"title\":\"Three dice\",\"dice\":4,\"sides\":6}"
+    ]
+   ]
+  }
+ }
+}
