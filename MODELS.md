@@ -38,7 +38,7 @@ This repository is the model zoo for that path: **more than 120 converted models
 | [SAM 2.1 (Hiera-Tiny)](#sam-21-hiera-tiny) | Tap-to-segment (SAM 2.1) | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/SAM2-hiera-tiny-LiteRT) |
 | [EdgeTAM (SAM2)](#edgetam-sam2) | Tap-to-segment (SAM 2, mobile) | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/EdgeTAM-LiteRT) |
 | [EdgeTAM Video](#edgetam-video-sam2-tracking) | Video object tracking (SAM 2 memory) | Pixel 8a | - | [🤗 HF](https://huggingface.co/mlboydaisuke/EdgeTAM-LiteRT) |
-| [RMBG-1.4 (ISNet)](#rmbg-14-isnet) | Background removal |  |  | [GitHub](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/rmbg14.tflite) |
+| [RMBG-1.4 (ISNet)](#rmbg-14-isnet) | Background removal |  |  | Not hosted here |
 | [ormbg](#ormbg-open-apache-20) | Background removal (Apache-2.0, 1024² input, run + readback) | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/ormbg-LiteRT) |
 | [DIS (IS-Net)](#dis-is-net-general-use) | High-precision cutout | Galaxy S26 | 72.43 ms (NPU 24.21) | [🤗 HF](https://huggingface.co/litert-community/DIS-ISNet-LiteRT) |
 | [MODNet](#modnet-trimap-free) | Portrait matting | Pixel 8a | - | [🤗 HF](https://huggingface.co/litert-community/MODNet-LiteRT) |
@@ -699,7 +699,7 @@ Converted via **litert-torch** from [briaai/RMBG-1.4](https://huggingface.co/bri
 
 | Download Link | Size | Input | Output | Original Project | License | Sample App |
 | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---------- |
-| [rmbg14.tflite](https://github.com/john-rocky/LiteRT-Models/releases/download/v1/rmbg14.tflite) | 176 MB | Float32 [1, 3, 1024, 1024] NCHW | Float32 [1, 1, 1024, 1024] | [briaai/RMBG-1.4](https://huggingface.co/briaai/RMBG-1.4) | [bria-rmbg-1.4](https://huggingface.co/briaai/RMBG-1.4) | [rmbg/](rmbg/) |
+| Not hosted here | 176 MB | Float32 [1, 3, 1024, 1024] NCHW | Float32 [1, 1, 1024, 1024] | [briaai/RMBG-1.4](https://huggingface.co/briaai/RMBG-1.4) | [bria-rmbg-1.4](https://huggingface.co/briaai/RMBG-1.4) | [rmbg/](rmbg/) |
 
 **Preprocessing**: RGB normalized as `(pixel/255 - 0.5)`. NCHW planar layout.
 
