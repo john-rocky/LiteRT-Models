@@ -189,15 +189,17 @@ internal object Recording {
         val most = PART * Mel.RATE
         var at = 0.0
         while (!stop()) {
-            val from = (at * Mel.RATE).roundToLong()
+            val from = (max(0.0, at - KEEP) * Mel.RATE).roundToLong()
+            val start = from / Mel.RATE.toDouble()
             val x = sound.part(from, most + 1) // one more tells whether the recording goes on
             if (x.isEmpty()) break
-            var words = asr.words(asr.recognize(x.copyOf(min(most, x.size)), language), language, at)
+            var words = asr.words(asr.recognize(x.copyOf(min(most, x.size)), language), language, start)
+            if (at > 0) words = words.filter { it.start >= at - EARLY }
             if (x.size <= most) {
                 show(words.joinToString("") { it.text }, sound.samples / Mel.RATE.toDouble())
                 break
             }
-            var cut = at + PART
+            var cut = start + PART
             if (words.size > 1) {
                 // A pause after the last word is a place too.
                 val starts = words.map { it.start } + if (cut - words.last().end > 0.5) listOf(cut) else listOf()
@@ -228,4 +230,6 @@ internal object Recording {
     }
 
     private const val PART = 19 // seconds that fit the longest window with its silence
+    private const val KEEP = 0.5 // seconds before a cut that the model hears again: without them it loses the first words
+    private const val EARLY = 0.12 // a word can start a little before the cut
 }

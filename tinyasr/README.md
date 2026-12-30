@@ -4,7 +4,7 @@ Speech to text in more than 70 languages, on the phone, while you speak. The app
 
 ## Try it
 
-Install [`tinyasr-1.0.apk`](https://github.com/john-rocky/LiteRT-Models/releases/download/tinyasr-1.0/tinyasr-1.0.apk) on an Android phone with a 64-bit ARM processor and Android 8 or newer. Choose a language, tap **Download** once (about 140 MB for a language pack), then **Listen**. Black text is fixed. Grey text is the sentence you are in and can still change. After the download the app needs no network, and no sound leaves the phone.
+Install [`tinyasr-1.1.apk`](https://github.com/john-rocky/LiteRT-Models/releases/download/tinyasr-1.1/tinyasr-1.1.apk) on an Android phone with a 64-bit ARM processor and Android 8 or newer. Choose a language, tap **Download** once (about 140 MB for a language pack), then **Listen**. Black text is fixed. Grey text is the sentence you are in and can still change. **Open file** turns a recording or a video into text. You can also share a voice message or a video with TinyASR from another app. If you choose another language after that, the app reads the file again in it. After the download the app needs no network, and no sound leaves the phone.
 
 Or build it (JDK 17 and the Android SDK):
 
@@ -50,7 +50,7 @@ show(live.done, "")
 - `Mel.kt` turns the sound into 80 log-mel values every 10 ms.
 - `TinyAsr.kt` runs the encoder on the GPU. The file holds three window lengths, 5, 10 and 20 seconds with some silence at the end, that share one copy of the weights, and the app takes the shortest that fits. The decoder, the joiner and the search with four candidate texts run on the CPU.
 - `Live.kt` hears the sentence you are in again from its start, every 0.32 seconds, and fixes it once it is over. The rules follow the live session of the original library, without its streaming pass, voice detector and end-of-turn model.
-- `Recording.kt` reads a file while it is turned into text, so a long recording needs no more memory than a short one.
+- `Recording.kt` reads a file while it is turned into text, so a long recording needs no more memory than a short one. It cuts the sound after a sentence or at a quiet place. Each piece begins half a second before its cut, because the model can lose the first words of a piece.
 - The first start on a phone takes longer, because the GPU programs are built. They are kept for later starts.
 - On a phone whose GPU cannot run the encoder, the app goes to the CPU and asks for a smaller file (47 to 62 MB).
 

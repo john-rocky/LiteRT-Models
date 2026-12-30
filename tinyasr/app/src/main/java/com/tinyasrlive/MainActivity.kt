@@ -40,6 +40,8 @@ class MainActivity : Activity() {
     @Volatile private var stop = false
     private var active = false
     private var transcript = ""
+    private var source: Uri? = null // the recording on the screen; another language reads it again
+    private var read: Language? = null // the language it was read in
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -68,7 +70,10 @@ class MainActivity : Activity() {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                     settings.edit().putString("language", language.code).apply()
-                    if (!active) controls(false)
+                    if (!active) {
+                        controls(false)
+                        if (language != read) source?.let(::open)
+                    }
                 }
             }
         }
@@ -109,6 +114,38 @@ class MainActivity : Activity() {
 
         setContentView(column)
         controls(false)
+        if (state == null) receive(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receive(intent)
+    }
+
+    /** A voice message or a video that another app shares with this one or opens in it. */
+    private fun receive(intent: Intent) {
+        @Suppress("DEPRECATION")
+        val uri = when (intent.action) {
+            Intent.ACTION_SEND -> intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            Intent.ACTION_VIEW -> intent.data
+            else -> null
+        } ?: return
+        if (active) status.text = "Tap Stop, then share the file again." else open(uri)
+    }
+
+    /** Turns a file into text, now or right after the download of its language. */
+    private fun open(uri: Uri) {
+        source = uri
+        read = null
+        if (!Models.ready(Models.root(this), language.pack, gpu)) {
+            status.text = "Tap Download once for ${language.name}. Then the file becomes text."
+            return
+        }
+        stop = false
+        val chosen = language
+        read = chosen
+        controls(true)
+        run(chosen) { transcribe(it, chosen, uri) }
     }
 
     private fun controls(running: Boolean) {
@@ -139,7 +176,10 @@ class MainActivity : Activity() {
         stop = false
         val chosen = language
         controls(true)
-        if (ready) run(chosen) { capture(Live(it, chosen.index)) } else download(chosen)
+        if (ready) {
+            source = null
+            run(chosen) { capture(Live(it, chosen.index)) }
+        } else download(chosen)
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<String>, results: IntArray) {
@@ -151,6 +191,7 @@ class MainActivity : Activity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         controls(false)
         if (message != null) status.text = message
+        else if (read == null && !isDestroyed) source?.let(::open) // the download is over
     }
 
     private fun download(chosen: Language) = worker.execute {
@@ -170,11 +211,7 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data ?: return
-        if (resultCode != RESULT_OK || active) return
-        stop = false
-        val chosen = language
-        controls(true)
-        run(chosen) { transcribe(it, chosen.index, uri) }
+        if (resultCode == RESULT_OK && !active) open(uri)
     }
 
     /** Opens the model of a language on the worker thread and gives it to [work], which returns a last message. */
@@ -186,8 +223,10 @@ class MainActivity : Activity() {
         worker.execute {
             val message = try {
                 val model = model(chosen.pack)
-                if (model == null) "This phone's GPU cannot run the model. Tap Download for the CPU files."
-                else work(model)
+                if (model == null) {
+                    runOnUiThread { read = null } // a shared file is read after that download
+                    "This phone's GPU cannot run the model. Tap Download for the CPU files."
+                } else work(model)
             } catch (e: Throwable) {
                 "Could not go on: ${e.message}"
             }
@@ -217,14 +256,16 @@ class MainActivity : Activity() {
         return asr
     }
 
-    private fun transcribe(model: TinyAsr, language: Int, uri: Uri): String {
+    private fun transcribe(model: TinyAsr, chosen: Language, uri: Uri): String {
         runOnUiThread { status.text = "Reading the file…" }
         val start = System.nanoTime()
         var heard = 0
+        var empty = true
         fun took() = String.format(Locale.US, "%.1f s · %s", (System.nanoTime() - start) / 1e9, if (gpu) "GPU" else "CPU")
         SoundFile(this, uri).use { sound ->
-            Recording.transcribe(model, language, sound, { stop }) { text, at ->
+            Recording.transcribe(model, chosen.index, sound, { stop }) { text, at ->
                 heard = at.toInt()
+                empty = empty && text.isBlank()
                 val whole = if (sound.seconds > at) " of ${sound.seconds.toInt()}" else ""
                 val line = "$heard$whole s of sound in ${took()}"
                 runOnUiThread {
@@ -235,7 +276,7 @@ class MainActivity : Activity() {
                 }
             }
         }
-        return if (stop) "Stopped" else "$heard s of sound in ${took()}"
+        return if (stop) "Stopped" else if (empty) "No words in ${chosen.name}. Is it another language?" else "$heard s of sound in ${took()}"
     }
 
     private fun capture(live: Live): String? {
