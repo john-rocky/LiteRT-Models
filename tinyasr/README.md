@@ -4,7 +4,7 @@ Speech to text in more than 70 languages, on the phone, while you speak. The app
 
 ## Try it
 
-Install [`tinyasr-1.1.apk`](https://github.com/john-rocky/LiteRT-Models/releases/download/tinyasr-1.1/tinyasr-1.1.apk) on an Android phone with a 64-bit ARM processor and Android 8 or newer. Choose a language, tap **Download** once (about 140 MB for a language pack), then **Listen**. Black text is fixed. Grey text is the sentence you are in and can still change. **Open file** turns a recording or a video into text. You can also share a voice message or a video with TinyASR from another app. If you choose another language after that, the app reads the file again in it. After the download the app needs no network, and no sound leaves the phone.
+Install [`tinyasr-1.2.apk`](https://github.com/john-rocky/LiteRT-Models/releases/download/tinyasr-1.2/tinyasr-1.2.apk) on an Android phone with a 64-bit ARM processor and Android 8 or newer. Choose a language, tap **Download** once (about 140 MB for a language pack), then **Listen**. Black text is fixed. Grey text is the sentence you are in and can still change. **Open file** turns a recording or a video into text. You can also share a voice message or a video with TinyASR from another app. If you choose another language after that, the app reads the file again in it. After the download the app needs no network, and no sound leaves the phone.
 
 Or build it (JDK 17 and the Android SDK):
 

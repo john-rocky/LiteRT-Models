@@ -1,0 +1,6 @@
+<resources>
+    <!-- Dark icons in the status bar: the screen behind them is white. -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

@@ -5,7 +5,7 @@
     <application
         android:allowBackup="false"
         android:label="TinyASR"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
 
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
