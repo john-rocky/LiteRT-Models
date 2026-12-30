@@ -1,0 +1,896 @@
+[
+ {
+  "pack": "am",
+  "languages": [
+   [
+    "am",
+    "Amharic"
+   ]
+  ],
+  "files": {
+   "config.json": 2400,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 24141
+  }
+ },
+ {
+  "pack": "ar",
+  "languages": [
+   [
+    "ar",
+    "Arabic"
+   ],
+   [
+    "ar-EG",
+    "Arabic (Egypt)"
+   ],
+   [
+    "ar-Levantine",
+    "Arabic (Levant)"
+   ],
+   [
+    "ar-Gulf",
+    "Arabic (Gulf)"
+   ],
+   [
+    "ar-IQ",
+    "Arabic (Iraq)"
+   ],
+   [
+    "ar-MA",
+    "Arabic (Morocco)"
+   ],
+   [
+    "ar-DZ",
+    "Arabic (Algeria)"
+   ],
+   [
+    "ar-TN",
+    "Arabic (Tunisia)"
+   ],
+   [
+    "ar-LY",
+    "Arabic (Libya)"
+   ],
+   [
+    "ar-SD",
+    "Arabic (Sudan)"
+   ],
+   [
+    "ar-YE",
+    "Arabic (Yemen)"
+   ],
+   [
+    "ar-MR",
+    "Arabic (Mauritania)"
+   ]
+  ],
+  "files": {
+   "config.json": 1978,
+   "decoder.tflite": 3286688,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 576096,
+   "tokens.json": 145216
+  }
+ },
+ {
+  "pack": "be",
+  "languages": [
+   [
+    "be",
+    "Belarusian"
+   ]
+  ],
+  "files": {
+   "config.json": 1391,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 24733
+  }
+ },
+ {
+  "pack": "bg-sr-hr-bs-sl-mk",
+  "languages": [
+   [
+    "bg",
+    "Bulgarian"
+   ],
+   [
+    "sr",
+    "Serbian (Cyrillic)"
+   ],
+   [
+    "sr_latn",
+    "Serbian (Latin)"
+   ],
+   [
+    "hr",
+    "Croatian"
+   ],
+   [
+    "bs",
+    "Bosnian"
+   ],
+   [
+    "sl",
+    "Slovenian"
+   ],
+   [
+    "mk",
+    "Macedonian"
+   ]
+  ],
+  "files": {
+   "config.json": 1820,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135802256,
+   "encoder_int4.tflite": 46716816,
+   "joiner.tflite": 1129040,
+   "tokens.json": 20559
+  }
+ },
+ {
+  "pack": "bn",
+  "languages": [
+   [
+    "bn",
+    "Bengali"
+   ]
+  ],
+  "files": {
+   "config.json": 1131,
+   "decoder.tflite": 1289200,
+   "encoder_fp16.tflite": 135805504,
+   "encoder_int4.tflite": 46720080,
+   "joiner.tflite": 576080,
+   "tokens.json": 12763
+  }
+ },
+ {
+  "pack": "el",
+  "languages": [
+   [
+    "el",
+    "Greek"
+   ]
+  ],
+  "files": {
+   "config.json": 1290,
+   "decoder.tflite": 1289200,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 576080,
+   "tokens.json": 10964
+  }
+ },
+ {
+  "pack": "en-es-it-pt",
+  "languages": [
+   [
+    "en",
+    "English"
+   ],
+   [
+    "es",
+    "Spanish"
+   ],
+   [
+    "it",
+    "Italian"
+   ],
+   [
+    "pt",
+    "Portuguese"
+   ]
+  ],
+  "files": {
+   "config.json": 1747,
+   "decoder.tflite": 2455056,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 2231472,
+   "tokens.json": 36738
+  }
+ },
+ {
+  "pack": "en-fa",
+  "languages": [
+   [
+    "en",
+    ""
+   ],
+   [
+    "fa",
+    ""
+   ]
+  ],
+  "files": {
+   "config.json": 1711,
+   "decoder.tflite": 1381904,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 1125552,
+   "tokens.json": 21406
+  }
+ },
+ {
+  "pack": "en-km",
+  "languages": [
+   [
+    "en",
+    ""
+   ],
+   [
+    "km",
+    "Khmer"
+   ]
+  ],
+  "files": {
+   "config.json": 1794,
+   "decoder.tflite": 1381904,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 1125552,
+   "tokens.json": 20561
+  }
+ },
+ {
+  "pack": "en-ru-uk",
+  "languages": [
+   [
+    "en",
+    ""
+   ],
+   [
+    "ru",
+    "Russian"
+   ],
+   [
+    "uk",
+    "Ukrainian"
+   ]
+  ],
+  "files": {
+   "config.json": 1753,
+   "decoder.tflite": 4345088,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 1682016,
+   "tokens.json": 32657
+  }
+ },
+ {
+  "pack": "fa",
+  "languages": [
+   [
+    "fa",
+    "Persian"
+   ]
+  ],
+  "files": {
+   "config.json": 1321,
+   "decoder.tflite": 1289200,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 576080,
+   "tokens.json": 11605
+  }
+ },
+ {
+  "pack": "fr-de",
+  "languages": [
+   [
+    "fr",
+    "French"
+   ],
+   [
+    "de",
+    "German"
+   ]
+  ],
+  "files": {
+   "config.json": 1735,
+   "decoder.tflite": 3808512,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 1129056,
+   "tokens.json": 18525
+  }
+ },
+ {
+  "pack": "gu-bn-pa-si-or-as",
+  "languages": [
+   [
+    "gu",
+    "Gujarati"
+   ],
+   [
+    "bn",
+    ""
+   ],
+   [
+    "pa",
+    "Punjabi"
+   ],
+   [
+    "si",
+    "Sinhala"
+   ],
+   [
+    "or",
+    "Odia"
+   ],
+   [
+    "as",
+    "Assamese"
+   ]
+  ],
+  "files": {
+   "config.json": 3963,
+   "decoder.tflite": 2630640,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1958480,
+   "tokens.json": 46542
+  }
+ },
+ {
+  "pack": "he",
+  "languages": [
+   [
+    "he",
+    "Hebrew"
+   ]
+  ],
+  "files": {
+   "config.json": 1131,
+   "decoder.tflite": 2362352,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1682000,
+   "tokens.json": 37555
+  }
+ },
+ {
+  "pack": "hi-mr-ur",
+  "languages": [
+   [
+    "hi",
+    "Hindi"
+   ],
+   [
+    "hi-Deva",
+    "Hindi (Devanagari only)"
+   ],
+   [
+    "mr",
+    "Marathi"
+   ],
+   [
+    "mr-Deva",
+    "Marathi (Devanagari only)"
+   ],
+   [
+    "ur",
+    "Urdu"
+   ]
+  ],
+  "files": {
+   "config.json": 4255,
+   "decoder.tflite": 3554976,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 852576,
+   "tokens.json": 91623
+  }
+ },
+ {
+  "pack": "hu-fi-et",
+  "languages": [
+   [
+    "hu",
+    "Hungarian"
+   ],
+   [
+    "fi",
+    "Finnish"
+   ],
+   [
+    "et",
+    "Estonian"
+   ]
+  ],
+  "files": {
+   "config.json": 1599,
+   "decoder.tflite": 2362352,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1682000,
+   "tokens.json": 27708
+  }
+ },
+ {
+  "pack": "id-ms",
+  "languages": [
+   [
+    "id",
+    "Indonesian"
+   ],
+   [
+    "ms",
+    "Malay"
+   ]
+  ],
+  "files": {
+   "config.json": 1711,
+   "decoder.tflite": 3286688,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 576096,
+   "tokens.json": 21781
+  }
+ },
+ {
+  "pack": "ja",
+  "languages": [
+   [
+    "ja",
+    "Japanese"
+   ],
+   [
+    "ja-Hira",
+    "Japanese (hiragana)"
+   ],
+   [
+    "ja-Kana",
+    "Japanese (katakana)"
+   ]
+  ],
+  "files": {
+   "config.json": 1177,
+   "decoder.tflite": 2898928,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 2234960,
+   "tokens.json": 35248
+  }
+ },
+ {
+  "pack": "ka-hy",
+  "languages": [
+   [
+    "ka",
+    "Georgian"
+   ],
+   [
+    "hy",
+    "Armenian"
+   ]
+  ],
+  "files": {
+   "config.json": 1460,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 25716
+  }
+ },
+ {
+  "pack": "kk-ky",
+  "languages": [
+   [
+    "kk",
+    "Kazakh"
+   ],
+   [
+    "ky",
+    "Kyrgyz"
+   ]
+  ],
+  "files": {
+   "config.json": 1691,
+   "decoder.tflite": 2362352,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1682000,
+   "tokens.json": 37057
+  }
+ },
+ {
+  "pack": "ko",
+  "languages": [
+   [
+    "ko",
+    "Korean"
+   ]
+  ],
+  "files": {
+   "config.json": 1157,
+   "decoder.tflite": 2362352,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1682000,
+   "tokens.json": 29219
+  }
+ },
+ {
+  "pack": "ku",
+  "languages": [
+   [
+    "ku-Kurmanji",
+    "Kurdish (Kurmanji)"
+   ],
+   [
+    "ku-Sorani",
+    "Kurdish (Sorani)"
+   ]
+  ],
+  "files": {
+   "config.json": 1315,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 20738
+  }
+ },
+ {
+  "pack": "lt-lv",
+  "languages": [
+   [
+    "lt",
+    "Lithuanian"
+   ],
+   [
+    "lv",
+    "Latvian"
+   ]
+  ],
+  "files": {
+   "config.json": 1464,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 18235
+  }
+ },
+ {
+  "pack": "mn",
+  "languages": [
+   [
+    "mn",
+    "Mongolian"
+   ]
+  ],
+  "files": {
+   "config.json": 1343,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 26359
+  }
+ },
+ {
+  "pack": "my",
+  "languages": [
+   [
+    "my",
+    "Burmese"
+   ]
+  ],
+  "files": {
+   "config.json": 1722,
+   "decoder.tflite": 1289200,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 576080,
+   "tokens.json": 14219
+  }
+ },
+ {
+  "pack": "nl-sv-no-da-is-af",
+  "languages": [
+   [
+    "nl",
+    "Dutch"
+   ],
+   [
+    "sv",
+    "Swedish"
+   ],
+   [
+    "no-Bokmål",
+    "Norwegian (Bokmål)"
+   ],
+   [
+    "no-Nynorsk",
+    "Norwegian (Nynorsk)"
+   ],
+   [
+    "da",
+    "Danish"
+   ],
+   [
+    "is",
+    "Icelandic"
+   ],
+   [
+    "af",
+    "Afrikaans"
+   ]
+  ],
+  "files": {
+   "config.json": 1467,
+   "decoder.tflite": 2630640,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1958480,
+   "tokens.json": 34792
+  }
+ },
+ {
+  "pack": "pl-cs-sk",
+  "languages": [
+   [
+    "pl",
+    "Polish"
+   ],
+   [
+    "cs",
+    "Czech"
+   ],
+   [
+    "sk",
+    "Slovak"
+   ]
+  ],
+  "files": {
+   "config.json": 2193,
+   "decoder.tflite": 3554976,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 852576,
+   "tokens.json": 50545
+  }
+ },
+ {
+  "pack": "ro-sq",
+  "languages": [
+   [
+    "ro",
+    "Romanian"
+   ],
+   [
+    "sq",
+    "Albanian"
+   ]
+  ],
+  "files": {
+   "config.json": 1218,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 18235
+  }
+ },
+ {
+  "pack": "ta-te-kn-ml",
+  "languages": [
+   [
+    "ta",
+    "Tamil"
+   ],
+   [
+    "te",
+    "Telugu"
+   ],
+   [
+    "kn",
+    "Kannada"
+   ],
+   [
+    "ml",
+    "Malayalam"
+   ]
+  ],
+  "files": {
+   "config.json": 2413,
+   "decoder.tflite": 2898928,
+   "encoder_fp16.tflite": 135805504,
+   "encoder_int4.tflite": 46720080,
+   "joiner.tflite": 2234960,
+   "tokens.json": 56127
+  }
+ },
+ {
+  "pack": "tg",
+  "languages": [
+   [
+    "tg",
+    "Tajik"
+   ]
+  ],
+  "files": {
+   "config.json": 1407,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 24713
+  }
+ },
+ {
+  "pack": "th-lo",
+  "languages": [
+   [
+    "th",
+    "Thai"
+   ],
+   [
+    "lo",
+    "Lao"
+   ]
+  ],
+  "files": {
+   "config.json": 1893,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 25085
+  }
+ },
+ {
+  "pack": "tk",
+  "languages": [
+   [
+    "tk",
+    "Turkmen"
+   ]
+  ],
+  "files": {
+   "config.json": 1415,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 20768
+  }
+ },
+ {
+  "pack": "tr-az",
+  "languages": [
+   [
+    "tr",
+    "Turkish"
+   ],
+   [
+    "az",
+    "Azerbaijani"
+   ]
+  ],
+  "files": {
+   "config.json": 1711,
+   "decoder.tflite": 3286688,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 576096,
+   "tokens.json": 21393
+  }
+ },
+ {
+  "pack": "tt-ba",
+  "languages": [
+   [
+    "tt",
+    "Tatar"
+   ],
+   [
+    "ba",
+    "Bashkir"
+   ]
+  ],
+  "files": {
+   "config.json": 1697,
+   "decoder.tflite": 2362352,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1682000,
+   "tokens.json": 35958
+  }
+ },
+ {
+  "pack": "uz",
+  "languages": [
+   [
+    "en",
+    ""
+   ],
+   [
+    "uz-Latn",
+    "Uzbek (Latin)"
+   ],
+   [
+    "uz-Latin-Russian",
+    "Uzbek (Latin) with Russian"
+   ],
+   [
+    "uz-Cyrl",
+    "Uzbek (Cyrillic)"
+   ]
+  ],
+  "files": {
+   "config.json": 1771,
+   "decoder.tflite": 4881664,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 2234976,
+   "tokens.json": 40066
+  }
+ },
+ {
+  "pack": "vi",
+  "languages": [
+   [
+    "vi",
+    "Vietnamese"
+   ]
+  ],
+  "files": {
+   "config.json": 1131,
+   "decoder.tflite": 1825776,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 1129040,
+   "tokens.json": 21730
+  }
+ },
+ {
+  "pack": "yue",
+  "languages": [
+   [
+    "yue",
+    "Cantonese"
+   ]
+  ],
+  "files": {
+   "config.json": 1132,
+   "decoder.tflite": 3435504,
+   "encoder_fp16.tflite": 135806016,
+   "encoder_int4.tflite": 46720576,
+   "joiner.tflite": 2787920,
+   "tokens.json": 37823
+  }
+ },
+ {
+  "pack": "zh",
+  "languages": [
+   [
+    "zh-Hans",
+    "Chinese (simplified)"
+   ],
+   [
+    "zh-Hant",
+    "Chinese (traditional)"
+   ]
+  ],
+  "files": {
+   "config.json": 12091,
+   "decoder.tflite": 6506144,
+   "encoder_fp16.tflite": 140863200,
+   "encoder_int4.tflite": 61937952,
+   "joiner.tflite": 3893856,
+   "tokens.json": 137169
+  }
+ }
+]

@@ -1,0 +1,12 @@
+torch==2.13.0
+torchao==0.18.0
+litert-torch==0.9.4
+ai-edge-litert==2.2.0
+ai-edge-quantizer==0.9.0
+jax==0.11.2
+jaxlib==0.11.2
+numba==0.68.1
+llvmlite==0.50.0
+numpy==2.5.5
+safetensors==0.8.0
+huggingface-hub==2.8.0
