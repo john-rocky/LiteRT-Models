@@ -7,11 +7,15 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.media.AudioFormat
 import android.media.AudioRecord
+import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Bundle
+import android.text.Spannable
 import android.text.SpannableStringBuilder
+import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
+import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.*
@@ -28,6 +32,7 @@ class MainActivity : Activity() {
 
     private lateinit var choice: Spinner
     private lateinit var status: TextView
+    private lateinit var play: Button
     private lateinit var page: ScrollView
     private lateinit var words: TextView
     private lateinit var go: Button
@@ -42,6 +47,21 @@ class MainActivity : Activity() {
     private var transcript = ""
     private var source: Uri? = null // the recording on the screen; another language reads it again
     private var read: Language? = null // the language it was read in
+
+    /** Where a word stands in the text, and the second at which it is said. */
+    private class Spot(val from: Int, val to: Int, val start: Double)
+
+    private val spots = ArrayList<Spot>()
+    private var player: MediaPlayer? = null
+    private val light = BackgroundColorSpan(LIGHT)
+    private var lit: Spot? = null
+    private val follow = object : Runnable {
+        override fun run() {
+            val now = player?.takeIf { it.isPlaying } ?: return
+            light(spots.lastOrNull { it.start <= now.currentPosition / 1000.0 })
+            words.postDelayed(this, 30)
+        }
+    }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -88,7 +108,16 @@ class MainActivity : Activity() {
         page = ScrollView(this).apply { addView(words) }
         column.addView(page, LinearLayout.LayoutParams(-1, 0, 1f))
         status = TextView(this).apply { textSize = 15f }
-        column.addView(status)
+        play = Button(this).apply {
+            isAllCaps = false
+            textSize = 18f
+            setOnClickListener { play() }
+        }
+        column.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(status, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(play)
+        })
 
         val row = LinearLayout(this).also { column.addView(it) }
         fun button(action: () -> Unit) = Button(this).also {
@@ -135,6 +164,7 @@ class MainActivity : Activity() {
 
     /** Turns a file into text, now or right after the download of its language. */
     private fun open(uri: Uri) {
+        silence()
         source = uri
         read = null
         if (!Models.ready(Models.root(this), language.pack, gpu)) {
@@ -156,6 +186,8 @@ class MainActivity : Activity() {
         choice.isEnabled = !running
         file.isEnabled = !running && ready
         share.isEnabled = !running && transcript.isNotBlank()
+        play.visibility = if (source != null && ready) View.VISIBLE else View.GONE
+        playing()
         if (!running) {
             status.text = if (ready) "Ready. Works without a network."
             else "Download ${Models.bytes(language.pack, gpu) / 1000000} MB once for ${language.name}."
@@ -175,9 +207,10 @@ class MainActivity : Activity() {
         }
         stop = false
         val chosen = language
+        silence()
+        if (ready) source = null
         controls(true)
         if (ready) {
-            source = null
             run(chosen) { capture(Live(it, chosen.index)) }
         } else download(chosen)
     }
@@ -218,6 +251,8 @@ class MainActivity : Activity() {
     private fun run(chosen: Language, work: (TinyAsr) -> String?) {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         transcript = ""
+        spots.clear()
+        lit = null
         words.text = ""
         status.text = "Preparing ${chosen.name}…"
         worker.execute {
@@ -263,20 +298,79 @@ class MainActivity : Activity() {
         var empty = true
         fun took() = String.format(Locale.US, "%.1f s · %s", (System.nanoTime() - start) / 1e9, if (gpu) "GPU" else "CPU")
         SoundFile(this, uri).use { sound ->
-            Recording.transcribe(model, chosen.index, sound, { stop }) { text, at ->
+            Recording.transcribe(model, chosen.index, sound, { stop }) { part, at ->
                 heard = at.toInt()
-                empty = empty && text.isBlank()
+                empty = empty && part.all { it.text.isBlank() }
                 val whole = if (sound.seconds > at) " of ${sound.seconds.toInt()}" else ""
                 val line = "$heard$whole s of sound in ${took()}"
                 runOnUiThread {
-                    transcript = (transcript + text).trimStart()
-                    words.text = transcript
-                    page.post { page.fullScroll(View.FOCUS_DOWN) }
+                    for (word in part) {
+                        val text = if (transcript.isEmpty()) word.text.trimStart() else word.text
+                        transcript += text
+                        spots += Spot(transcript.length - text.trimStart().length, transcript.length, word.start)
+                    }
+                    words.setText(transcript, TextView.BufferType.SPANNABLE)
+                    if (player == null) page.post { page.fullScroll(View.FOCUS_DOWN) }
                     status.text = line
                 }
             }
         }
         return if (stop) "Stopped" else if (empty) "No words in ${chosen.name}. Is it another language?" else "$heard s of sound in ${took()}"
+    }
+
+    /** Plays the recording on the screen, or pauses it. The word that is heard lights up. */
+    private fun play() {
+        val now = player
+        if (now != null) {
+            if (now.isPlaying) now.pause() else now.start()
+            return playing()
+        }
+        try {
+            player = MediaPlayer().apply {
+                setDataSource(this@MainActivity, source ?: return)
+                setOnPreparedListener {
+                    it.start()
+                    playing()
+                }
+                setOnCompletionListener { silence() }
+                setOnErrorListener { _, _, _ ->
+                    silence()
+                    true
+                }
+                prepareAsync()
+            }
+        } catch (e: Exception) {
+            silence()
+            status.text = "Could not play it: ${e.message}"
+        }
+    }
+
+    private fun playing() {
+        play.text = if (player?.isPlaying == true) "Pause" else "Play"
+        words.removeCallbacks(follow)
+        words.post(follow)
+    }
+
+    private fun silence() {
+        player?.release()
+        player = null
+        light(null)
+        playing()
+    }
+
+    private fun light(spot: Spot?) {
+        val text = words.text as? Spannable ?: return
+        val shown = text.getSpanStart(light) >= 0 // new text comes without the light
+        if (spot === lit && shown == (spot != null)) return
+        val before = lit
+        lit = spot
+        text.removeSpan(light)
+        if (spot == null || spot.to > text.length) return
+        text.setSpan(light, spot.from, spot.to, 0)
+        val layout = words.layout ?: return
+        fun top(s: Spot) = layout.getLineTop(layout.getLineForOffset(s.from)) - page.scrollY
+        if (before != null && top(before) !in -page.height / 4..page.height) return // the reader is looking at another part
+        if (top(spot) !in 0..page.height / 2) page.smoothScrollBy(0, top(spot) - page.height / 5)
     }
 
     private fun capture(live: Live): String? {
@@ -335,11 +429,15 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         stop = true
+        player?.takeIf { it.isPlaying }?.pause()
+        playing()
         super.onStop()
     }
 
     override fun onDestroy() {
         stop = true
+        player?.release()
+        player = null
         worker.execute {
             asr?.close()
             asr = null
@@ -351,5 +449,6 @@ class MainActivity : Activity() {
     private companion object {
         val INK = Color.rgb(20, 24, 32)
         val DRAFT = Color.rgb(130, 138, 150)
+        val LIGHT = Color.rgb(255, 226, 90)
     }
 }

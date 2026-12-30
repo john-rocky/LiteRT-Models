@@ -80,7 +80,7 @@ class CheckActivity : Activity() {
         val start = System.nanoTime()
         if (asr.frames(clip.size) > asr.longest) { // a long recording, in parts
             val text = StringBuilder()
-            Recording.transcribe(asr, language, sound, { false }) { part, _ -> text.append(part) }
+            Recording.transcribe(asr, language, sound, { false }) { part, _ -> part.forEach { text.append(it.text) } }
             return run.put("ms", (System.nanoTime() - start) / 1e6).put("text", text.toString().trim())
         }
         val tokens = asr.recognize(clip, language, beam)

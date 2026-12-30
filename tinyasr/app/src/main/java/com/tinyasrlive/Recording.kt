@@ -184,8 +184,8 @@ internal class SoundFile(context: Context, uri: Uri) : Sound() {
 
 /** The text of a recording of any length. */
 internal object Recording {
-    /** It is cut after a sentence or at a quiet place; [show] gets every new part and the time it reaches. */
-    fun transcribe(asr: TinyAsr, language: Int, sound: Sound, stop: () -> Boolean, show: (String, Double) -> Unit) {
+    /** It is cut after a sentence or at a quiet place; [show] gets the words of every new part and the time it reaches. */
+    fun transcribe(asr: TinyAsr, language: Int, sound: Sound, stop: () -> Boolean, show: (List<TinyAsr.Word>, Double) -> Unit) {
         val most = PART * Mel.RATE
         var at = 0.0
         while (!stop()) {
@@ -196,7 +196,7 @@ internal object Recording {
             var words = asr.words(asr.recognize(x.copyOf(min(most, x.size)), language), language, start)
             if (at > 0) words = words.filter { it.start >= at - EARLY }
             if (x.size <= most) {
-                show(words.joinToString("") { it.text }, sound.samples / Mel.RATE.toDouble())
+                show(words, sound.samples / Mel.RATE.toDouble())
                 break
             }
             var cut = start + PART
@@ -211,7 +211,7 @@ internal object Recording {
                 words = words.take(best.first)
             }
             at = cut
-            show(words.joinToString("") { it.text }, at)
+            show(words, at)
         }
     }
 
