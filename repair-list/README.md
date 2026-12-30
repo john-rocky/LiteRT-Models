@@ -21,9 +21,11 @@ curl -L https://github.com/john-rocky/LiteRT-Models/archive/refs/heads/main.tar.
 bash repair-list/start.sh
 ```
 
-The first start downloads the model, with a progress bar. When the Terminal says **Ready**, open http://localhost:8000 in Chrome. Press **Try the example**, then **Write the list**. On the M4 Max, this takes 7.5 s, about as long as the three notes play. The first list after a start takes 10–20 s more.
+The first start downloads the model, with a progress bar. When the Terminal says **Ready**, open http://localhost:8000 in Chrome. Press **Try the example**, then **Write the list**. On the M4 Max, this takes 7.5 s, about as long as the three notes play. The first list after a start takes 10–25 s more.
 
 Control + C stops it; `bash repair-list/start.sh` starts it again.
+
+To get the disk space back, delete `~/.litert-lm/models/MiniCPM-o-5_5/` and `~/.litert-lm/cache/huggingface/litert-community/MiniCPM-o-5_5/`.
 
 ## Your own files
 
