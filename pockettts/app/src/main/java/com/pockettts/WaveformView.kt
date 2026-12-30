@@ -20,7 +20,7 @@ class WaveformView(context: Context) : View(context) {
     fun add(piece: FloatArray) {
         for (start in piece.indices step 240) {
             var peak = 0f
-            for (i in start until start + 240) peak = max(peak, abs(piece[i]))
+            for (i in start until min(start + 240, piece.size)) peak = max(peak, abs(piece[i]))
             peaks.add(peak)
         }
         invalidate()

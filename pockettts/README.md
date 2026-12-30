@@ -1,8 +1,13 @@
 # Pocket TTS
 
 English speech on an arm64 Android phone running Android 8 or later.
-Six voices, CPU inference, 24 kHz mono audio and 80 ms pieces.
-The download is about 218 MB. Speech generation stays on the phone.
+Seven voices, CPU inference, 24 kHz mono audio and 80 ms pieces.
+The download is about 221 MB. Speech generation stays on the phone.
+
+## Try it
+
+Install [`pockettts-2.0.apk`](https://github.com/john-rocky/LiteRT-Models/releases/download/pockettts-2.0/pockettts-2.0.apk)
+on the phone, open the app and tap Download once. Then type a sentence and tap Speak.
 
 ## Build
 
@@ -37,9 +42,9 @@ the button then reads Speak, not Download.
 Choose a voice, enter text and tap Speak. Stop ends playback.
 Save WAV opens the system document picker. Share WAV opens the share sheet.
 
-The first tap on Speak also opens the files: 1.3 s on a Snapdragon Galaxy S26
-the first time. The "First sound after" time on the screen
-includes it.
+The app opens the files when it starts, which takes about a second on a
+Snapdragon Galaxy S26. A tap on Speak before that waits for it.
+The released app is signed with another key. Uninstall it before you install your own build.
 
 ## Use the class
 
@@ -56,15 +61,19 @@ PocketTts(folder, threads = 4, cacheDir = cacheDir).use { engine ->
 }
 ```
 
-The callback receives a new array of 1,920 floats. Return false to stop.
+The callback receives a new array of 1,920 floats; the first one holds 961 to 2,880.
+Return false to stop.
 Keep an engine open for repeated requests. A second call while one is running
 throws `IllegalStateException`.
+
+The model starts with a short silence before the first word. The class leaves it out;
+`skipSilence = false` keeps it.
 
 `overlap = true` uses up to two CPU threads per graph and starts a second
 worker after the first piece. On a Snapdragon Galaxy S26 it made
 3.4 seconds of speech in 0.37 s instead of 0.45 s. A text of 8.2 seconds took 1.33 s
 either way. The first sound comes later with it: 55 instead of 39 ms for the
-3.4 seconds. The default is off.
+3.4 seconds. The default is off. These numbers are for `skipSilence = false`.
 
 ## Tests
 
@@ -99,3 +108,7 @@ first-piece time, generation time, graph calls, graph times, peak process
 memory, token groups and the longest gap between pieces.
 
 Pocket TTS is by Kyutai. The linked LiteRT model distribution is CC BY 4.0.
+
+Voices: alba by [Alba MacKenna](https://huggingface.co/kyutai/tts-voices/tree/main/alba-mackenna), and charles, mary and eve from the
+[VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443), are CC BY 4.0. marius and javert (Kyutai voice donations) and caro_davy
+([Voice-Zero](https://github.com/OwenTyme/voice-zero), a reader from LibriVox) are CC0.

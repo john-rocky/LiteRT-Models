@@ -5,6 +5,8 @@ import android.content.Intent
 import android.media.*
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.widget.*
 import androidx.core.content.FileProvider
 import java.io.File
@@ -85,6 +87,7 @@ class MainActivity : Activity() {
                 android.R.layout.simple_spinner_dropdown_item,
                 PocketTts.VOICES
             )
+            setSelection(PocketTts.VOICES.indexOf("caro_davy"))
         }
         column.addView(voice)
 
@@ -98,12 +101,25 @@ class MainActivity : Activity() {
 
         status = label(
             if (Models.ready(dir)) "Ready"
-            else "Download 218 MB once to use all six voices offline.",
+            else "Download 221 MB once to use all seven voices offline.",
             16f
         )
 
         wave = WaveformView(this)
         column.addView(wave, -1, 5 * pad)
+
+        // A sound belongs to the text it was made from: new text, empty screen.
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (active || !recorded) return
+                recorded = false
+                wave.clear()
+                status.text = "Ready"
+                controls(false)
+            }
+        })
 
         val exports = row()
         save = exports.button("Save WAV") {
@@ -125,6 +141,17 @@ class MainActivity : Activity() {
 
         setContentView(scroll)
         controls(false)
+        warmUp()
+    }
+
+    /** Opens the files and makes one piece of sound that nobody hears, so that the first tap on Speak does not wait. */
+    private fun warmUp() {
+        if (!Models.ready(dir)) return
+        worker.execute {
+            runCatching {
+                if (engine == null) engine = PocketTts(dir, cacheDir = cacheDir).also { it.speak("Hi.") { false } }
+            }
+        }
     }
 
     private fun controls(running: Boolean) {
@@ -234,6 +261,7 @@ class MainActivity : Activity() {
                 recorded = success
                 status.text = message
                 controls(false)
+                if (download) warmUp()
             }
         }
     }

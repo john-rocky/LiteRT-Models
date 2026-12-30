@@ -17,7 +17,7 @@ internal object Models {
     private const val base =
         "https://huggingface.co/mlboydaisuke/Pocket-TTS-LiteRT/resolve/main/$FOLDER/"
 
-    private val sizes = mapOf("alba" to 3121156L, "marius" to 3121156L, "javert" to 3072004L, "charles" to 3096580L, "mary" to 2973700L, "eve" to 3072004L)
+    private val sizes = mapOf("alba" to 3121156L, "marius" to 3121156L, "javert" to 3072004L, "charles" to 3096580L, "mary" to 2973700L, "eve" to 3072004L, "caro_davy" to 2531332L)
 
     val files = linkedMapOf(
         "pocket_lm_multi_fp16.tflite" to 151862692L,
@@ -108,7 +108,7 @@ internal object Models {
 
 internal class Wav(file: File) : AutoCloseable {
     private val out = RandomAccessFile(file, "rw")
-    private val buf = ByteBuffer.allocate(3840).order(ByteOrder.LITTLE_ENDIAN)
+    private val buf = ByteBuffer.allocate(5760).order(ByteOrder.LITTLE_ENDIAN)
 
     init {
         out.setLength(0)
@@ -116,13 +116,13 @@ internal class Wav(file: File) : AutoCloseable {
     }
 
     fun append(piece: FloatArray) {
-        require(piece.size == 1920)
+        require(piece.size <= 2880)
         buf.clear()
         for (v in piece) {
             check(v.isFinite())
             buf.putShort(round(v * 32768).toInt().coerceIn(-32768, 32767).toShort())
         }
-        out.write(buf.array())
+        out.write(buf.array(), 0, buf.position())
     }
 
     override fun close() {

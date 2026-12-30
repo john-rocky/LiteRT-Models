@@ -21,7 +21,8 @@ class PocketTts(
     overlap: Boolean = false
 ) : AutoCloseable {
     companion object {
-        val VOICES = listOf("alba", "charles", "eve", "javert", "marius", "mary")
+        val VOICES = listOf("alba", "caro_davy", "charles", "eve", "javert", "marius", "mary")
+        private const val LEAD = 960 // samples kept in front of the voice, 40 ms
 
         private fun bytes(file: File) =
             ByteBuffer.wrap(file.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
@@ -593,6 +594,7 @@ class PocketTts(
         text: String,
         voice: String = "alba",
         seed: Int = 0,
+        skipSilence: Boolean = true, // the model starts with a short silence before the first word
         onPiece: (FloatArray) -> Boolean
     ): Result {
         synchronized(this) {
@@ -616,6 +618,8 @@ class PocketTts(
             var frames = 0
             var first: Long? = null
             var stopped = false
+            var quiet = if (skipSilence) FloatArray(0) else null
+            var length = 0
 
             loop@ for (part in chunks) {
                 val seq = Sequence(part, prompt, rng)
@@ -628,10 +632,19 @@ class PocketTts(
                         else CompletableFuture.supplyAsync({ seq.next() }, pool)
 
                     val keepGoing = try {
-                        val samples = decode(z, z.size - 2)
-                        if (first == null) first = elapsed().toLong()
+                        var samples = decode(z, z.size - 2)
                         frames++
-                        onPiece(samples)
+                        quiet?.let {
+                            val both = it + samples
+                            val at = both.indexOfFirst { x -> abs(x) > 0.01f }
+                            samples = if (at < 0) FloatArray(0) else both.copyOfRange(max(0, at - LEAD), both.size)
+                            quiet = if (at < 0) both.copyOfRange(max(0, both.size - LEAD), both.size) else null
+                        }
+                        length += samples.size
+                        if (samples.isEmpty()) true else {
+                            if (first == null) first = elapsed().toLong()
+                            onPiece(samples)
+                        }
                     } finally {
                         future?.join()
                     }
@@ -647,7 +660,7 @@ class PocketTts(
             return Result(
                 first,
                 elapsed(),
-                frames * 0.08,
+                length / 24000.0,
                 graphs.mapValues { Time(it.value.calls, it.value.ns / 1e6) },
                 chunks.map { it.ids },
                 stopped

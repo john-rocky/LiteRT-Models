@@ -61,8 +61,10 @@ class CheckActivity : Activity() {
                             require(it in 0..4294967295L)
                         }.toInt()
 
+                        val skip = !item.optBoolean("keepSilence")
+
                         repeat(warm) {
-                            engine.speak(text, voice, seed) { true }
+                            engine.speak(text, voice, seed, skip) { true }
                         }
 
                         for (r in 1..rounds) {
@@ -70,7 +72,7 @@ class CheckActivity : Activity() {
                             var last = 0L
                             var gap = 0L
 
-                            val result = engine.speak(text, voice, seed) {
+                            val result = engine.speak(text, voice, seed, skip) {
                                 val now = System.nanoTime()
                                 if (last != 0L) gap = maxOf(gap, now - last)
                                 last = now
