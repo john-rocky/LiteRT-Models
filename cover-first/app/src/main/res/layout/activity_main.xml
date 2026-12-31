@@ -1,0 +1,40 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:orientation="vertical" android:background="@color/background"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="8dp">
+
+        <ScrollView android:id="@+id/welcome" android:fillViewport="true"
+            android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:orientation="vertical" android:gravity="center"
+                android:paddingHorizontal="28dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <ImageView android:layout_width="104dp" android:layout_height="104dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_launcher" />
+                <TextView android:text="@string/app_name" android:textColor="@color/text"
+                    android:layout_marginTop="24dp" android:textSize="36sp" android:textStyle="bold"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <TextView android:text="@string/intro" android:textColor="@color/text"
+                    android:layout_marginTop="12dp" android:gravity="center" android:textSize="18sp"
+                    android:lineSpacingExtra="4dp" android:maxWidth="440dp"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </ScrollView>
+
+        <io.github.johnrocky.coverfirst.ScreenshotView android:id="@+id/screenshot"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:visibility="gone" android:contentDescription="@string/description" />
+    </FrameLayout>
+
+    <TextView android:id="@+id/status" android:gravity="center" android:textColor="@color/text"
+        android:accessibilityLiveRegion="polite" android:textSize="18sp" android:lineSpacingExtra="2dp"
+        android:layout_marginVertical="12dp" android:layout_marginHorizontal="16dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <Button android:id="@+id/action" android:text="@string/choose"
+        android:layout_width="match_parent" android:layout_height="56dp"
+        android:layout_marginHorizontal="20dp" android:layout_marginBottom="16dp"
+        android:background="@drawable/action" android:backgroundTint="@null"
+        android:stateListAnimator="@null" android:textColor="@color/action_text"
+        android:fontFamily="sans-serif-medium" android:textSize="18sp" android:textAllCaps="false" />
+</LinearLayout>

@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+*.apk
+app/src/main/assets/models/*.tflite
+app/src/main/assets/models/characters.json
+.gradle-home/
+app/src/main/assets/models/*.json
+app/src/main/assets/models/*.bin
+app/src/main/assets/models/*.safetensors
+app/src/main/assets/models/*.part

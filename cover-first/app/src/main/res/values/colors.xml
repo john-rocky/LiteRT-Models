@@ -1,0 +1,8 @@
+<resources>
+    <color name="background">#101317</color>
+    <color name="text">#F1F3F5</color>
+    <color name="button">#7CC4FF</color>
+    <color name="button_text">#06263F</color>
+    <color name="disabled">#2A3038</color>
+    <color name="disabled_text">#7C8592</color>
+</resources>

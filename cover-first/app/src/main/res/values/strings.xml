@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Cover First</string>
+    <string name="intro">Covers names, addresses, phone numbers and order numbers before you share. Runs on this phone, without internet.</string>
+    <string name="choose">Choose a screenshot</string>
+    <string name="setting_up">Setting up (once)…</string>
+    <string name="opening">Opening the screenshot…</string>
+    <string name="cover">Cover private details</string>
+    <string name="reading">Reading the screenshot…</string>
+    <string name="covering">Covering private details…</string>
+    <string name="nothing">Found nothing private. Check it yourself.</string>
+    <string name="no_text">Could not read any text in this picture. Nothing is covered.</string>
+    <string name="one">1 private detail covered.\nNo internet used.</string>
+    <string name="many">%1$d private details covered.\nNo internet used.</string>
+    <string name="review">Check it, then share. Tap a line to cover it or show it.</string>
+    <string name="share">Share</string>
+    <string name="saving">Preparing the PNG…</string>
+    <string name="setup_error">The models could not be loaded. Free some storage or memory, then open the app again.</string>
+    <string name="read_error">Couldn’t read this picture. Choose another screenshot.</string>
+    <string name="too_long">This picture is too long to check on this screen. Crop it, then choose it again.</string>
+    <string name="share_error">Couldn’t share the picture. Please try again.</string>
+    <string name="description">Screenshot</string>
+    <string name="running">Reading screenshots…</string>
+    <string name="finished">Run complete</string>
+    <string name="run_error">Couldn’t save the run.</string>
+</resources>
