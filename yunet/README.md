@@ -11,7 +11,6 @@ params / 0.3 MB fp16** it is the **smallest model in this repo**.
 | nodes on GPU | **146 / 146** LITERT_CL (full residency) |
 | input | 640×640 |
 | fp16 size | **0.3 MB** |
-| accuracy | device-vs-PyTorch corr **0.9999** (all 12 outputs) |
 
 ```
 image[1,3,640,640] (BGR, 0-255) →[GPU: YuNet]→ 12 outputs: cls/obj/bbox/kps × strides {8,16,32}
@@ -22,8 +21,7 @@ image[1,3,640,640] (BGR, 0-255) →[GPU: YuNet]→ 12 outputs: cls/obj/bbox/kps 
 Pure CNN (depthwise-separable `ConvDPUnit`) + a **nearest-upsample** neck (`F.interpolate(mode="nearest")` →
 `RESIZE_NEAREST_NEIGHBOR`, **no transposed conv** → no ZeroStuff). The `MaxPool2d` is non-padded → no `PADV2`.
 Convert the backbone+neck+head; the head's `permute/reshape/sigmoid` per stride is baked in (output[0..2]=cls,
-[3..5]=obj, [6..8]=bbox, [9..11]=kps). Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**,
-device-vs-torch corr **0.9999**.
+[3..5]=obj, [6..8]=bbox, [9..11]=kps). Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**.
 
 ## Decode (host-side)
 

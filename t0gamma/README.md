@@ -4,7 +4,7 @@ Forecast the next 64 steps of a single time series on an Android phone. The char
 
 The app uses [The Forecasting Company's t0-gamma](https://huggingface.co/litert-community/t0-gamma) (Apache-2.0) through LiteRT 2.3.0 `CompiledModel` on four CPU threads. All forecasting and scoring happen on the phone.
 
-Tested on a Pixel 11 Pro with Android 17, with the model installed by `scripts/install_to_device.sh` as shown below. The script stopped when the app was not installed yet, and it refused a missing file and a file of the wrong size. The app refused a model file of the wrong size with a message. Without the model, Forecast shows the missing-model message. With the model, **Daily sales** gives a forecast, and with **Hide the last 64** on, 54 of the 64 hidden days fall inside the 10–90 % band. The app was not tried on another phone.
+Tested on a Pixel 11 Pro with Android 17, with the model installed by `scripts/install_to_device.sh` as shown below. The script stopped when the app was not installed yet, and it refused a missing file and a file of the wrong size. The app refused a model file of the wrong size with a message. Without the model, Forecast shows the missing-model message. With the model, **Daily sales** gives a forecast, and with **Hide the last 64** on, most of the hidden days fall inside the 10–90 % band. The app was not tried on another phone.
 
 ## Build and install
 

@@ -12,7 +12,7 @@ MB** fp16 it is the **smallest model in the zoo**.
 | nodes on GPU | **99 / 99** LITERT_CL (full residency) |
 | input | 512×512 |
 | fp16 size | **1.4 MB** |
-| accuracy | device-vs-PyTorch corr **0.997**, 127 vs 128 lines decoded |
+| accuracy | the device decodes nearly the same lines as PyTorch (128) |
 
 ```
 image[1,4,512,512] (RGB + ones channel, scaled to [-1,1]) →[GPU: MobileNetV2 U-Net]→ tpMap[1,9,256,256]
@@ -27,7 +27,7 @@ Pure CNN encoder-decoder (MobileNetV2 + bilinear-upsample decoder). A **single**
 `F.interpolate(..., mode='bilinear', align_corners=True)` → **`align_corners=False`** (the Mali delegate bans
 `align_corners=True` + half-pixel). Everything else is GPU-clean — MobileNetV2 has no max-pool (strided convs,
 so no `PADV2`), and the upsample is `RESIZE_BILINEAR`, not a transposed conv. Result: banned ops NONE, all
-tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **0.997**.
+tensors ≤4D, tflite-vs-torch corr **1.0**.
 
 ## Files
 

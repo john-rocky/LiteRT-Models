@@ -14,7 +14,7 @@ hair, hat, glasses, neck, cloth, …) — for AR / beauty / makeup. Runs on a Pi
 
 BiSeNet is a pure CNN (ResNet18 + context path + feature-fusion). Three re-authoring
 patches make it a **fully GPU-compatible graph — 74/74 nodes on the delegate, 1
-partition** (device-verified corr 0.99999, argmax 99.96% vs PyTorch):
+partition** (verified on the device against PyTorch):
 
 1. **`align_corners=True` → `False`** — the output upsamples use `align_corners=True`,
    the resize form the GPU delegate rejects (1.6% argmax change vs original).

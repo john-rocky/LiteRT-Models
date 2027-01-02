@@ -14,7 +14,7 @@ detector-based counting saturates.
 ## GPU conversion
 
 DM-Count is a pure CNN (VGG19 + conv regression head) → fully GPU-compatible (**30/30 nodes
-on the delegate, 1 partition**; device corr 0.99998, count within 0.4% of PyTorch) with **one
+on the delegate, 1 partition**) with **one
 exact rewrite**: the mid-graph `F.upsample_bilinear` (align_corners=True, banned as
 `RESIZE_BILINEAR` on the delegate) is a linear operator, so it is re-authored as two
 constant-matrix multiplies (→ `FULLY_CONNECTED`; the constant must be on the RHS — the

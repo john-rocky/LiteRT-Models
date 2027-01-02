@@ -17,7 +17,7 @@ the whole detector runs on the GPU with no CPU/ONNX fallback. The demo runs **li
 
 Both graphs fully GPU-resident; the **detector runs on the live camera feed** — a
 transformer detector entirely on the GPU. On a real image the device chain reproduces the PyTorch
-detections at **IoU 0.98–0.99, same class, matching scores**.
+detections with the same classes and matching scores.
 
 ## How it splits (and why it's fully GPU)
 
@@ -45,7 +45,7 @@ The model is converted with **litert-torch** (NCHW preserved — `onnx2tf` destr
 1. **Windowed DINOv2 backbone** — 6D window-partition → a 5-step ≤4D reshape/permute (+ exact inverse);
    SDPA → manual 4D attention; `interpolate_pos_encoding` baked; cls-token `repeat`→`cat`; tanh-GELU.
    Only **3 of 12 layers use global attention** (the rest are windowed), which is what lets the
-   backbone survive the Mali fp16 path (corr 0.9998).
+   backbone survive the Mali fp16 path.
 2. **Deformable `grid_sample`** → a **GATHER/CAST-free tent-matmul**: bilinear weights `relu(1-|i-p|)` ×
    BMM against the value map — numerically exact incl. zeros-padding OOB, all ≤4D.
 3. **MSDeformAttn** re-authored ≤4D (no 6D sampling tensors); **sine pos-embed** `dim_t` baked + strided
@@ -57,14 +57,14 @@ The model is converted with **litert-torch** (NCHW preserved — `onnx2tf` destr
 The Mali delegate computes in fp16 regardless of model dtype, and two LayerNorm sites overflow it:
 
 - **Projector** (fuses 4 backbone maps, `ConvX` outputs reach |x|≈440) → channel sum-of-squares
-  `256·440²` ≫ 65504 → device collapsed (memory corr 1.0 → **0.58**).
+  `256·440²` ≫ 65504 → the memory output is wrong on the device.
 - **Decoder** layer-0 self-attention output reaches |x|≈1068 → the residual into `norm1`/`norm3`
   overflows likewise.
 
 Both are fixed with a **down-scaled, scale-invariant SafeLayerNorm** (reduce in an `x/S` domain, rescale
 back — numerically exact). The decoder version is **adaptive** (`S = max(1, amax/8)` per row): a *fixed*
-large `S` squashes the small-magnitude norms (logits corr 0.88 → 0.32), so the scale must follow the
-input magnitude. → memory corr **0.9999**, and real detections match PyTorch.
+large `S` squashes the small-magnitude norms, so the scale must follow the
+input magnitude. The real detections match PyTorch after the fix.
 
 ## Files
 

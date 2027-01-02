@@ -48,7 +48,7 @@
   "verify": {
     "command": "./gradlew :app:connectedGpuDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ormbg.BgRemoverTest",
     "expected": "BUILD SUCCESSFUL, 3 tests passed. logcat: 'Replacing N out of N node(s) with delegate (LITERT_CL) node, yielding 1 partitions for subgraph 0 (main).' and a RESULT line with raw_min=0.0000 raw_max=1.0000 mean=0.5206 fg_frac=0.5205 center=1.0000 corners=0.0767 (the current fixture on a Snapdragon Galaxy S26, SM-S942Q, Android 16, LiteRT 2.2.0, GPU, 2026-12-15; the timing fields depend on the device). Asserted: raw range > 0.5, center > 0.9, corners < 0.1, fg_frac and mean within +-0.02 of the recorded values, cutout alpha transparent at the corner and opaque at the center. Latency and load are logged conditions, not assertions.",
-    "host_parity": "scripts/verify_device_dump.py on the input tensor the test fed the model: device GPU fp16 vs host CPU fp32, raw-output corr 1.000000, max |diff| 0.01685, foreground-mask IoU 0.99992 (Galaxy S26, current fixture, 2026-12-15); on the Pixel 8a with the earlier fixture: corr 1.000000, max |diff| 0.00905, IoU 0.99997 (2026-09-05)"
+    "host_parity": "scripts/verify_device_dump.py on the input tensor the test fed the model: device GPU fp16 vs host CPU fp32, raw-output corr 1.000000, max |diff| 0.01685, foreground-mask IoU 0.99992 (Galaxy S26, current fixture, 2026-12-15); the earlier fixture was checked on the Pixel 8a (2026-09-05)"
   },
   "devices": [
     {
@@ -61,7 +61,6 @@
       "gpu_nodes": "246/246",
       "partitions": 1,
       "conditions": "screen on, USB connected, nothing else running; 20 calls after warm-up; last of five runs in a row; the earlier test fixture",
-      "parity": "raw corr 1.000000, max |diff| 0.00905 vs host CPU fp32 on the identical input",
       "source": "this recipe's verify command, run on 2026-09-05"
     }
   ],

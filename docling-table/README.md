@@ -2,7 +2,7 @@
 
 Open a picture or tap one of the three examples. Drag the corners to frame the table and tap **Read table**. Cells appear under the picture as Granite Docling finishes reading them. Tap **Copy table** and paste into a spreadsheet. The clipboard contains tab-separated rows and an HTML table. **Show DocLang** reveals the selectable source text. If the answer holds no table, the app shows the answer's text instead.
 
-**Checked on:** a Pixel 11 Pro (Android 17). On that phone every cell came back right for the three examples with the GPU decoder, and for the shift example and two pay sheets with 6 and 8 rows on the CPU and with the GPU decoder. A 12-row pay sheet came back with one misspelled name. Keep tables small and clean. The app needs arm64 Android 13 or later.
+**Checked on:** a Pixel 11 Pro (Android 17). On that phone every cell came back right for the examples tested with the GPU decoder, and for the shift example and pay sheets with 6 and 8 rows on the CPU and with the GPU decoder. A 12-row pay sheet came back with a misspelled name. Keep tables small and clean. The app needs arm64 Android 13 or later.
 
 ## Build and install
 

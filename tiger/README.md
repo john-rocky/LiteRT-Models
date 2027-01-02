@@ -15,7 +15,6 @@ each graph contributes one stem. The **STFT runs inside the GPU graph** (windowe
 | nodes on GPU | **23 974 / 23 974** LITERT_CL (full residency, 1 partition — largest graph in this zoo) |
 | inference | 12.06-second chunk per stem-graph (bandwidth-bound) |
 | fp16 size | 16.1 MB × 3 graphs |
-| accuracy | device-vs-PyTorch waveform corr **0.99987** (dialog 0.9999 / effect 0.9989 / music 0.9998) |
 
 ```
 wav[1,534016] (44.1 kHz chunk, host reflect-pad) →[GPU: DFT-conv STFT → 57-band split →
@@ -46,7 +45,7 @@ No RNN, no gather, no dense warp — but plenty of Mali-hostile constructs, each
    broadcast MUL made the Mali delegate return source 0's output for **all three** sources
    (desktop CPU correct). Rewritten as per-source same-shape `[1,bw,T]` arithmetic + final concat.
 
-Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr 0.99991, device corr 0.99987.
+Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr 0.99991.
 
 ## Build & run
 

@@ -11,7 +11,7 @@ classification (it answers *what kind of place* a photo is). Runs **fully on the
 | nodes on GPU | **61 / 61** LITERT_CL (full residency) |
 | input | 224×224 |
 | fp16 size | 22.8 MB |
-| accuracy | On the beach photo the sample bundled before, device-vs-PyTorch corr was **1.0** and both ranked "beach" first. On a Galaxy S26, the app ranked "beach" first on the current bundled picture. |
+| accuracy | On the beach photo the sample bundled before, the device and PyTorch both ranked "beach" first. On a Galaxy S26, the app ranked "beach" first on the current bundled picture. |
 
 ```
 image[1,3,224,224] (ImageNet-normalized) →[GPU: ResNet18]→ logits[1,365]
@@ -28,7 +28,7 @@ Pure CNN, but a plain ResNet needs two fixes for the Mali delegate (both exact):
    partitions and fails to compile). Because the pool follows a ReLU (inputs ≥ 0), padding with **0** is
    exactly equivalent and emits a delegatable `PAD` → full GPU residency. (Reusable for any ResNet-style stem.)
 
-Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **1.0**.
+Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**.
 
 ## Files
 

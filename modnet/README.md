@@ -24,12 +24,12 @@ GPU-compatible graph (**0 tensors of rank > 4, 0 banned ops**):
 2. **fp16-safe `InstanceNorm` (hierarchical mean).** MODNet's IBNorm runs
    `InstanceNorm2d` over up to 512×512 spatial; on the Mali GPU (fp16) the variance
    `sum(dd²)` overflows (≫ 65504) and the matte degrades badly (halos, blotchy
-   interior — corr 0.94). Computing the spatial mean via a cascade of `/2`
+   interior). Computing the spatial mean via a cascade of `/2`
    average-pools (each stage averages 4 values → magnitude-bounded, exact for
-   power-of-2 sizes) and `dd·rsqrt(mean(dd²)+eps)` fixes it — GPU corr **0.99994**,
+   power-of-2 sizes) and `dd·rsqrt(mean(dd²)+eps)` fixes it —
    clean edges, matching the fp32 reference.
 
-CPU-exact vs PyTorch (corr 0.99999999999); device Mali GPU corr 0.99994.
+CPU-exact vs PyTorch (corr 0.99999999999); the Mali GPU output agrees with it.
 
 ## Build & run
 

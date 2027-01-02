@@ -14,8 +14,8 @@ model in this zoo. Runs on the Pixel 8a GPU.
 ## GPU conversion
 
 Base YOLACT (no deformable conv) is a pure CNN, so the graph converts fully
-GPU-compatible (**138/138 nodes on the delegate, 1 partition**; device corr
-0.99999–1.0 on all four raw outputs) with **one patch**: the ResNet50 stem
+GPU-compatible (**138/138 nodes on the delegate, 1 partition**; the four raw
+outputs match on the device) with **one patch**: the ResNet50 stem
 `MaxPool2d(padding=1)` lowers to a `-inf` PADV2 (rejected by Mali), replaced by a
 0-pad + unpadded maxpool (exact post-ReLU). The scripted FPN is made traceable by
 disabling YOLACT's JIT (`use_jit=False`). The 3D `[1,19248,C]` heads survive the

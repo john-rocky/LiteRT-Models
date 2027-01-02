@@ -75,8 +75,8 @@ class ClipSegGPU(nn.Module):
 
     def forward(self, pixel_values, cond):
         # NOTE: the intermediate tensors are ALSO graph outputs on purpose — they act as fusion
-        # barriers: without them the Mali delegate mis-fuses the decoder (device logits corr
-        # 0.858); with them it computes correctly (0.99998). The app ignores them.
+        # barriers: without them the Mali delegate mis-fuses the decoder (wrong logits on
+        # the device); with them it computes correctly. The app ignores them.
         t3, t6, t9, _ = self.vis(pixel_values)
         dec = self.dec
         barriers = [t9]

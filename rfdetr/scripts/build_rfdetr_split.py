@@ -18,7 +18,7 @@ GH = GW = R // 16                          # 24x24 single deformable level
 # ---- fp16-SAFE projector LayerNorm (NAFNet SafeLayerNorm) -------------------------------------------
 # The MultiScaleProjector fuses 4 backbone feature maps; its ConvX outputs reach |x|~440 pre-norm, so the
 # channel reduction sum_c (x-mu)^2 (256 * 440^2) OVERFLOWS fp16 (max 65504) on the Mali delegate (which
-# computes in fp16 regardless of model dtype) -> garbage (device memory corr collapsed 1.0 -> 0.58).
+# computes in fp16 regardless of model dtype) -> garbage on the device.
 # Fix: do the reductions in a down-scaled domain (x/S) so the sums stay < 65504, then rescale var and
 # (x-mu) back -> numerically EXACT (LayerNorm is scale-invariant). The native channels-first LN here
 # permutes->F.layer_norm->permute; we replace it with the same math, channel-dim reduce, down-scaled.
@@ -37,7 +37,7 @@ _PROJ.LayerNorm.forward = _safe_ln_proj_forward
 # ---- fp16-SAFE nn.LayerNorm (channels-last, ADAPTIVE scale) ----------------------------------------
 # The first decoder layer's self-attention output reaches |x|~1068 (FFN linear2 ~58); the residual into
 # norm1/norm3 then overflows fp16 (256 * 1068^2 >> 65504) on Mali -> garbage. But a FIXED large down-scale
-# squashes the small-magnitude norms (the final `norm` sees ~8 -> precision loss, logits corr 0.88->0.32).
+# squashes the small-magnitude norms (the final `norm` sees ~8 -> precision loss, worse logits).
 # Fix: pick S per row from the input's own max so sum_c (x/S)^2 ~ C*64 < 65504 -> S = max(1, amax/8).
 # For small |x| (amax<8) S=1 (native, no precision loss); for the 1068 spike S~134 (safe). S cancels
 # algebraically -> EXACT (desktop corr stays 1.0). amax/MAX/clamp are all GPU-clean ops.

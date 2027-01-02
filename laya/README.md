@@ -207,8 +207,7 @@ launch after the JIT cache was written.
 
 **Pixel 11 Pro, Tensor G6, Android 17, LiteRT 2.2.0.** On 2026-11-16 the debug build with
 WFP16 storage ran the same 201 rows on the GPU at explicit FP32 and on the CPU. Each run
-has 201/201 exact on-device IDs and markers, 201/201 argmax matches, finite outputs and a
-maximum probability difference of 0.0014. The NPU was not run there.
+matched the reference IDs, markers and argmax results and returned finite outputs. The NPU was not run there.
 
 ## License
 

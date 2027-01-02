@@ -15,7 +15,7 @@ points. First lane-detection model in the zoo.
 ## GPU conversion
 
 UFLD is a pure CNN (ResNet18 + row-classification head). It converts fully
-GPU-compatible (**41/41 nodes on the delegate, 1 partition**; device corr 0.999982, Pixel 8a)
+GPU-compatible (**41/41 nodes on the delegate, 1 partition** on Pixel 8a)
 with **one patch**: the ResNet18 stem `MaxPool2d(padding=1)` lowers to a `-inf`
 PADV2 (rejected by Mali), replaced by a 0-pad + unpadded maxpool (exact post-ReLU).
 CPU-exact vs PyTorch (corr 0.9999999999996).

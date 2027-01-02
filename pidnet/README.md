@@ -19,7 +19,7 @@ resize. So it converts to a **fully GPU-compatible graph with zero patches**:
 `ADD`/`MUL`/`SUB`/`SUM`, `LOGISTIC` — **0 tensors of rank > 4, 0 GPU-incompatible
 ops**. The converted graph matches the original PyTorch model bit-for-bit on CPU
 (corr 0.99999999999, 100% argmax); on the Mali GPU (fp16) it agrees with the fp32
-reference at 97% of pixels with correct classes.
+reference on most pixels, with correct classes.
 
 ## Build & run
 

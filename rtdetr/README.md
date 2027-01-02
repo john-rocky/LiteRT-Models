@@ -13,8 +13,8 @@ and a tiny per-token tail run on the CPU. This is a **still-image** demo (bundle
 | **Graph A** — ResNet18-vd backbone + hybrid encoder + score head | fully `LITERT_CL` |
 | **Graph B** — two-stage combine + plain decoder + heads | `704/704` LITERT_CL |
 
-The device chain reproduces the PyTorch detections **exactly** — COCO val *giraffe* image **7/7**, *cats*
-image (`000000039769`) **6/6** (neither is the picture the app bundles), every box at **IoU 0.98–1.00** with matching class and score.
+The device chain reproduces all PyTorch detections on the COCO val *giraffe* and *cats*
+images (`000000039769` for *cats*), with matching classes and scores (neither is the picture the app bundles).
 
 The still-image demo uses RT-DETR's 8400-token / 80×80 deformable decoder with a GATHER-free
 tent-matmul `grid_sample`. The [RF-DETR](../rfdetr) camera demo uses one 24×24 deformable level.
@@ -57,8 +57,7 @@ wall: it is a Mali delegate bug where a **3-D *token* tensor `[1,N,256]`** (prod
 fans out to several consumers — gets clobbered on the longer branch.** (4-D conv-map outputs with the
 same fan-out are fine.) Here `output_memory` fed both the score head and the box head; the box head (a
 3-layer MLP) lost, so its reference-box deltas collapsed to ~0 → boxes shrank to the default anchor →
-large objects dropped. The corruption was masked in correlation by the ±1e4 baked anchors ("corr 1.0"
-while the real valid-row corr was 0.88).
+large objects dropped. The ±1e4 baked anchors masked the corruption in the overall correlation.
 
 **Fix:** Graph A emits only the two fp16-clean leaves — `enc_class` (the 1-layer score head survives) and
 `memory_raw × 2` (the ×2 forces a separate, clean output buffer; exact in fp16, undone on the host). The

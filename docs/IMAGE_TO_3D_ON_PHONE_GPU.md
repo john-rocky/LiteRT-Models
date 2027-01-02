@@ -55,10 +55,10 @@ What it changed, measured with LiteRT 2.3.0:
 - One block call on the Galaxy S26, both at GPU precision FP16 with fp32 accumulation: 899.8 ms with the shared graph
   against 901.7 ms with the block's own graph, with a bit-identical output; compiling the shared graph took 751 ms
   against 854 ms.
-- With the shared graph, the app compiled each of the three denoiser joint graphs once for a photo on the Pixel 11 Pro.
+- With the shared graph, the app reused the compiled middle denoiser graph for a photo on the Pixel 11 Pro.
   In a separate Galaxy S26 run, the per-block form compiled joint blocks 96 times.
 - Sharing the Gaussian decoder's six middle graphs as well reduced the number of graphs compiled during the
-  Pixel 11 Pro's first photo after start from 20 to 15.
+  Pixel 11 Pro's first photo after start.
 - Files: the 22 per-block graphs of 56.1 MB each become one graph of 0.1 MB and one weights file of 1.23 GB.
 
 ## Timings you can compare

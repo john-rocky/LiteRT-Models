@@ -18,7 +18,7 @@ import java.nio.ByteOrder
  * in as a GPU-clean additive attention bias + conv frame-mask, so any audio up to 16 s is padded to the
  * window and decoded over its real frames only.
  *
- * Device-verified (Pixel 8a): real-frame logits corr 0.99997 vs PyTorch, transcript exact, 3105/3105 ops
+ * Device-verified (Pixel 8a): transcript exact, 3105/3105 ops
  * on LITERT_CL (1 partition). For each 16 s window, run() enqueues GPU work asynchronously.
  * GPU compute completes at output readback.
  */

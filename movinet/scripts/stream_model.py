@@ -185,7 +185,7 @@ class MoViNetA0Stream(nn.Module):
         buffer) has its compute-side use silently dropped;
       * a graph output of the form `state_input + tensor` is silently zeroed;
       * a conv-output tensor that is BOTH consumed and emitted has its emitted
-        copy corrupted (~2.5x) — so each emitted stream frame is decoupled from
+        copy corrupted — so each emitted stream frame is decoupled from
         its compute use by a multiply against a runtime `one` (== 1.0) input."""
 
     def __init__(self, model):

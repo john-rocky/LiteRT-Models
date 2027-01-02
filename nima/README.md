@@ -12,8 +12,6 @@ the score is the distribution mean. Both run fully on the LiteRT CompiledModel *
 | NIMA aesthetic | image [1,224,224,3] → dist [10] | **GPU** | 6.4 MB fp16 |
 | NIMA technical | image [1,224,224,3] → dist [10] | **GPU** | 6.4 MB fp16 |
 
-tflite-vs-Keras score parity: aesthetic **0.999998**, technical **0.999915**.
-
 ```
 image →[resize 224² · MobileNet /127.5−1]→ [GPU MobileNet]→ softmax dist[10] →[Σ i·pᵢ]→ score 1-10
 ```

@@ -12,7 +12,6 @@ ControlNet/animation pipelines want, device-verified end-to-end on a Pixel 8a.
 | nodes on GPU | **531 / 531** LITERT_CL (full residency) |
 | input | 256×192 |
 | fp16 size | 66 MB |
-| accuracy | device-vs-PyTorch SimCC corr **0.999**, keypoints within **0.2 px** |
 
 ```
 image[1,3,256,192] (ImageNet 0-255) →[GPU: CSPNeXt + PAFPN + RTMW]→ simcc_x[1,133,384], simcc_y[1,133,512]
@@ -32,7 +31,7 @@ neck/head:
    depth-to-space `ConvTranspose2d` (the PixelShuffle permutation as the kernel) wrapped in `ZeroStuffConvT2d`
    keeps it 4D and exact (reused from NAFNet/Metric3D).
 
-Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **0.999**.
+Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**.
 
 ## Build & run
 

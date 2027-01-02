@@ -15,7 +15,7 @@ tiny host-side step. First document-processing model in the zoo.
 ## GPU conversion
 
 DewarpNet is a pure CNN. It converts fully GPU-compatible (**371/371 nodes on the
-delegate, 1 partition**; device corr 0.999866, Pixel 8a) with **two exact patches**:
+delegate, 1 partition** on Pixel 8a) with **two exact patches**:
 (1) the UNet/DenseNet `ConvTranspose2d` → **ZeroStuffConvT2d** (nearest-upsample +
 stride zero-stuff mask + flipped conv; Mali rejects `TRANSPOSE_CONV`), and (2)
 `Hardtanh(0,1)` → `relu(x) - relu(x-1)` (Mali rejects `RELU_0_TO_1`). CPU-exact vs

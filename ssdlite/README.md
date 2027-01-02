@@ -62,7 +62,7 @@ PyTorch (per-output corr ≥ 0.99999); end-to-end decode matches stock torchvisi
 
 **On-device verified (Pixel 8a, Tensor G3 / Mali):** CompiledModel GPU compiles the whole graph —
 `Replacing 286 out of 286 node(s) with delegate (LITERT_CL)`, 1 partition, no CPU fallback — and
-runs the live camera with correct detections (e.g. person @ 84%). So the `SUM`/`TRANSPOSE`
+runs the live camera with correct detections (e.g. a person). So the `SUM`/`TRANSPOSE`
 ops that pass the desktop checker also pass Mali ML Drift on device.
 
 ## Conversion & validation

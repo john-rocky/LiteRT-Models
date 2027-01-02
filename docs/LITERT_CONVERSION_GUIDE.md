@@ -379,7 +379,7 @@ CPU RVQ. Two walls (device-verified on Pixel 8a):
    Kotlin), feed the GPU decoder a continuous float latent. The float conv encoder/decoder then stay 100% on GPU.
 
 **On-device (Pixel 8a):** DAC 16kHz encoder **367/367** + decoder **398/398** nodes on `LITERT_CL`;
-reconstruction corr 1.0 vs PyTorch. Scripts: `dac/scripts/convert_dac_{encoder,deconly}.py` +
+reconstruction matches PyTorch. Scripts: `dac/scripts/convert_dac_{encoder,deconly}.py` +
 `dac_rvq_validate_export.py` (RVQ codes match torch 100%).
 
 ### Matcha-TTS (CFM acoustic model + HiFi-GAN vocoder) — the FFT-free TTS option
@@ -405,9 +405,9 @@ graph handles any length and matches torch exactly (corr 1.0).
 
 **The decoder runs on CPU — a NEW on-device "compiles + runs + silently-wrong" failure mode (graph FUSION, not
 an op).** On the Pixel 8a, the CFM decoder's diffusers transformer blocks **mis-fuse at large activation
-magnitude**: the up-path transformer (input |x|~60) collapses its residual — device output ±0.7 vs CPU ±60,
-**corr 0.006** — giving a NaN/garbled mel (the user hears a buzz/tone). The decisive isolation: the **same
-transformer block converted as a STANDALONE graph computes correctly on the GPU (corr 0.984)**, so it is a
+magnitude**: the up-path transformer (input |x|~60) collapses its residual — the device output is far smaller than
+the CPU's — giving a NaN/garbled mel (the user hears a buzz/tone). The decisive isolation: the **same
+transformer block converted as a STANDALONE graph computes correctly on the GPU**, so it is a
 graph-fusion/scheduling bug, not a bad op (GroupNorm-4D, Mish, SnakeBeta, ZeroStuffConvT1d, the manual masked
 attention are each verified correct on Mali via on-device tap dumps). **fp32 and fp16 both fail** (not a
 precision/overflow bug) and it is NOT the "global-pool multi-axis mean → NaN" class above (that was a separate
@@ -416,7 +416,7 @@ first bug here, fixed with the `mean(3).mean(2)` split) nor the deep-ViT fp16 va
 the scaled eps underflows in the zero-variance pad). **Workaround:** load the decoder with
 `CompiledModel.Options(Accelerator.CPU)` on the Pixel 8a. The decoder is exact on the CPU.
 The text encoder and vocoder stay on the GPU.
-Minimal repro: `matcha/scripts/probe_tx_standalone.py` (standalone 0.984 vs fused 0.006). Localize fusion bugs
+Minimal repro: `matcha/scripts/probe_tx_standalone.py`. Localize fusion bugs
 like this by emitting intermediates as extra graph outputs and comparing each stage device-vs-CPU on the same
 inputs (`probe_decoder_taps.py`).
 
@@ -440,8 +440,8 @@ catalog:
   window: layer-2 keys are layer-1 outputs whose own windows reach further back (2 layers ×
   window 250 → 498 positions; overlap 256 was silently wrong from block 2 on, corr 0.999).
 - **Mali "compiles + runs but degraded" case, transformer-shaped**: the 2-layer Mimi decoder
-  transformer delegates fully (`LITERT_CL` 210/210) but its GPU OUTPUT is audibly degraded
-  (voicing HNR 0.9 dB vs 2.8 dB on CPU = the fp32 reference), and `GpuOptions(precision=FP32)`
+  transformer delegates fully (`LITERT_CL` 210/210) but its GPU OUTPUT is audibly degraded, and
+  forcing `GpuOptions(precision=FP32)`
   does NOT recover it — so not fp16 rounding. Same graph class as the mimi/ module's decoder
   transformer and the VibeVoice σ-VAE finding: ships on CPU (7 calls/utterance). The
   SEANet conv graph and the 6-layer LM on the same GPU are clean. Diagnose voice quality with
@@ -472,16 +472,15 @@ ELUs were a `SELECT×13` blocker; EXP is GPU-clean); downsample `replicate`-pad�
 argmin)→**CPU** (int64 + EMBEDDING_LOOKUP, Mali-rejected; `MimiRvq.kt`, validated vs torch).
 
 **On-device result (Pixel 8a) — the Matcha collapse does NOT generalize.** The decoder transformer's residual stream reaches
-**|x|=27**. On device it computes to corr **0.70** vs CPU — but **identically standalone and fused**
-(standalone 0.6995 ≈ in-fused-graph tap 0.6987, same absmax 17.5), so this is **fp16 precision loss in the
-large-magnitude residual** (L7 damps 27→4.4 via near-cancellation the fp16 compute can't hold), **NOT** a
-fusion collapse. So the Matcha bug is **diffusers-specific**, not a broad transformer-fusion bug. Key
-differences from the Matcha bug: (a) standalone == fused here (Matcha: standalone 0.984, fused 0.006);
-(b) **fp32 and fp16 models give identical device output** (the LITERT_CL delegate computes fp16 internally
-regardless of stored precision); (c) `SafeLayerNorm`/sigmoid-GELU/safe-bias **hardening does not help** (it is
-residual-accumulation cancellation, not a single op). The SEANet **convs are fp16-exact on GPU** (decoder-only
-fed the exact transformer output = audio **48 dB**); full-GPU decode is ~12 dB on real speech (a synthetic
-tone hides it). **Deployment = hybrid:** transformers→CPU (tiny: 8L×512×seq~50, trivial), SEANet convs→GPU;
+**|x|=27**. On device it computes a wrong result — but **identically standalone and fused** (the standalone output and
+the tap inside the fused graph agree), so this is **fp16 precision loss in the large-magnitude residual** (L7 damps
+27→4.4 via near-cancellation the fp16 compute can't hold), **NOT** a fusion collapse. So the Matcha bug is
+**diffusers-specific**, not a broad transformer-fusion bug. Key differences from the Matcha bug: (a) standalone ==
+fused here (the Matcha block is right standalone and wrong when fused); (b) **fp32 and fp16 models give identical
+device output** (the LITERT_CL delegate computes fp16 internally regardless of stored precision); (c)
+`SafeLayerNorm`/sigmoid-GELU/safe-bias **hardening does not help** (it is residual-accumulation cancellation, not a
+single op). The SEANet **convs are fp16-exact on GPU** (decoder-only fed the exact transformer output); full-GPU decode
+degrades real speech (a synthetic tone hides it). **Deployment = hybrid:** transformers→CPU (tiny: 8L×512×seq~50, trivial), SEANet convs→GPU;
 4-graph split (enc_conv GPU, enc_tx CPU, dec_tx CPU, deconly GPU) + CPU RVQ. On Pixel 8a, audio is at
 the codec's quality floor. This mirrors the Matcha landing (transformer→CPU) but for a **different root cause**
 (fp16 precision vs fusion bug). Scripts: `mimi/scripts/{build_mimi,build_hybrid_graphs,mimi_rvq_validate_export}.py`.
@@ -492,7 +491,7 @@ Converter: litert-torch. `superb/wav2vec2-base-superb-ks` (Apache-2.0): raw 16 k
 feature extractor → 12-layer transformer encoder → weighted-layer-sum → classifier. **No FFT anywhere**
 (not even host-side mel — the frontend is conv on the raw waveform), and the transformer residual peaks
 at only **|x|≈3.2**, so unlike Mimi there is **no fp16-precision issue: the whole model is fp16-exact on
-GPU** (no CPU fallback). Device-verified Pixel 8a: 10/10 keywords correct, device-vs-CPU logits corr 0.9995.
+GPU** (no CPU fallback). Device-verified Pixel 8a: all tested keywords were identified correctly.
 
 **Re-authoring (all numerically-equivalent, parity corr 1.0):** `nn.GELU`/`GELUActivation` ×20 →
 tanh-GELU; feature-extractor `nn.GroupNorm` (num_groups=channels) → GN4D (reshape `(B,G,C//G,T)` mean/var
@@ -528,7 +527,7 @@ PPLCNetV4 + RepLKFPN + DB head) + recognition (PPLCNetV3 + SVTR + **CTC head**).
 newer VLM-OCRs (Florence-2, GOT-OCR) precisely because it has **no autoregressive decoder** — the CTC head
 means both stages ride the GPU with no CPU/ONNX fallback (a VLM-OCR's AR decoder hits the decoder KV-cache
 wall and must run on CPU, the SmolVLM split). Apache-2.0, tiny (det 10MB + rec 17MB fp16). Device-verified
-Pixel 8a: det 777/777 + rec 827/827 LITERT_CL, a 3-line image read 3/3 correct.
+Pixel 8a: det 777/777 + rec 827/827 LITERT_CL, a 3-line image was read correctly.
 
 **Two blockers, both re-authored (per-graph tflite-vs-torch corr 1.0):**
 1. **Detector DB head `ConvTranspose2d` (2× k2s2)** → **`ZeroStuffConvT2d`** = the 2D generalization of the
@@ -554,14 +553,14 @@ Converter: **litert-torch** (`pip install rfdetr`, Apache-2.0). RF-DETR is a tra
 Qualcomm/onnx2tf export is GPU-incompatible (deformable `grid_sample`→GATHER_ND, windowed attn 5D/6D,
 TOPK/GATHER) — but with litert-torch re-authoring + a 2-graph split it runs **100% on CompiledModel GPU**.
 Device-verified Pixel 8a: Graph A 1381/1381 + Graph B 404/404 LITERT_CL; on a real image the
-device chain reproduces the PyTorch detections at **IoU 0.98–0.99, same class** (the original
+device chain reproduces the PyTorch detections with the same classes (the original
 "RF-DETR does NOT ride CompiledModel cleanly" verdict is superseded).
 
 **Re-authoring (per-graph tflite-vs-torch corr 1.0):**
 1. **Windowed DINOv2 backbone** — 6D window-partition → a 5-step ≤4D reshape/permute (+ exact inverse for
    un-windowing); SDPA→manual 4D attn; `interpolate_pos_encoding` baked; cls `repeat`→`cat`; tanh-GELU.
    Only **3 of 12 layers are global attention** (rest windowed, 144-token) → backbone survives Mali fp16
-   (corr 0.9998), unlike full-global DINOv2 (DA-V2 walled at 0.63). The windowing IS the fp16 mitigation.
+   unlike full-global DINOv2 (DA-V2 failed). The windowing IS the fp16 mitigation.
 2. **Deformable `grid_sample` → GATHER/CAST-free tent-matmul**: `wx=relu(1-|ix-px|)` over `arange(W)`,
    `W=outer(wy,wx)`, `out=input_flat @ W_flat.T` BMM — numerically exact incl. zeros-pad OOB, all ≤4D
    (replaces RF-DETR's own `_bilinear_grid_sample` which uses `.long()`+gather = banned).
@@ -582,14 +581,14 @@ proposals = TOPK_V2+GATHER) has no GPU op, but the proposal **grid is image-inde
 
 **⭐ fp16 hardening = SafeLayerNorm in BOTH the projector AND the decoder (device-only, not desktop):**
 - The **MultiScaleProjector** fuses 4 backbone maps; ConvX outputs hit |x|~440 → channels-first LN channel
-  sum-of-squares 256·440² OVERFLOWS fp16 (>65504) on Mali → device memory corr 1.0→0.58. Fix = projector LN
-  → NAFNet SafeLayerNorm (down-scale by S=128 before reduce, exact) → 0.9999.
+  sum-of-squares 256·440² OVERFLOWS fp16 (>65504) on Mali → the memory output is wrong on the device. Fix =
+  projector LN → NAFNet SafeLayerNorm (down-scale by S=128 before reduce, exact), which restores agreement.
 - Decoder layer-0 `nn.MultiheadAttention` output |x|~1068 (trained out_proj amplifies ~222×) → residual into
   norm1/norm3 overflows. Fix = nn.LayerNorm → **ADAPTIVE SafeLayerNorm** `S=max(1, amax/8)` per row. A FIXED
-  large S squashes the small norms (final norm ~8 → logits 0.88→0.32) — adaptiveness is essential.
-- The decoder logits still cap at device corr ~0.88 (transformer fp16 wall: near-one-hot attention scores
-  ~300 → fp16 argmax flips per low-conf query; survivable at 2 layers) — but **real detections are perfect**
-  (IoU 0.98–0.99). ⇒ ship criterion for detectors = detection IoU/class on a REAL image, NOT raw output corr.
+  large S squashes the small norms (final norm ~8) and changes the logits — adaptiveness is essential.
+- The decoder logits still differ from PyTorch on the device (transformer fp16 wall: near-one-hot attention scores
+  ~300 → fp16 argmax flips per low-conf query; survivable at 2 layers) — but **real detections agree with
+  PyTorch**. ⇒ ship criterion for detectors = detection IoU/class on a REAL image, NOT raw output corr.
 
 Preprocessing: square resize 384×384, RGB, ImageNet mean/std, NCHW. Host: sigmoid + threshold + cxcywh→xyxy
 + per-class NMS (light, removes fp16 near-duplicate queries). Scripts: `rfdetr/scripts/build_rfdetr_split.py`
@@ -599,17 +598,17 @@ Preprocessing: square resize 384×384, RGB, ImageNet mean/std, NCHW. Host: sigmo
 
 `parakeet-tdt_ctc-110m` (CTC branch, CC-BY-4.0): the 17-layer FastConformer encoder + CTC head run **fully on
 the CompiledModel GPU** — the first big global-attention transformer in this zoo to survive the Mali fp16 path
-end to end. On-device transcript matches PyTorch exactly (real-frame logits corr 0.99997), 3105/3105 ops on
+end to end. On-device transcript matches PyTorch exactly, 3105/3105 ops on
 LITERT_CL.
 
-**The key finding — SafeLayerNorm v2.** The first device run gave corr 0.44 and a *blank* transcript, looking
+**The key finding — SafeLayerNorm v2.** The first device run gave a wrong output and a *blank* transcript, looking
 exactly like the EoMT/DA-V2 "deep global-attention transformers wall on Mali fp16" verdict. A per-layer device
-tap proved otherwise: N=0 (subsampling + pos only) = corr 1.0 but **|x| ≈ 7000**; N=1 (one conformer block) =
-0.20, and *every* ablation (drop attention / conv / FFN / rel-shift / plain-LN) stayed 0.20 → a single block
-already broken ⇒ a structural fault, not precision compounding. The dw-striding subsampling front-end
+tap proved otherwise: N=0 (subsampling + pos only) matches the reference but **|x| ≈ 7000**; N=1 (one conformer
+block) does not, and *every* ablation (drop attention / conv / FFN / rel-shift / plain-LN) stayed just as wrong → a
+single block already broken ⇒ a structural fault, not precision compounding. The dw-striding subsampling front-end
 legitimately emits |x| ≈ 7000, so the first LayerNorm must normalize it — and **even the adaptive SafeLayerNorm
 above overflows here**, because it *rebuilds* the variance: `var = mean(d²)·S²` with `S ≈ amax/8 ≈ 918` gives
-`S² ≈ 8.4e5` and `var ≈ 2.5e7`, both **> fp16 max 65504** → `var = ∞` → `y = 0` → output = bias → corr 0.20.
+`S² ≈ 8.4e5` and `var ≈ 2.5e7`, both **> fp16 max 65504** → `var = ∞` → `y = 0` → output = bias.
 
 Fix — **stay entirely in the down-scaled domain and never reconstruct the large variance** (the scale cancels
 in `y = d/√var`):
@@ -630,7 +629,7 @@ Nemotron-3-Diarization (S ≈ 120) that moved the FP32 logits by 3.0e-3; `eps / 
 `nn.LayerNorm` (7.1e-5 after export). The Parakeet model itself was not re-measured with the corrected form.
 
 Every intermediate stays `O(1)…O(amax)`, so it is overflow-free for any input magnitude — **use v2 in place of
-the `var = mean(d²)·S²` form going forward.** After this, all encoder taps N=1..17 → device corr 1.0 and the
+the `var = mean(d²)·S²` form going forward.** After this, all encoder taps N=1..17 match the reference on the device and the
 model ships. Diagnostic lesson: a "fp16 wall" that produces an **all-zero / all-blank** collapse, plus a tap
 showing even *one* block broken, is a Safe-norm **overflow** (variance reconstruction), not precision
 compounding (which starts near 1.0 and decays gradually). DA-V2 (|x| = 21.6) was a genuine precision wall and
@@ -731,7 +730,7 @@ on-device run reveals** — each one is reusable:
    softmax-over-9-neighbour combines (each 4D via pad+slice), `cat → [N, D·r², H, W]` (channel = `s·D+d`),
    then a **fixed `ConvTranspose2d(D·r²→D, k=r, s=r)`** with `weight[s·D+d, d, i, j]=1` (`s=i·r+j`) wrapped in
    `ZeroStuffConvT2d`. The intuitive alternative — nearest-upsample ×r then multiply by a mask selecting the
-   in-block `(i,j)` position — is exact on desktop but gives **device corr 0.57** (fp32 too): the Mali ML
+   in-block `(i,j)` position — is exact on desktop but gives **incorrect device output** (fp32 too): the Mali ML
    Drift `RESIZE_NEAREST_NEIGHBOR` uses a different half-pixel/rounding convention at **non-stride-aligned**
    output positions, so the mask grabs the wrong replicated pixel. `ZeroStuffConvT2d` masks **only
    stride-aligned positions** (`[::s,::s]`, exact under any nearest convention) and the conv kernel supplies
@@ -758,7 +757,7 @@ identity). `Token2Feature`'s `ConvTranspose2d` (2× upsample) → `ZeroStuffConv
 
 NAFNet (ECCV 2022, MIT) = a U-Net of NAFBlocks, **no activation functions** (SimpleGate = channel-split
 multiply). Pure CNN. GoPro-width32 (deblur, 17M). Converts GPU-clean and runs fully on the GPU
-(`2179/2179` LITERT_CL, Pixel 8a, fp16 38 MB), **device-vs-torch corr 1.0** — but only after the
+(`2179/2179` LITERT_CL, Pixel 8a, fp16 38 MB) with output matching PyTorch — but only after the
 SafeLayerNorm fix. Three numerically-exact re-authorings: `AdaptiveAvgPool2d(1)` → `mean(3).mean(2)`;
 `Conv2d(1×1)+PixelShuffle(2)` → Conv2d + depth-to-space `ZeroStuffConvT2d`; and:
 
@@ -767,15 +766,14 @@ residual stream grows large (`|x|≈175` at the bottleneck — the `beta`/`gamma
 the 28-block deep encoder). A channel LayerNorm reduces over C: `Σ_c x` (~90k over 512 channels) and
 `Σ_c (x−μ)²` (~15M) both **exceed fp16's max 65504 → overflow** on the **Mali ML Drift delegate, which computes
 in fp16 regardless of the model's dtype** (so a "fp32 model" does NOT help — fp32-device == fp16-device ==
-garbage; do not use the fp32-device test to rule out precision). Symptom: the output looks ~right (corr 0.98,
-because restoration output is input-dominated) but the **learned residual is destroyed (corr 0.016)** → a
-periodic **grid artifact** (the decoder upsamples garbage deep features). Diagnosis: tap a **shallow** block
-(32 ch, `|x|≈6` → corr 0.9999) vs the **deep middle** (`|x|≈175` → corr 0.109): divergence ∝ activation
-magnitude ⇒ fp16 reduction overflow, not op-semantics. **Always check the residual/structural corr, not just
-output corr.** Fix — do the reductions in a **down-scaled domain** (numerically EXACT, LayerNorm is
+garbage; do not use the fp32-device test to rule out precision). Symptom: the output looks ~right (because
+restoration output is input-dominated) but the **learned residual is destroyed** → a periodic **grid artifact**
+(the decoder upsamples garbage deep features). Diagnosis: tap a **shallow** block (32 ch, `|x|≈6` → matches) vs
+the **deep middle** (`|x|≈175` → does not): divergence ∝ activation magnitude ⇒ fp16 reduction overflow, not
+op-semantics. **Always check the residual/structural corr, not just output corr.** Fix — do the reductions in a **down-scaled domain** (numerically EXACT, LayerNorm is
 scale-invariant): `xs=x/S; mu=xs.mean(1); d=xs−mu; var=(d*d).mean(1)*S*S; d=d*S; y=d*rsqrt(var+eps)`. `S=128`
 keeps both sums < 65504 up to ~3× the observed magnitude; eps stays in the original domain so shallow blocks
-are unchanged → corr 1.0 everywhere. (This is *also* why the channel-attention pool must be `mean(3).mean(2)`
+are unchanged. (This is *also* why the channel-attention pool must be `mean(3).mean(2)`
 and not a single `mean((2,3))`: the two-step split keeps each single-axis sum small; a 65536-element spatial
 sum would overflow the same way.) Scripts: `nafnet/scripts/build_nafnet.py`. Weights:
 [`nyanko7/nafnet-models`](https://huggingface.co/nyanko7/nafnet-models). Model:
@@ -785,7 +783,7 @@ sum would overflow the same way.) Scripts: `nafnet/scripts/build_nafnet.py`. Wei
 
 mmpose RTMPose-s (CSPNeXt backbone + RTMCC/SimCC head, 5.5M params, Apache-2.0). Top-down 2D human pose, 17
 COCO keypoints. Converts GPU-clean and runs fully on the GPU (`256/256` LITERT_CL, Pixel 8a **fp16
-11.1 MB**), **device-vs-torch SimCC corr 0.999, keypoints within 0.3 px**. The CSPNeXt backbone (SiLU) and the
+11.1 MB**), with keypoints agreeing with PyTorch. The CSPNeXt backbone (SiLU) and the
 diffusers-free RTMCC head are GPU-clean, but two **on-device-only** Mali issues had to be fixed (both passed
 the desktop op-check and reported full LITERT_CL residency — the canonical *residency ≠ correctness* trap):
 
@@ -797,7 +795,7 @@ the desktop op-check and reported full LITERT_CL residency — the canonical *re
    Fix = scale `x` down by S=64 **before** squaring, then rescale (math-identical):
    `xs=x/64; norm=√((xs·xs).sum(-1))·64·scale; x/norm.clamp(eps)·g`. ⚠ Replacing `torch.norm` with a manual
    sum-of-squares ALONE does **not** fix it (the manual sum still overflows at |274|) — *scale-before-square*
-   is the essential ingredient. Diagnosis = bisect-tap: backbone OK (0.9998) → ScaleNorm out 100% zero →
+   is the essential ingredient. Diagnosis = bisect-tap: backbone OK → ScaleNorm out all zero →
    input ±274 ⇒ overflow.
 2. **GAU attention `act@act` BMM → broadcast-reduce.** The Gated Attention Unit's `q@kᵀ` and `kernel@v` are
    activation×activation batch-matmuls the Mali delegate mis-computes; at K=17 tokens the exact replacement is
@@ -818,14 +816,14 @@ classes). RTMW adds a CSPNeXtPAFPN **neck** (handle it in the export wrapper: `h
 `nn.PixelShuffle` in its head that lowers to a **6D** tensor (>4D, GPU-rejected) → replace with a fixed
 **depth-to-space `ConvTranspose2d`** (the PixelShuffle channel→space permutation as the kernel) wrapped in
 `ZeroStuffConvT2d` (same fix as NAFNet/Metric3D). Both device-verified Pixel 8a fully-GPU (RTMW 531/531
-fp16 66MB corr 0.999; hand 333/333 fp16 28MB corr 0.999). Models:
+fp16 66MB; hand 333/333 fp16 28MB). Models:
 [`litert-community/RTMW-m-WholeBody-LiteRT`](https://huggingface.co/litert-community/RTMW-m-WholeBody-LiteRT),
 [`litert-community/RTMPose-Hand-LiteRT`](https://huggingface.co/litert-community/RTMPose-Hand-LiteRT).
 
 ### Places365 ResNet18 (scene recognition) — the ResNet-stem `MaxPool` `-inf`-pad fix
 
 ResNet18 trained on Places365 (CSAILVision, MIT, 365 scene categories). Pure CNN, runs fully on the GPU
-(`61/61` LITERT_CL, Pixel 8a **fp16 22.8 MB**, device-vs-torch corr **1.0**, top-1 match). Two
+(`61/61` LITERT_CL, Pixel 8a **fp16 22.8 MB**), with the same top prediction as PyTorch. Two
 numerically-exact re-authorings — the second is a **NEW reusable Mali fix for ResNet-style stems**:
 
 1. global `AdaptiveAvgPool2d(1)` → `mean(3).mean(2)` (the usual multi-axis-pool fix).
@@ -839,7 +837,7 @@ numerically-exact re-authorings — the second is a **NEW reusable Mali fix for 
    **`PAD`** → `61/61` full GPU residency. Replace `nn.MaxPool2d(3,2,1)` with
    `F.max_pool2d(F.pad(x,(1,1,1,1),value=0.), 3, stride=2)`. Reusable for any ResNet/Places/ImageNet stem.
 
-Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr 1.0, device-vs-torch corr 1.0. Scripts:
+Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr 1.0. Scripts:
 `places365/scripts/build_places.py`. Model:
 [`litert-community/Places365-ResNet18-LiteRT`](https://huggingface.co/litert-community/Places365-ResNet18-LiteRT).
 
@@ -847,14 +845,14 @@ Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr 1.0, device-vs-
 
 PyTorch examples `TransformerNet` style transfer (BSD-3, 4 styles). Pure CNN encoder-decoder (interpolate-
 nearest upsample, no transposed conv → no ZeroStuff). Runs fully on the GPU (`350/350` LITERT_CL, Pixel 8a
-fp16 **3.5 MB**/style, device-vs-torch corr **0.9999**) after three numerically-exact re-authorings:
+fp16 **3.5 MB**/style) after three numerically-exact re-authorings:
 
 1. **`ReflectionPad2d` → zero-pad.** Reflection padding lowers to **`GATHER_ND`** (the reflect index gather,
    banned). Fold a `F.pad(value=0)` into each conv → emits `PAD`. Border-only cosmetic difference.
 2. **⭐ Large conv activations → conv-weight scaling (exploit normalization scale-invariance).** The conv
    outputs reach **≈ |5000|**, where the **Mali delegate's fp16 conv accumulation loses precision** → garbage
-   (device corr **0.34** at `350/350` full residency; desktop fp16 = 1.0 — the canonical *residency ≠
-   correctness*). This is NOT a reduction overflow (SafeInstanceNorm alone made it WORSE, 0.16) — it's the conv
+   (at `350/350` full residency; desktop fp16 = 1.0 — the canonical *residency ≠
+   correctness*). This is NOT a reduction overflow (SafeInstanceNorm alone made it WORSE) — it's the conv
    itself accumulating imprecisely at large magnitude. **Fix: scale each conv's weight+bias down so its output
    is ≈ |10|.** Because every such conv is immediately followed by an `InstanceNorm` (which is
    **scale-invariant**: `IN(a·x) = IN(x)`), this is **mathematically exact** (the IN output is unchanged) yet
@@ -871,8 +869,8 @@ Scripts: `neuralstyle/scripts/build_style.py`. Model:
 ### L2CS-Net (gaze estimation) — ResNet50 ZeroPadMaxPool reused; new "Gaze Estimation" task
 
 L2CS-Net (Ahmednull, MIT) gaze estimation — ResNet50 + 2 FC heads (yaw/pitch, 90 angle bins each), Gaze360.
-Pure CNN, runs fully on the GPU (`139/139` LITERT_CL, Pixel 8a fp16 47.9 MB, device-vs-torch corr
-**0.9999**). The two fixes are the standard ResNet pair — confirming the Places365 ResNet recipe transfers to
+Pure CNN, runs fully on the GPU (`139/139` LITERT_CL, Pixel 8a fp16 47.9 MB). The two fixes are the standard ResNet
+pair — confirming the Places365 ResNet recipe transfers to
 **any torchvision-ResNet-backed regression/classification head** (also relevant to L2CS variants, face-rec,
 gaze, age/expression on a ResNet stem):
 
@@ -889,7 +887,7 @@ upstream gdrive-folder download (which `gdown` silently fails on). Load the L2CS
 
 MI-GAN (Picsart, ICCV 2023, MIT, 5.97M) — a mobile "magic eraser". Its **inference** generator
 (`migan_inference.py`, the re-parametrized deployable model, NOT the StyleGAN training `.pkl`) converts
-**GPU-clean in ONE shot, zero re-authoring**: device-vs-torch corr **0.99998**, `509/509` LITERT_CL, Pixel 8a
+**GPU-clean in ONE shot, zero re-authoring**: `509/509` LITERT_CL, Pixel 8a
 512×512, fp16 16.3 MB. Why it's free: the mobile generator is **StyleGAN-style with NO
 normalization** (no InstanceNorm/GroupNorm → none of the SafeNorm/conv-scaling fixes the style-transfer /
 AnimeGAN generators needed), upsampling is `nn.Upsample(nearest)` + a fixed FIR-filter grouped conv (→
@@ -909,7 +907,7 @@ converting a source `.pkl` → inference model; not needed here). gdown-folder w
 
 YuNet (ShiqiYu/libfacedetection, BSD-3, 0.076M params) — a tiny anchor-free face detector. Converts
 **GPU-clean in ONE shot, zero re-authoring**: `146/146` LITERT_CL, Pixel 8a at 640×640, **fp16 0.3 MB
-(smallest in the zoo)**, device-vs-torch corr **0.9999**. Pure CNN (depthwise-separable `ConvDPUnit`) + a TFPN
+(smallest in the zoo)**. Pure CNN (depthwise-separable `ConvDPUnit`) + a TFPN
 neck whose upsample is **`F.interpolate(mode="nearest")` → `RESIZE_NEAREST_NEIGHBOR`** (no transposed conv → no
 ZeroStuff) + non-padded `MaxPool2d` (no `-inf` pad → no `PADV2`). Wrap the head's per-stride
 `permute(0,2,3,1).reshape(B,-1,C)` (+ `.sigmoid()` on cls/obj) so the model emits 12 decode-ready tensors
@@ -922,7 +920,7 @@ Model: [`litert-community/YuNet-Face-LiteRT`](https://huggingface.co/litert-comm
 ### UniSal (visual saliency) — the strided-slice→avg_pool fix, gaussian-prior bake, and "smoothing isn't cosmetic"
 
 UniSal (rdroste, Apache, 3.71M) — saliency prediction (where humans look). MobileNetV2 + bilinear decoder.
-Converts GPU-clean (`158/158` LITERT_CL, Pixel 8a fp16 6.5 MB, device-vs-torch corr **0.9998**) with
+Converts GPU-clean (`158/158` LITERT_CL, Pixel 8a fp16 6.5 MB) with
 three exact fixes:
 
 1. **⭐ Strided subsample `x[..., ::2, ::2]` → `F.avg_pool2d(x, kernel_size=1, stride=2)`** (NEW reusable). A
@@ -937,7 +935,7 @@ three exact fixes:
 **⚠ Lesson: the smoothing is NOT cosmetic.** Dropping the 41×41 smoothing made the saliency *anti-correlate*
 (−0.56) with the real model — the smoothing **suppresses border/corner artifacts** that otherwise become the
 spurious global max. Verify a re-authored pipeline against the FULL reference's *argmax/spatial pattern*, not
-just an internal device-vs-tflite corr (which was 1.0 even while the output was wrong). Static-image path:
+just an internal device-vs-tflite corr (which stayed high even while the output was wrong). Static-image path:
 Bypass-RNN + pin one domain (SALICON) so the domain-specific BatchNorm/smoothing fold to constants; final spatial
 log-softmax → host. Scripts: `saliency/scripts/build_unisal.py`. Model:
 [`litert-community/UniSal-Saliency-LiteRT`](https://huggingface.co/litert-community/UniSal-Saliency-LiteRT).
@@ -946,7 +944,7 @@ log-softmax → host. Scripts: `saliency/scripts/build_unisal.py`. Model:
 
 CPGA-Net (Shyandram, MIT, IJPRAI, 0.025M params) — low-light image enhancement (Channel Prior + Gamma
 Correction). Converts **GPU-clean in ONE cycle**: `135/135` LITERT_CL, Pixel 8a **fp16 0.1 MB
-(SMALLEST in the zoo)**, device-vs-torch corr **0.99999**. **This finally ships the low-light task** (Bread
+(SMALLEST in the zoo)**. **This finally ships the low-light task** (Bread
 parked on the Mali composition-delegation wall; SCI/PairLIE were no-license — CPGA-Net is MIT + tiny). Three
 exact fixes:
 
@@ -968,7 +966,7 @@ Scripts: `lowlight/scripts/build_cpga.py`. Model:
 
 wav2vec2-base-960h CTC (Facebook, Apache) — on-device **speech recognition, fully GPU, single forward pass**
 (no autoregressive decoder; CTC greedy decode on the host). Device-verified Pixel 8a: `997/997` LITERT_CL
-(single graph), 10-second clip, device-vs-torch corr **0.99998**, **exact** transcription. **Zero FFT** (raw
+(single graph), 10-second clip, **exact** transcription. **Zero FFT** (raw
 16 kHz waveform → 1D-conv frontend). Reuses the shipped wav2vec2-KWS recipe (TanhGELU + GN4D + fold pos_conv
 weight-norm + bidirectional-mask→None); only the head changes (classification → CTC `lm_head`), output = logits
 `[1, T', 32]`. fp16 190 MB → filesDir push. Scripts: `asr/scripts/build_w2v2_ctc.py`. Model:
@@ -977,12 +975,12 @@ weight-norm + bidirectional-mask→None); only the head changes (classification 
 **⭐ NEW reusable Mali rule — manual GroupNorm fp16-precision depends on the REDUCTION EXTENT.** Moonshine-tiny
 (the fresh 2024 on-device ASR) was attempted first and **parked**: its conv-stem `GroupNorm(num_groups=1)`
 reduces over the **joint C×T** feature map (288 × 1248 ≈ 360k elements). A manual GN over that extent is
-**fp16-imprecise on Mali** (device corr 0.55 at the GN tap, even with a down-scaled explicit sum *or* a staged
-native mean — fp16 accumulation error over ~360k terms), and the 0.55 compounds through the 6 transformer layers
+**fp16-imprecise on Mali** (visible at the GN tap, even with a down-scaled explicit sum *or* a staged
+native mean — fp16 accumulation error over ~360k terms), and the error compounds through the 6 transformer layers
 to a **constant** output. By contrast wav2vec2's GroupNorm is `num_groups=512` = **per-channel over time only**
 (a small ~T reduction) → fp16-precise → ships. **Rule: a manual GroupNorm/LayerNorm whose reduction spans a large
 joint (channel×spatial/time) extent will lose fp16 precision on the Mali delegate even when down-scaled; group/
-instance norms that reduce over a single small axis are safe.** (conv1 itself was corr 1.0 on device — isolate
+instance norms that reduce over a single small axis are safe.** (conv1 itself matched the reference on device — isolate
 norm collapses with a per-stage device tap.) Moonshine encoder otherwise converted GPU-clean via the standard
 RoPE recipe: interleaved `rotate_half` → fixed `q @ P` matmul + baked cos/sin (kills the `x[...,0::2]` GATHER_ND
 + the `stack` 5D), tanh-GELU, mask→None.

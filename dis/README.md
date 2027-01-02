@@ -14,7 +14,7 @@ for e-commerce product photos and graphics.
 ## GPU conversion
 
 DIS is a pure CNN (IS-Net RSU blocks) → fully GPU-compatible (**247/247 nodes on the
-delegate, 1 partition**; device max|diff| 0.00034, Pixel 8a) with **one defensive patch**:
+delegate, 1 partition** on Pixel 8a) with **one defensive patch**:
 `align_corners=True` → `False`. CPU-exact vs PyTorch (max|diff| 0.0).
 
 ## Build & run

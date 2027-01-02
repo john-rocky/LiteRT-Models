@@ -10,8 +10,7 @@ front-end**. Play an instrument (or sing, or pick a clip) and see the notes on a
 |---|---|
 | nodes on GPU | **241 / 241** LITERT_CL (full residency, 1 partition) |
 | inference window | 2-second |
-| size | 0.84 MB FP32 (weights are tiny; fp16 quantization costs ~0.005 corr — ship fp32) |
-| accuracy | device-vs-reference: note corr 0.998 / contour 0.982; note-event F1@0.5 **0.98**, per-frame argmax agreement 98% |
+| size | 0.84 MB FP32 (weights are tiny; fp16 quantization reduces agreement — ship fp32) |
 
 ```
 wav[1,43844] (22.05 kHz) →[GPU: 9-octave conv-CQT (shared 36×256 kernel banks + lowpass
@@ -28,7 +27,7 @@ div. Two device-only fp16 fixes: ⭐ **post-log clamp** `clamp(10·log10(p+1e-10
 a desktop no-op that recovers `log(0)=-inf` after the fp16-flushed `1e-10` floor (raising the
 floor *before* the log is wrong: it shifts the min/max normalization globally); ⭐ **per-bin CQT
 norm (~200×) folded into per-octave kernel copies** (magnitude is linear in kernel scale = exact)
-— lifts conv outputs out of the fp16-precision-poor ~1e-3 range (device contour 0.845 → 0.982).
+— lifts conv outputs out of the fp16-precision-poor ~1e-3 range and improves contour agreement on the device.
 
 ## Build & run
 

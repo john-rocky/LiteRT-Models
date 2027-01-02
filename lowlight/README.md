@@ -11,7 +11,7 @@ CompiledModel GPU**. At **0.025 M params / 0.1 MB fp16** it is the **smallest mo
 | nodes on GPU | **135 / 135** LITERT_CL (full residency) |
 | input | 256×256 |
 | fp16 size | **0.1 MB** |
-| accuracy | device-vs-PyTorch corr **0.99999**, no NaN |
+| accuracy | output matches PyTorch, no NaN |
 
 ```
 image[1,3,256,256] (RGB [0,1]) →[GPU: CPGA-Net]→ enhanced[1,3,256,256] ([0,1])
@@ -25,7 +25,7 @@ image[1,3,256,256] (RGB [0,1]) →[GPU: CPGA-Net]→ enhanced[1,3,256,256] ([0,1
    `F.max_pool2d(x, (H,W))` (the Mali multi-axis-pool fix; max-pool avoids the `amax` converter gap).
 3. The dark/bright **channel prior** (`max`/`min` over RGB) stays as `REDUCE_MAX`/`REDUCE_MIN` (GPU-clean).
 
-Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **0.99999**. The
+Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**. The
 guided-filter post-process is disabled (`isdgf=False`).
 
 ## Build & run

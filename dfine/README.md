@@ -15,7 +15,7 @@ gallery pick).
 | **Graph B** — two-stage combine + FDR decoder + heads | fully `LITERT_CL` |
 
 The device chain reproduces the PyTorch detections **exactly** — on a COCO val image (giraffe + cows; not the picture the app bundles)
-**5/5** detections, every box at **IoU 0.99–1.00** with matching class and score.
+all detections matched in class and score.
 
 The demo runs on still images. D-FINE's deformable decoder over the full 8400 tokens / 80×80 feature levels
 is GPU-compute-bound on this device (the GATHER-free tent-matmul `grid_sample` turns an O(points) gather
@@ -52,12 +52,12 @@ Converted with **litert-torch** (NCHW preserved — `onnx2tf` destroys ViT atten
 ### ⭐ The on-device blocker — a Mali 3D-sequence fan-out bug (NOT the FDR decoder)
 
 Both graphs convert GPU-clean and are fully `LITERT_CL`-resident, but a naïve Graph A (emitting
-`enc_class`/`enc_coord`/`output_memory`/`memory_raw` all at once) produced **0 detections** on device, and
+`enc_class`/`enc_coord`/`output_memory`/`memory_raw` all at once) produced no detections on device, and
 it first looked like the FDR decoder collapsing in fp16. It was a **red herring.** The real cause is a Mali
 delegate bug where a **3-D *token* tensor `[1,N,256]`** (from `conv.flatten(2).transpose(1,2)`) that is both
 a graph output and consumed by another node — or that fans out to several consumers — gets clobbered on the
 longer branch. (4-D conv-map outputs are fine.) Here the raw `memory` output (Graph B's cross-attention
-input) was silently garbage (device corr −0.02), so the decoder cross-attended to noise → no detections.
+input) was silently garbage, so the decoder cross-attended to noise → no detections.
 
 **Fix:** Graph A emits only the two fp16-clean leaves — `enc_class` and `memory_raw × 2` (the ×2 forces a
 separate, clean output buffer; exact in fp16, undone on the host). The per-token tail (`enc_output` +

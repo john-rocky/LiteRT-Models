@@ -12,8 +12,8 @@ ResNet18 — the first fine-grained classifier in this zoo. Runs on the Pixel 8a
 ## GPU conversion
 
 Plain torchvision ResNet18 — a pure CNN that converts to a fully GPU-compatible
-graph (**37/37 nodes on the delegate, 1 partition**; device corr 0.99999, top-1
-match) with **one patch**: the ResNet stem `MaxPool2d(padding=1)` lowers to a PADV2
+graph (**37/37 nodes on the delegate, 1 partition**, with the same
+top-1 as PyTorch on the device) with **one patch**: the ResNet stem `MaxPool2d(padding=1)` lowers to a PADV2
 with `-inf` padding (`PADV2: src has wrong size` on the Mali delegate), replaced by
 an explicit 0-pad + unpadded maxpool — exact, since the maxpool input is post-ReLU
 (≥ 0). CPU-exact vs PyTorch (corr 0.99999999999).

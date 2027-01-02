@@ -11,7 +11,7 @@ keypoints** (wrist + 4 joints × 5 fingers) for a single centered hand — usefu
 | nodes on GPU | **333 / 333** LITERT_CL (full residency) |
 | input | 256×256 |
 | fp16 size | 28 MB |
-| accuracy | device-vs-PyTorch SimCC corr **0.999**, 21/21 keypoints |
+| accuracy | keypoints match PyTorch |
 
 ```
 image[1,3,256,256] (ImageNet 0-255) →[GPU: CSPNeXt + RTMCC]→ simcc_x[1,21,512], simcc_y[1,21,512]
@@ -27,7 +27,7 @@ shared and numerically exact:
 2. **GAU `act@act` BMM → broadcast-reduce** — the Gated Attention Unit attention over the keypoint tokens.
 
 No PixelShuffle (no neck) — the plain RTMCC head converts as-is. Result: banned ops NONE, all tensors ≤4D,
-tflite-vs-torch corr **1.0**, device-vs-torch corr **0.999**.
+tflite-vs-torch corr **1.0**.
 
 ## Build & run
 

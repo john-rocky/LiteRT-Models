@@ -1,11 +1,11 @@
 # D-FINE-S Graph A FIX v3 — apply the RT-DETRv2 3D-sequence-fanout fix to D-FINE's broken out3 (raw memory).
 # D-FINE's GraphA is structurally identical to RT-DETRv2's (returns enc_class/enc_coord/output_memory/
-# memory_raw, same flatten().transpose()); its device "out3 corr -0.016" was the same Mali 3D-token fan-out
-# bug. Fix: Graph A emits only enc_class + memory_raw*2 (clean leaves); the per-token tail (enc_output +
+# memory_raw, same flatten().transpose()); its wrong out3 on the device came from the same Mali 3D-token
+# fan-out bug. Fix: Graph A emits only enc_class + memory_raw*2 (clean leaves); the per-token tail (enc_output +
 # enc_bbox_head) runs on the host in fp32 over the 300 topk-selected tokens. GraphB (FDR decoder) unchanged.
-# NOTE: D-FINE's GraphB FDR decoder ISOLATED corr was 0.752/0.778 with clean CPU inputs (a separate fp16
+# NOTE: D-FINE's GraphB FDR decoder ISOLATED was also off on the device with clean CPU inputs (a separate fp16
 # issue from the memory bug) -> this fix gives GraphB CLEAN memory; whether the FDR decoder then yields real
-# detections (RF-DETR shipped at 0.88) is what the E2E probe decides.
+# detections is what the E2E probe decides.
 import sys, os
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 import build_dfine_split as S

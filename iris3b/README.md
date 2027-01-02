@@ -25,7 +25,7 @@ A 13.6 s video of this run (prompt, Generate, image; the middle sped up) is in t
 | On the phone | 24 files, 13.7 GB (graphs, bf16 embedding table, host tensors, tokenizer, config); 11.3 GB with the int8 setting |
 | Output | 768 × 768: the smallest of the sizes tried with the upstream PyTorch pipeline (256², 512², 768², 1024²) that comes out clean; 512² and 256² break up |
 | First image in this app | Galaxy S26: 212.6 s (text encoder 27.2 s compile + 2.2 s run, adapter 5.6 + 0.9 s, DiT 100.1 s compile + 74.4 s run, closing graphs 1.6 s). The app's first image after the install, thermal status 0 at the start. The Pixel 8a also generated its first image after install. |
-| Quality vs PyTorch | all-fp32 upstream pipeline, same noise, 3 prompts, through this app's Generate path: Galaxy S26 106.84 / 74.02 / 72.57 dB PSNR, SSIM ≥ 0.99999; Pixel 8a 106.76 / 70.92 / 73.09 dB, SSIM 1.0 |
+| Quality vs PyTorch | all-fp32 upstream pipeline, same noise, 3 prompts, through this app's Generate path: Galaxy S26 106.84 / 74.02 / 72.57 dB PSNR, SSIM ≥ 0.99999 |
 | Int8 setting (Galaxy S26) | the apple prompt in 132.6 s and 128.3 s against 201.2 s and 264.0 s at FP32, the settings taking turns in one session through the app's `BenchActivity` (measured 2026-10-31); 12 prompts, 40 yes/no questions about what each asks for, answered by Qwen3-VL-4B-Instruct from the image: 39 pass, as with the all-fp32 images; the images differ (PSNR 12.8–27.6 dB vs the all-fp32 image). Not measured on the Pixel 8a |
 
 ## Install
@@ -86,8 +86,8 @@ prompt -> Qwen tokenizer (Kotlin port) -> bf16 embedding lookup (host)
 
 Each graph is compiled for its run and closed again, so only one graph's weights sit in GPU memory
 at a time. The weights are the checkpoint's bf16 values stored as fp16 constants (litert-torch's
-`full_fp16_recipe`), computed in fp32: half the size of fp32 graphs, with the image at
-70.92–106.84 dB PSNR (SSIM ≥ 0.99999) against the all-fp32 PyTorch image on both phones.
+`full_fp16_recipe`), computed in fp32: half the size of fp32 graphs, with the Galaxy S26 images at
+72.57–106.84 dB PSNR (SSIM ≥ 0.99999) against the all-fp32 PyTorch images.
 Lower precision changes the image (fp16 GPU compute, int8 weights, or an int8 text encoder each do,
 for some prompts). On the 12 prompts tested, the int8 transformer setting kept what each asked for:
 its Galaxy S26 images answered 39 of the 40 yes/no questions like the all-fp32 images did, at

@@ -11,7 +11,6 @@ bilinear-upsample decoder, **3.71 M params / 6.5 MB fp16**.
 | nodes on GPU | **158 / 158** LITERT_CL (full residency) |
 | input | 256×256 |
 | fp16 size | 6.5 MB |
-| accuracy | device-vs-PyTorch corr **0.9998** |
 
 ```
 image[1,3,256,256] (ImageNet mean/std) →[GPU: UniSal]→ saliency[1,1,256,256] (higher = more attended)
@@ -29,7 +28,7 @@ domain is pinned (its domain-specific BatchNorm / smoothing fold to constants).
 3. **`F.pad(mode="replicate")` → 0-pad** for the 41×41 Gaussian smoothing (replicate → `GATHER_ND`; the smoothing
    is essential — it suppresses border artifacts — so it's kept, with a 0-pad).
 
-Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **0.9998**. The
+Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**. The
 final spatial log-softmax / normalization runs in the app.
 
 ## Build & run

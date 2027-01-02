@@ -61,8 +61,7 @@ Whisper word timings and a Mimi *encoder* — both host-only.
 `scripts/bake_prefix.py` therefore precomputes the prompt offline and ships it as a 13 kB JSON
 (aligned Mimi codes, `new_word_steps`, prefix word entries). On device only the warm-up runs: the
 temporal transformer replays the prompt to prime both KV caches — no Mimi encoder, no sampling, no
-depformer. Measured on device, the generated speakers track their prompts (S1 214 Hz / S2 114 Hz,
-against prompts of 247 Hz / 88 Hz; without a prefix S2 never drops below 214 Hz).
+depformer. Measured on device, the generated speakers track their prompts, whose pitches are 247 Hz / 88 Hz.
 
 Classifier-free guidance (`cfg_scale = 2.0`, Dia2's default) is implemented faithfully: the guided
 logits `uncond + scale·(cond − uncond)` only *select* the top-k candidate set, while the draw is a
@@ -86,7 +85,7 @@ python scripts/bake_prefix.py            # writes app/src/main/assets/dia2_prefi
 ## Performance and memory
 
 On a Pixel 8a a 4-second utterance uses 71 warm-up frames (temporal only, ×2 guidance
-branches) plus ~67 generated frames, each running 2 temporal steps and 2×31 depformer stages.
+branches) plus the generated frames, each running 2 temporal steps and 2×31 depformer stages.
 
 The process holds the 3.0 GB fp32 temporal graph, 3×164 MB of depformer graphs, baked fp32 tables
 and KV caches. On an 8 GB phone that leaves little headroom. Close other apps, or the kernel's

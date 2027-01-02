@@ -11,7 +11,7 @@ Pixel 8a. CTC greedy decode runs on the host.
 |---|---|
 | nodes on GPU | **997 / 997** LITERT_CL (full residency, single graph) |
 | fp16 size | 189.8 MB |
-| accuracy | device-vs-PyTorch corr **0.99998**, **exact** transcription (on a LibriSpeech recording) |
+| accuracy | **exact** transcription (on a LibriSpeech recording) |
 
 ```
 waveform[1,160000] (16 kHz, zero-mean/unit-var) →[GPU: wav2vec2-CTC]→ logits[1,499,32] →[host CTC]→ text
@@ -33,7 +33,7 @@ The transformer residual peaks at |x|≈3.2, so there is no fp16-on-Mali precisi
 3. **Fold the `pos_conv` weight-norm** into a static weight (the runtime `g·v/‖v‖` splits the Mali partition),
    and `create_bidirectional_mask → None` for a fixed-length, no-padding clip (the all-valid mask is a no-op).
 
-Result: banned ops NONE, all tensors ≤4D, **no FFT**, tflite-vs-torch corr 1.0, device-vs-torch corr 0.99998.
+Result: banned ops NONE, all tensors ≤4D, **no FFT**, tflite-vs-torch corr 1.0.
 
 ## Build & run
 

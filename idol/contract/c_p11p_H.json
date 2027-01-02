@@ -6,7 +6,7 @@
  "compiles_in_run": [
   {
    "run": 0,
-   "count": 15
+   "count": null
   }
  ],
  "runs_not_done": [],
@@ -15,7 +15,7 @@
    "run": 0,
    "warmup": true,
    "compiles": {
-    "count": 15
+    "count": null
    }
   }
  ],
@@ -32,7 +32,7 @@
   "dis_floor": 8
  },
  "preload": {
-  "graphs": 6
+  "graphs": null
  },
  "device": {
   "device": "Pixel 11 Pro",

@@ -14,7 +14,7 @@ import java.io.File
  * channel-split multiply), so the whole U-Net rides the GPU. The LayerNorm is re-authored fp16-safe
  * (the deep residual stream overflows the fp16 channel-sum on Mali otherwise) and the PixelShuffle
  * upsamples as a depth-to-space ZeroStuffConvT2d. On a Pixel 8a with 256x256 input, device output matches
- * PyTorch (corr 1.0).
+ * PyTorch.
  */
 class NafnetRestorer(private val ctx: Context) : Closeable {
 

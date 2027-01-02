@@ -11,7 +11,7 @@ GPU**. A mobile-designed StyleGAN-style generator (separable convs, nearest-upsa
 | nodes on GPU | **509 / 509** LITERT_CL (full residency) |
 | input | 512×512 |
 | fp16 size | 16.3 MB |
-| accuracy | device-vs-PyTorch corr **0.99998**, no NaN |
+| accuracy | output matches PyTorch, no NaN |
 
 ```
 in[1,4,512,512] = concat(mask-0.5, rgb·mask)  →[GPU: MI-GAN]→  out[1,3,512,512] (inpainted, [-1,1])
@@ -29,7 +29,7 @@ in[1,4,512,512] = concat(mask-0.5, rgb·mask)  →[GPU: MI-GAN]→  out[1,3,512,
 The MI-GAN **inference** generator (`migan_inference.py`, the re-parametrized mobile model) is already
 GPU-friendly: depthwise-separable `Conv2d`, `nn.Upsample(nearest)` + a fixed FIR-filter grouped conv, leaky-ReLU
 with gain/clamp (→ `MAXIMUM`/`MINIMUM`), and **no normalization layers** (StyleGAN-style). No re-authoring was
-needed: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **0.99998**. (This
+needed: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**. (This
 is the FFT-free, norm-free generator option — contrast the InstanceNorm/GroupNorm generators that need the
 SafeNorm + conv-scaling fixes.)
 

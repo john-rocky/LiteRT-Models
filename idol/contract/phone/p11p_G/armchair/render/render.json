@@ -16,12 +16,7 @@
   "size": 512
  },
  "renderer": "gsplat 1.5.3 _torch_impl",
- "psnr_db": 33.58473144016746,
- "mse": 0.00043805319874831646,
- "psnr_per_view_db": [
-  32.423477536850186,
-  34.81212671281065,
-  31.903009408016803,
-  36.89390681662704
- ]
+ "psnr_db": null,
+ "mse": null,
+ "psnr_per_view_db": null
 }

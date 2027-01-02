@@ -16,8 +16,8 @@ import java.io.File
  *            -[CPU dec_tx: upsample+dec-transformer]-> conv_in[1,512,seq] -[GPU deconly]-> audio[L]
  *
  * Why the transformers are on CPU: the decoder transformer's residual stream reaches |x|=27, and the
- * Mali GPU delegate's internal fp16 compute loses precision there (device audio ~12 dB SNR), while
- * the SEANet convs are fp16-exact on GPU (~48 dB). Standalone == fused on device, so this is fp16
+ * Mali GPU delegate's internal fp16 compute loses precision there (noisy audio on the device), while
+ * the SEANet convs are fp16-exact on GPU. Standalone == fused on device, so this is fp16
  * PRECISION, not a fusion collapse — the C33 Matcha bug does NOT generalize to Mimi's transformer.
  * The transformers are tiny (8 layers x 512, seq~50), so CPU is trivial. See docs/LITERT_CONVERSION_GUIDE.md.
  *

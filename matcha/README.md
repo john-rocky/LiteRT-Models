@@ -83,9 +83,9 @@ python scripts/convert_g2p_matcha.py       # the G2P graph
 
 The CFM decoder runs on the **CompiledModel CPU** delegate, not GPU. On the Pixel 8a Mali ML Drift
 delegate the decoder's diffusers transformer blocks are **mis-fused at large activation magnitude**:
-the up-path transformer (input |x|~60) collapses its residual (device output ±0.7 vs CPU ±60, corr
-**0.006**), giving a NaN/garbled mel. Critically, the **same transformer block converted as a
-standalone graph computes correctly on the GPU** (corr **0.984**) — so it is a *graph-fusion/scheduling*
+the up-path transformer (input |x|~60) collapses its residual (the CPU output reaches ±60, the
+device output stays near zero), giving a NaN/garbled mel. Critically, the **same transformer block converted as a
+standalone graph computes correctly on the GPU** — so it is a *graph-fusion/scheduling*
 bug, not a bad op (every individual op — GroupNorm-4D, Mish, SnakeBeta, ZeroStuffConvT1d, the manual
 masked attention — verified correct on Mali via on-device tap dumps). It is **not** an fp16
 variance overflow (the `SafeLayerNorm` scale-before-square fix does not help), and not the multi-axis mean
@@ -94,7 +94,7 @@ problem: the first all-NaN mel *was* the multi-axis `mean((2,3))`, fixed with sp
 On the Pixel 8a, the decoder is exact on the CPU. The text encoder and vocoder stay on the GPU.
 
 (Alternative, not shipped: split the decoder into per-transformer CompiledModel
-sub-graphs to dodge the fusion — feasible since standalone = corr 0.984, but more complex and not
+sub-graphs to dodge the fusion — feasible since the standalone graph is correct, but more complex and not
 numerically exact.)
 
 ## Notes

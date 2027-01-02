@@ -11,7 +11,6 @@ Gaze360. Useful for attention/AR/accessibility.
 | nodes on GPU | **139 / 139** LITERT_CL (full residency) |
 | input | 448×448 |
 | fp16 size | 47.9 MB |
-| accuracy | device-vs-PyTorch corr **0.9999**, gaze angle within ~0.1° |
 
 ```
 face[1,3,448,448] (ImageNet-normalized) →[GPU: ResNet50]→ yaw[1,90], pitch[1,90] (softmax over angle bins)
@@ -31,7 +30,7 @@ Pure CNN (ResNet50 + 2 FC heads). Same two fixes as a plain ResNet:
 2. **Global `AdaptiveAvgPool2d(1)` → `mean(3).mean(2)`** (two single-axis means).
 
 The softmax over the angle bins is baked into the graph. Result: banned ops NONE, all tensors ≤4D,
-tflite-vs-torch corr **1.0**, device-vs-torch corr **0.9999**.
+tflite-vs-torch corr **1.0**.
 
 ## Files
 

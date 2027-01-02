@@ -13,7 +13,7 @@ The [U²-Net](https://github.com/xuebinqin/U-2-Net) portrait model turns a face 
 ## GPU conversion
 
 U²-Net is a pure CNN → fully GPU-compatible (**893/893 nodes on the delegate, 1
-partition**; device corr 0.998683, Pixel 8a) with **one defensive patch**: `align_corners=True`
+partition** on Pixel 8a) with **one defensive patch**: `align_corners=True`
 → `False`. CPU-exact vs PyTorch (corr 1.0).
 
 ## Build & run

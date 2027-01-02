@@ -61,13 +61,11 @@ in this zoo) and converts it in one go:
   `TRANSPOSE_CONV`) · the fusion blocks' bilinear ×2 with `align_corners=True` (banned on the GPU)
   → **two constant-RHS matmuls** `U·X·Uᵀ` (exact, unlike DA3's `align_corners` flip).
 - **Depth-head fp16 range fold.** The depth decoder's activations reach **~1e8** at the logits
-  (fp16 max 65504) — on the GPU it returned a constant 3.46 m everywhere while normals/seg were
+  (fp16 max 65504) — on the GPU it returned a constant depth everywhere while normals/seg were
   fine. The decoder is a ReLU/affine chain ending in a scale-invariant normalisation
   (`relu(l)/Σrelu(l)`), so power-of-2 scales are folded into its weights/biases (convs 1/4096 …
   1/64 per level, each fusion `out_conv` ×1/4, `project` 1/32, head 1/16 — the residual adds see
-  matching scales) keeping every stage ≲100. Bit-exact in fp32; device depth corr 0.99986 after.
-
-Device fp16 vs desktop fp32 (Pixel 8a): depth corr 0.99986 · normals 0.99990 · seg argmax 99.3 %.
+  matching scales) keeping every stage ≲100. Bit-exact in fp32.
 
 ## Model
 

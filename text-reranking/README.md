@@ -25,7 +25,7 @@ differs: after the final norm, a baked **2-logit head** (the tied-embedding rows
 | Base | Qwen3-Reranker-0.6B (Qwen3 decoder, 28 layers, hidden 1024, GQA 16/8, RoPE, SwiGLU) |
 | Task | pointwise reranking — P(yes) that a document answers the query |
 | Precision | fp16, 882 MB `.tflite` (+ 310 MB embedding table) |
-| Device | Pixel 8a / Tensor G3: **P(yes) parity ref 0.9995 / dev 0.9994**, all nodes on GPU |
+| Device | Pixel 8a / Tensor G3: P(yes) agrees with the reference, all nodes on GPU |
 | License | Apache-2.0 |
 
 ## How it runs

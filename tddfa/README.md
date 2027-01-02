@@ -13,9 +13,8 @@ runs fully on the LiteRT CompiledModel **GPU**; the BFM reconstruction is a smal
 | 3DMM regressor | crop [1,3,120,120] → 62 params | **GPU** 6.3 MB fp16 |
 | BFM reconstruction | 62 params → 68 3D landmarks | host (u + w_shp·α_shp + w_exp·α_exp, posed by R·v + offset) |
 
-fp16 tflite vs PyTorch: 62-param corr **0.999999**, and the reconstructed landmarks match to
-**0.02 px** (the fp16 error concentrates on the depth-scale parameter, which does not move the 2D
-landmarks).
+The fp16 error against PyTorch concentrates on the depth-scale parameter, which does not move the 2D
+landmarks.
 
 ```
 photo →[FaceDetector box → parse_roi → crop 120² (BGR, (x−127.5)/128)]→ [GPU MobileNetV1]→ 62 params

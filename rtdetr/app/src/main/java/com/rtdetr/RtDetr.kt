@@ -26,8 +26,8 @@ import java.nio.ByteOrder
  * the host over only the 300 selected tokens is exact. The tail is written allocation-free (preallocated
  * scratch + a bounded top-300 min-heap) so the whole pipeline runs in real time.
  *
- * Both graphs run 100% on the GPU on a Pixel 8a. Device output matches PyTorch (COCO val giraffe 7/7,
- * cats 6/6, IoU 0.98-1.00).
+ * Both graphs run fully on the GPU on a Pixel 8a. All detections match PyTorch on the COCO val giraffe
+ * and cats images.
  */
 class RtDetr(private val ctx: Context) : Closeable {
 

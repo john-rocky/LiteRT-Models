@@ -11,7 +11,7 @@ CompiledModel GPU**. The dense complement to the 5-point [YuNet](../yunet/) dete
 | nodes on GPU | **333 / 333** LITERT_CL (full residency) |
 | input | 256×256 |
 | fp16 size | 33.6 MB |
-| accuracy | device-vs-PyTorch SimCC corr **0.9995**, 98 landmarks |
+| output | 98 landmarks |
 
 ```
 face[1,3,256,256] (mmpose mean/std) →[GPU: RTMPose-m]→ simcc_x[1,98,512], simcc_y[1,98,512]
@@ -24,8 +24,7 @@ output[0] = simcc_x, output[1] = simcc_y; each landmark = `argmax` over its 1D S
 Same model family as the human-pose RTMPose; only the config/checkpoint change to WFLW. The two on-device-only
 Mali fixes transfer **without modification**: **`ScaleNorm` → SafeRMSNorm** (the RMS-norm channel `Σx²`
 overflows fp16 on Mali → scale down by 64 before squaring, then rescale) and **GAU `act@act` BMM →
-broadcast-reduce**. Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch
-corr **0.9995**.
+broadcast-reduce**. Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**.
 
 ## Build & run
 

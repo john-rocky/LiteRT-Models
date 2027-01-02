@@ -30,11 +30,11 @@ Add `-PtranscribeModel=nano` to the Gradle command to build the app for [Cohere 
 
 On a Galaxy S26 (SM-S942Q) with airplane mode on, the release APK transcribed a 108-second public-domain [LibriVox recording](https://archive.org/details/idle_thoughts_librivox) (chapter 3, 3:36.1 to 5:24.1, as 16 kHz mono) on the CPU in 11.7 to 11.9 s per run, in five runs with the model already loaded (2026-12-15). Each run started only when Android reported no thermal throttling, every CPU cluster's frequency ceiling was at its hardware maximum, and the battery was at or below 30.0 °C. The app cut it into five pieces, and in every run the whole text matched the source model's output in Transformers (float32, greedy, English) exactly.
 
-On a Pixel 8a with airplane mode on, the same APK transcribed the same recording, in five runs with the model already loaded and the same start conditions (2026-12-15). The model file was copied into the app instead of downloaded. In every run the whole text matched the source model's output.
+On a Pixel 8a with airplane mode on, the same APK transcribed the same recording several times with the model already loaded and the same start conditions (2026-12-15). The model file was copied into the app instead of downloaded. In every run the whole text matched the source model's output.
 
 ## When it does not work
 
-The app uses the CPU backend. The converted model's card reports that the LiteRT-LM v0.19.0 command-line runner failed to compile this bundle with the GPU backend in all four attempts on a Pixel 8a. This bundle transcribes English and uses a 30-second window. For the picker, supply a 16 kHz mono 16-bit PCM WAV of up to 5 minutes. A word that runs across a cut can be lost or split. A failed download can be retried with the record button. [Model limitations](https://huggingface.co/litert-community/cohere-transcribe-2.0/blob/76358748ab497b6a4993d9c65cda3b18f442083d/README.md)
+The app uses the CPU backend. The converted model's card reports that the LiteRT-LM v0.19.0 command-line runner failed to compile this bundle with the GPU backend on a Pixel 8a. This bundle transcribes English and uses a 30-second window. For the picker, supply a 16 kHz mono 16-bit PCM WAV of up to 5 minutes. A word that runs across a cut can be lost or split. A failed download can be retried with the record button. [Model limitations](https://huggingface.co/litert-community/cohere-transcribe-2.0/blob/76358748ab497b6a4993d9c65cda3b18f442083d/README.md)
 
 ## Example audio
 

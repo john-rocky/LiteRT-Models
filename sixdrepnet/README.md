@@ -13,8 +13,7 @@ rotation from a face crop — yaw / pitch / roll for driver-monitoring, AR, and 
 ## GPU conversion
 
 6DRepNet in **deploy** mode (RepVGG re-parameterized to plain 3×3 convs + ReLU) is a pure
-CNN → fully GPU-compatible (**36/36 nodes on the delegate, 1 partition**; device corr
-0.9993, Pixel 8a) with **zero patches**. The 6D→rotation→Euler decode runs host-side. Use the
+CNN → fully GPU-compatible (**36/36 nodes on the delegate, 1 partition** on Pixel 8a) with **zero patches**. The 6D→rotation→Euler decode runs host-side. Use the
 **deploy** weights (fused `rbr_reparam`), not the training-mode branches. CPU-exact vs
 PyTorch (corr 1.0).
 

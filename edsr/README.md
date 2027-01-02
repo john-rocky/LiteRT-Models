@@ -16,7 +16,7 @@ EDSR is a pure CNN, but its **PixelShuffle** sub-pixel upsampler lowers to rank-
 reshapes that the Mali delegate rejects (the classic super-resolution wall). The exact
 fix: **PixelShuffle(r) ≡ a fixed-weight grouped-identity `ConvTranspose2d(stride=r)`**,
 then converted with **ZeroStuffConvT2d** (nearest-upsample + stride zero-stuff mask +
-flipped conv). Result: **68/68 nodes on the delegate, 1 partition**; device corr 0.999946, Pixel 8a.
+flipped conv). Result: **68/68 nodes on the delegate, 1 partition** on Pixel 8a.
 CPU-exact vs PyTorch (corr 1.0). This patch also unblocks other PixelShuffle SR
 models (Real-ESRGAN, etc.).
 

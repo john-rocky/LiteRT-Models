@@ -1,12 +1,12 @@
 {
  "tag": "armchair",
  "where": "Pixel 11 Pro, the app, LiteRT 2.3.0, form G (2,048 anchors, shared middle denoiser block and Gaussian decoder graph, GPU FP16), run 0 (first photo after start)",
- "psnr_db": 33.58473144016746,
+ "psnr_db": null,
  "psnr_per_view_db": [
-  32.423477536850186,
-  34.81212671281065,
-  31.903009408016803,
-  36.89390681662704
+  null,
+  null,
+  null,
+  null
  ],
  "line_db": 25.0,
  "pass_": true,
@@ -37,10 +37,10 @@
   "ply_bytes": 4456863,
   "gaussians": 65536,
   "box": [
-   1,
-   1,
-   1023,
-   1022
+   null,
+   null,
+   null,
+   null
   ],
   "alpha_size": [
    1024,
@@ -49,7 +49,7 @@
   "own_alpha": false,
   "handoff": "host",
   "compiles_in_run": {
-   "count": 15,
+   "count": null,
    "graphs": [
     {
      "graph": "bir",

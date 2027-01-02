@@ -171,7 +171,7 @@ pip install ai-edge-litert numpy
 python scripts/verify_device_dump.py app/src/main/assets/ormbg.tflite input_nchw.f32 raw_out.f32
 ```
 
-On the Galaxy S26 with this fixture (2026-12-15): raw-output correlation 1.000000, max |diff| 0.01685 (sigmoid units), foreground-mask IoU 0.99992; the foreground fraction is 0.5205 on both, the mean 0.5207 on the host and 0.5206 on the device. On the Pixel 8a with the earlier fixture (2026-09-05): correlation 1.000000, max |diff| 0.00905, IoU 0.99997. `cutout.png` in the same directory is the visual check.
+On the Galaxy S26 with this fixture (2026-12-15): raw-output correlation 1.000000, max |diff| 0.01685 (sigmoid units), foreground-mask IoU 0.99992; the foreground fraction is 0.5205 on both, the mean 0.5207 on the host and 0.5206 on the device. The earlier fixture was checked on the Pixel 8a (2026-09-05). `cutout.png` in the same directory is the visual check.
 
 ## 7. Verified / unverified
 

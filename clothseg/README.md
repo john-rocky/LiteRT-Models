@@ -14,7 +14,7 @@ building block for virtual try-on and fashion apps.
 ## GPU conversion
 
 U²-Net is a pure CNN → fully GPU-compatible (**254/254 nodes on the delegate, 1
-partition**; device corr 0.999798, Pixel 8a) with **one defensive patch**: `align_corners=True`
+partition** on Pixel 8a) with **one defensive patch**: `align_corners=True`
 → `False` on the bilinear upsamples. CPU-exact vs PyTorch (corr 1.0).
 
 ## Build & run

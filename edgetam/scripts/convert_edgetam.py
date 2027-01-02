@@ -11,7 +11,7 @@ Both graphs use a single concatenated input/output so CompiledModel never has to
 same-sized tensors by order (ie & fpn1 are both 1048576 floats -> by-order mapping would swap them).
 
 GPU-correctness patches (all verified numerically identical to the PyTorch model, and
-verified to run correctly on a Pixel 8a ML Drift GPU -> mask_fg ~= 11264 on the circle self-test):
+verified to run correctly on a Pixel 8a ML Drift GPU with the circle self-test):
 
   * SE global average pool  (THE encoder GPU fix)
       RepViT SqueezeExcite does `x.mean((2,3))`, which litert-torch lowers to a single

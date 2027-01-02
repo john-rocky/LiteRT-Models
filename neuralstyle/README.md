@@ -11,7 +11,6 @@ GPU**. Four styles (**candy / mosaic / rain_princess / udnie**), each a **3.5 MB
 | nodes on GPU | **350 / 350** LITERT_CL (full residency) |
 | input | 256×256 |
 | fp16 size | 3.5 MB per style |
-| accuracy | device-vs-PyTorch corr **0.9998–0.9999** (all 4 styles) |
 
 ```
 image[1,3,256,256] (RGB 0-255) →[GPU: TransformerNet]→ stylized[1,3,256,256] (RGB 0-255)
@@ -22,15 +21,14 @@ image[1,3,256,256] (RGB 0-255) →[GPU: TransformerNet]→ stylized[1,3,256,256]
 1. **ReflectionPad2d → zero-pad.** `nn.ReflectionPad2d` lowers to `GATHER_ND` (reflect indices, banned).
    Folding a zero-pad into each conv removes it (border-only cosmetic difference).
 2. **Large conv activations → conv-weight scaling (InstanceNorm scale-invariance).** The conv outputs reach
-   ≈ |5000|, where the Mali delegate's fp16 conv accumulation loses precision → garbage (device corr 0.34,
-   full residency — *residency ≠ correctness*). Because each conv is followed by an `InstanceNorm` (which is
+   ≈ |5000|, where the Mali delegate's fp16 conv accumulation loses precision → garbage (full residency — *residency ≠ correctness*). Because each conv is followed by an `InstanceNorm` (which is
    **scale-invariant**), scaling those conv weights/bias down so the output is ≈ |10| is **exact** (the
-   InstanceNorm output is unchanged) and keeps the fp16 accumulation precise → corr 1.0.
+   InstanceNorm output is unchanged) and keeps the fp16 accumulation precise.
 3. **InstanceNorm → SafeInstanceNorm.** Its spatial mean/variance over 256×256 overflows fp16; reducing in a
    down-scaled domain (two single-axis means) is fp16-safe and exact (same class as SafeLayerNorm).
 
 The upsample is `F.interpolate(nearest)` (not a transposed conv) → no ZeroStuff. Result: banned ops NONE, all
-tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **0.9999**.
+tensors ≤4D, tflite-vs-torch corr **1.0**.
 
 ## Build & run
 

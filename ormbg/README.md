@@ -15,7 +15,7 @@ Pixel 8a with output readback on 2026-09-05. See [INTEGRATION.md](INTEGRATION.md
 ## GPU conversion
 
 ormbg is a pure CNN (ISNet RSU blocks), so it converts fully GPU-compatible (**246/246
-nodes on the delegate, 1 partition**; device corr 0.999881) with **one
+nodes on the delegate, 1 partition**) with **one
 defensive patch**: `align_corners=True` → `False` on the bilinear upsamples (the GPU
 delegate rejects `align_corners=True`). CPU-exact vs PyTorch (corr 0.9999999999).
 

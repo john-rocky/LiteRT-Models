@@ -23,12 +23,12 @@ import java.nio.ByteOrder
  * The per-token tail (enc_output + bbox_head) is on the host because on the Mali fp16 path a 3D token
  * tensor [1,N,256] that fans out inside one GPU graph is silently corrupted (the longer branch is
  * clobbered) — enc_bbox_head's reference boxes collapsed to the default anchor and large objects were
- * lost. (This bug is why D-FINE first read as a "decoder fp16 wall" / 0 detections; the FDR decoder is
+ * lost. (This bug is why D-FINE first read as a "decoder fp16 wall" with no detections; the FDR decoder is
  * actually fine once it gets clean memory.) enc_output/enc_bbox_head are per-token, so
  * gather(f(x),idx) == f(gather(x,idx)); running them on the host over the 300 selected tokens is exact.
  *
- * Both graphs run 100% on the GPU on a Pixel 8a; device output matches PyTorch (real-image detections at
- * IoU 0.99-1.00). This is a still-image demo — the deformable decoder over the full 8400 tokens / 80×80
+ * Both graphs run fully on the GPU on a Pixel 8a. Device output matches PyTorch on real-image detections.
+ * This is a still-image demo — the deformable decoder over the full 8400 tokens / 80×80
  * levels is GPU-compute-bound.
  */
 class DFine(private val ctx: Context) : Closeable {

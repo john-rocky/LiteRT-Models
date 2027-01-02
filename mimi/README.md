@@ -17,16 +17,15 @@ The demo app round-trips a bundled clip and plays **original vs. reconstructed**
 | **deconly** (features → audio) | GPU | `220/220` LITERT_CL |
 
 The Pixel 8a round-tripped a 2-second clip.
-Reconstruction sits at the codec's own quality floor (device-vs-input corr 0.935 = the PyTorch Mimi
-reference). Codes: 32 × 25 = **800 ints** for 2 s.
+The device and the PyTorch Mimi reference had the same correlation with the input. Codes: 32 × 25 = **800 ints** for 2 s.
 
 ## Why hybrid (fp16 precision, not a fusion collapse)
 
 Every op in all four graphs is GPU-clean (re-authored — see below) and the convs are fp16-exact on
-Mali (decoder-only fed the exact transformer output = **48 dB SNR**). But the **decoder transformer's
+Mali when the decoder alone is fed the exact transformer output. But the **decoder transformer's
 residual stream reaches |x| = 27**, and the Mali GPU delegate's internal fp16 compute loses precision
-there — full-GPU decode drops to ~12 dB SNR on real speech. The transformer behaves **identically
-standalone and fused** on device (corr 0.70 either way), so this is fp16 **precision**, not a fusion
+there — full-GPU decode lowers SNR on real speech. The transformer behaves **identically
+standalone and fused** on device, so this is fp16 **precision**, not a fusion
 collapse: **the Matcha transformer-fusion bug does NOT generalize** to Mimi's own transformer
 implementation (it is diffusers-`BasicTransformerBlock`-specific).
 

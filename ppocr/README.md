@@ -16,7 +16,7 @@ the detected boxes + recognized text.
 | **detection** (DBNet) | `777/777` LITERT_CL |
 | **recognition** (SVTR+CTC, per line) | `827/827` LITERT_CL |
 
-The full pipeline (det + 3 lines rec + host postprocess) read all three lines correctly (tested on an
+The full pipeline (det + line recognition + host postprocess) read all lines correctly (tested on an
 earlier version of the bundled picture: the same three lines in another font). On a Snapdragon Galaxy S26 (SM-S942Q)
 the app read all three lines of the current picture correctly. Both tflites are GPU-resident; DB box extraction and CTC decode run on CPU (trivial).
 

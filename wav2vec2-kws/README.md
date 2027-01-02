@@ -17,8 +17,7 @@ rides the GPU delegate.
 | **frontend** (waveform → features) | `134/134` LITERT_CL |
 | **head** (features → logits) | `893/893` LITERT_CL |
 
-End-to-end validation with 1-second clips used real speech (macOS `say` of all 10
-keywords → 10/10 correct; device-vs-CPU logits corr 0.9995).
+End-to-end validation used 1-second clips of all 10 keywords from macOS `say`. Every keyword was classified correctly.
 
 ## Why two graphs (and how it splits)
 

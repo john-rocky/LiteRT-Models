@@ -14,7 +14,7 @@ ordinary segmentation fails.
 ## GPU conversion
 
 SINet-V2 is a pure CNN (Res2Net backbone + conv decoder) → fully GPU-compatible (**2447/2447
-nodes on the delegate, 1 partition**; device corr 0.994) with **two patches**: ZeroPadMaxPool
+nodes on the delegate, 1 partition**) with **two patches**: ZeroPadMaxPool
 for the Res2Net stem (`-inf` PADV2) and `align_corners=True` → `False`. CPU-exact vs PyTorch (corr 0.997).
 
 ## Build & run

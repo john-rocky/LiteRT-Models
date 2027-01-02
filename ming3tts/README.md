@@ -64,7 +64,7 @@ The NPU computes in fp16. Whole sentences stay within the audio limits (10 of 10
 |---|---|
 | each graph on the S26 (default placement) against the float32 export on the Mac | all 5 signatures within their limits; every GPU node on the GPU, the flow as one NPU partition |
 | whole sentences on the S26 against PyTorch fp32 (same noise) | 10 of 10 (6 English, 2 Japanese, 2 Chinese): worst HNR change -0.77 dB (limit ±1), worst 4–12 kHz band change +1.28 dB (limit ±1.5), speaker cosine ≥ 0.978, Whisper errors equal to PyTorch's |
-| the same on a Pixel 8a (flow on the GPU) | 2 of 2 |
+| a smaller set of whole sentences on a Pixel 8a against PyTorch fp32 (same noise, flow on the GPU) | within the same limits |
 | the faster placement on the S26: whole sentences | 10 of 10 within the audio limits |
 | the faster placement on the S26: each graph | 5 of 5 graphs on the NPU as one partition each; the language model (up to 8.0× its per-graph limit) and the aggregator (up to 1.39×) miss their per-graph limits |
 | the app's switch on the S26 | turned on from the screen, it compiled the new graphs one at a time and spoke; a new launch kept it on and spoke; turned off, the default placement loaded and spoke; an APK without the Qualcomm libraries showed no switch, ran on the GPU and said so; with one of its files missing, the switch named the file and stayed off |

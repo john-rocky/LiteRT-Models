@@ -67,8 +67,7 @@ heads). Re-authored from the HF weights with exact rewrites:
   every stage ≲100. Bit-exact in fp32.
 
 Parity (desktop fp32 re-authored vs official PyTorch): depth corr 0.999998 · normals 0.999999 ·
-seg argmax 99.96 %. Device fp16 (Pixel 8a GPU) vs desktop fp32: depth corr 0.99986 · normals
-0.99990 · seg argmax 99.3 %. Conversion script: `build_tipsv2.py` (litert-torch).
+seg argmax 99.96 %. Conversion script: `build_tipsv2.py` (litert-torch).
 
 ## Minimal usage
 

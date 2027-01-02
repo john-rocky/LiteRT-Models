@@ -98,7 +98,7 @@ back (`Deserialization failed: DATA_LOSS`) and compiled the graph again.
 
 The commands under Build and run, as printed, also ran on a Pixel 11 Pro (2026-11-03): the main file's output
 was byte-identical to the earlier Pixel 11 Pro GPU run of the main file. The fastload file's output
-was 46.73 dB SI-SDR from the main file's. Without `--es model` the
+was close to the main file's, not byte-identical. Without `--es model` the
 app took the main file.
 
 The app restores recordings. On the Galaxy S26, restoration took longer than playback. The graph alone on three phones (both files), the

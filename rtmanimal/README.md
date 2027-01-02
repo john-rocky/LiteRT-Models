@@ -11,7 +11,7 @@ keypoints** (eyes, nose, neck, tail root, and the four limbs' shoulder/hip → e
 | nodes on GPU | **333 / 333** LITERT_CL (full residency) |
 | input | 256×256 |
 | fp16 size | 27.5 MB |
-| accuracy | device-vs-PyTorch SimCC corr **0.999**, 17/17 keypoints |
+| accuracy | keypoints match PyTorch |
 
 ```
 image[1,3,256,256] (mmpose mean/std) →[GPU: RTMPose-m]→ simcc_x[1,17,512], simcc_y[1,17,512]
@@ -32,7 +32,7 @@ modification**:
    activation×activation batch-matmuls the Mali delegate mis-computes; the exact replacement is
    `(q[:,:,None,:]·k[:,None,:,:]).sum(-1)`.
 
-Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **0.999**.
+Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**.
 
 ## Build & run
 

@@ -15,7 +15,7 @@ on a Pixel 8a.
 ## GPU conversion
 
 TwinLiteNet is a pure CNN. It converts fully GPU-compatible (**270/270 nodes on the
-delegate, 1 partition**; device corr 0.99997 / 0.99998 on the two heads) with
+delegate, 1 partition**) with
 **one patch**: the `ConvTranspose2d` upsamplers → **ZeroStuffConvT2d** (nearest-upsample
 + stride zero-stuff mask + flipped conv; the Mali delegate rejects `TRANSPOSE_CONV`).
 CPU-exact vs PyTorch (corr 1.0).

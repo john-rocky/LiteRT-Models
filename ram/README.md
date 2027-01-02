@@ -10,13 +10,12 @@ CompiledModel **GPU**; the deep Swin block + the 479 MB frozen tag bank run on *
 
 | graph | in → out | delegate | note |
 |---|---|---|---|
-| G1 Swin stages 0-2 | image [1,3,384,384] → feat [1,144,1536] | **GPU** | corr 0.998 |
+| G1 Swin stages 0-2 | image [1,3,384,384] → feat [1,144,1536] | **GPU** | — |
 | C2 Swin stage 3 + norm + proj | feat → image_embeds [1,145,512] | **CPU** (exact) | fp16-fragile on GPU |
 | R  reweight (multi-grained) | cls [1,512] → tag queries [1,4585,768] | **CPU** (exact) | 479 MB tag bank → 229 MB fp16 |
-| B  Query2Label tag head | queries + image_embeds → logits [1,4585] | **GPU** | corr 0.9987 |
+| B  Query2Label tag head | queries + image_embeds → logits [1,4585] | **GPU** | — |
 
-The photo the sample bundled before (a dog on a couch) got 14 correct tags. The Mali fp16 GPU stages drop a few of the reference's most borderline tags (probabilities within
-about 0.01 of their threshold).
+The Mali fp16 GPU stages drop a few of the reference's most borderline tags for the photo the sample bundled before (a dog on a couch).
 
 On a Galaxy S26 the current bundled picture got 13 tags:
 `dog · couch · sit · living room · gray · brown · blue · chair · picture frame · carpet · armchair · room · pillow`.
@@ -31,8 +30,7 @@ image →[ImageNet norm]→ [GPU Swin 0-2]→ feat →[CPU Swin-3 + norm + proj]
 
 The Swin-L encoder is fully GPU-convertible (window-partition re-authored ≤4D, qkv 3D-BMM attention,
 baked relative-position bias, cyclic-shift as slice+concat, PatchMerging without strided slices,
-tanh-GELU, SafeLayerNorm). But its **last stage miscomputes in fp16 on the Mali delegate**. Bisecting
-the four stages on-device: stage 0 = 0.9999, stage 1 = 0.9999, stage 2 = 0.9983, **stage 3 = 0.709**.
+tanh-GELU, SafeLayerNorm). But its **last stage miscomputes in fp16 on the Mali delegate**.
 
 It is **not** head_dim (stage 2 shares head_dim 32 and is fine) and **not** overflow — every stage-3
 intermediate is < 848 (fp16 max 65504), and a round-to-fp16-between-ops simulation reproduces the

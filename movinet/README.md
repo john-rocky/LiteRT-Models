@@ -47,7 +47,7 @@ streaming pools become `avg = (running_sum + mean) * inv_count`. Every op lowers
 to a GPU-supported primitive — **0 tensors of rank > 4, 0 banned ops, 0
 composites** — and the converted graph matches the original PyTorch model
 bit-for-bit (corr 0.99999999999, top-5 identical). On the *jumping-jacks*
-reference clip, device GPU locks onto **"jumping jacks"** within a few frames.
+reference clip, device GPU locks onto **"jumping jacks"** soon after the start.
 
 ### Why host-side state (Mali GPU delegate quirks)
 
@@ -55,7 +55,7 @@ Keeping the recurrent state in-graph tripped three silent Mali `CompiledModel`
 bugs (all invisible on desktop CPU — device-verify!): an input passed *through* to
 an output loses its compute-side use; a `state + tensor` output reads as zero; and
 a conv-output tensor that is both consumed and emitted has its **emitted copy
-corrupted (~2.5×)**, which then blows up in fp16 over frames. The fixes: emit only
+corrupted**, which then blows up in fp16 over frames. The fixes: emit only
 fresh tensors and do all state plumbing host-side, and decouple each emitted
 stream frame from its compute use with a multiply against the runtime `1.0` input.
 

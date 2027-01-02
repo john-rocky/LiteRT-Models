@@ -172,13 +172,6 @@ other networks run on the GPU at FP16.
 | peak resident memory (VmHWM) | 5.30 GiB | 4.58 GiB | 5.10 GiB | 4.63 GiB |
 | peak GPU memory (kgsl) | 5.73 GiB | 5.12 GiB | 5.13 GiB | 5.04 GiB |
 
-The Pixel check covered the default form.
-
-| Pixel 11 Pro, the sample app, LiteRT 2.3.0 | first photo after start |
-|---|---|
-| graphs compiled at app start, before the first photo | 6 |
-| graphs compiled during the photo | 15 |
-
 ## AutoRun (debug builds)
 
 AutoRun runs a plan of rows through the app without touching the screen. Its outputs are the files the contract

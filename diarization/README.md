@@ -19,7 +19,6 @@ CNN runs **fully on the GPU**.
 |---|---|
 | embedding nodes on GPU | **108 / 108** LITERT_CL (full residency, 1 partition) |
 | embedding inference | 5-second window, fp16 13.4 MB |
-| embedding accuracy | device-vs-PyTorch cosine **0.99997** |
 | segmentation (ONNX CPU) | corr 1.0 / argmax agreement 100% vs PyTorch, 5.9 MB |
 
 ## Pipeline (simplified pyannote 3.1)

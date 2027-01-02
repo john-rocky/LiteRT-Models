@@ -14,8 +14,7 @@ CPU fallback for any op.
 - Host side: token embedding row lookup (fp16 table, memory-mapped), greedy
   argmax, and state recycling between steps.
 - Verified: 30-token greedy generation on device tracks desktop fp32 —
-  28/30 tokens identical, the 2 divergences are fp32 near-ties (logit gap
-  ≤ 0.04) with rank-2 picks; prefill logits corr 0.99995.
+  most tokens matched, and the differences came from fp32 near-ties.
 
 ## Build & run
 

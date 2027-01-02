@@ -22,7 +22,7 @@ In airplane mode, asked "How much is this bill, and when is it due?" about the s
 
 > The bill is **$84.20**, and it is due **by January 9, 2027**.
 
-In two runs, it listed the three charges and the late-fee note from the bill. The Pixel 11 Pro is the only phone it was tested on.
+In repeat runs, it listed the charges and the late-fee note from the bill. The Pixel 11 Pro is the only phone it was tested on.
 
 ## When it does not work
 

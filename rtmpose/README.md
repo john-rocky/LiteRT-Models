@@ -12,7 +12,6 @@ device-verified end-to-end on a Pixel 8a.
 | nodes on GPU | **256 / 256** LITERT_CL (full residency) |
 | input | 256×192 |
 | fp16 size | 11.1 MB |
-| accuracy | device-vs-PyTorch SimCC corr **0.999**, keypoints within **0.3 px** (max 1 px) |
 
 ```
 image[1,3,256,192] (ImageNet 0-255 norm) →[GPU: CSPNeXt + RTMCC]→ simcc_x[1,17,384], simcc_y[1,17,512]
@@ -36,7 +35,7 @@ device output was wrong until fixed — *residency ≠ correctness*):
    activation-by-activation batch-matmuls, which the Mali delegate mis-computes. With only K=17 tokens, the
    exact replacement is `(q[:,:,None,:]·k[:,None,:,:]).sum(-1)` (broadcast-multiply + reduce-sum).
 
-Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**, device-vs-torch corr **0.999**.
+Result: banned ops NONE, all tensors ≤4D, tflite-vs-torch corr **1.0**.
 
 ## Files
 

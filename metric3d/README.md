@@ -14,7 +14,7 @@ the near/far metric range.
 | nodes on GPU | **2447 / 2447** LITERT_CL (full residency) |
 | Compile | One-time |
 | fp16 size | 78 MB |
-| accuracy | depth corr **0.96** vs original Metric3D (robust 0.96–0.98 across indoor 0.7–4 m / mid 4–17 m / outdoor 11–200 m scenes) |
+| accuracy | depth close to the original Metric3D across indoor 0.7–4 m / mid 4–17 m / outdoor 11–200 m scenes |
 
 ```
 image[1,3,448,448] (ImageNet-normalized) →[GPU: DINOv2 ViT-S → RAFT-DPT (4 iters)]→ depth[1,1,448,448] (meters)
@@ -38,7 +38,7 @@ blocker is re-authored to a numerically-equivalent GPU-clean form (tflite-vs-tor
 1. **Convex upsample (6/7-D)** → **depth-to-space via `ZeroStuffConvT2d`**: 16 per-subpixel
    softmax-over-9-neighbour combines (kept 4D) → `cat → [N,96,H,W]` → a fixed `ConvTranspose2d(96→6, k4, s4)`
    wrapped in `ZeroStuffConvT2d`. **Device-critical:** the naive "nearest-upsample ×4 + mask at the in-block
-   offset" gives correct results on desktop but **corr 0.57 on Mali** — the ML Drift `RESIZE_NEAREST` uses a
+   offset" gives correct results on desktop but gives incorrect results on Mali — the ML Drift `RESIZE_NEAREST` uses a
    different half-pixel/rounding convention at *non-stride* positions. `ZeroStuffConvT2d` masks **only
    stride-aligned positions** (exact under any nearest convention) and the conv kernel places the in-block
    offset, so it is robust.

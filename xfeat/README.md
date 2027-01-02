@@ -12,7 +12,6 @@ stitching, SLAM and image registration.
 | nodes on GPU | **72 / 72** LITERT_CL (full residency, 1 partition) |
 | input | 640×480 image |
 | fp16 size | 1.4 MB |
-| accuracy | device-vs-PyTorch corr **0.9999** |
 
 ```
 gray[1,1,480,640] (host instance-norm) →[GPU: XFeat CNN]→ feats[1,64,60,80] +

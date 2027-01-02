@@ -18,8 +18,7 @@ against PyTorch).
 
 ## GPU conversion
 
-Fully GPU-resident (**2042/2042 nodes, 1 partition**; Pixel 8a corr 0.999998, E2E vs the
-official pipeline corr 0.999997) with exact re-authors:
+Fully GPU-resident (**2042/2042 nodes, 1 partition** on Pixel 8a) with exact re-authors:
 
 - reflect pads → slice+concat (litert-torch lowers `reflection_pad2d` to `GATHER_ND`,
   rejected by the delegate — including `padding_mode='reflect'` convs with padding=0)

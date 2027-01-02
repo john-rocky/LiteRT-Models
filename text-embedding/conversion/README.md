@@ -16,7 +16,6 @@ same `CompiledModel` GPU path as every other model in this repo.
 | GPU compile | OK (one-time) |
 | Input length | L=128 |
 | Size | 881 MB fp16 (no OOM) |
-| fp16 parity vs HF fp32 | last-token cosine **0.9997** (all tokens 0.999–1.000) |
 | Retrieval | ranks correct passages first |
 
 ## Graph contract
